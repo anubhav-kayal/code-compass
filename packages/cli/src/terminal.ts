@@ -12,7 +12,7 @@ function palette(color: boolean) {
 }
 
 const at = (file: string, span: Span) => `${file}:${span.line}`;
-const list = (items: string[], max = 5) => items.slice(0, max).join(", ") + (items.length > max ? `, … (${items.length - max} more)` : "");
+const list = (items: string[], max = 3) => items.slice(0, max).join(", ") + (items.length > max ? `, … (${items.length - max} more)` : "");
 
 export function renderDiffTerminal(r: DiffReport, opts: TerminalOptions): string {
   const c = palette(opts.color);
