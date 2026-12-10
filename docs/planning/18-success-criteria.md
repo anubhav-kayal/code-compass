@@ -23,10 +23,11 @@
 
 | Stage | Criterion | Target |
 |---|---|---|
-| Interviews (day 30) | Interviewees who describe a recurring structural review pain | ≥ 5 of 10 |
-| Interviews (day 30) | "I would install this on a real repo" after seeing their own diff output | ≥ 5 of 10 |
-| Private alpha | Comments rated useful / wrong | ≥ 60% / ≤ 10% |
-| Private alpha | Teams still running after 3 weeks | ≥ 70% |
+| Evidence (day 30) | Replay later-fixed rate of "needs a decision" findings (§4 E2) | ≥ 20% |
+| Evidence (day 30) | Replay noise: comments per 100 merged PRs (§4 E2) | ≤ 10 |
+| Evidence (day 30) | Labeller agreement on the 30 double-labelled PRs (§4 E4) | κ ≥ 0.7 |
+| Open alpha | Reacted comments with 👍 / 👎 (§4 E6) | ≥ 60% / ≤ 10% |
+| Open alpha | Repos still running the Action after 3 weeks | ≥ 70% |
 | v0.1 + 90 days | Repos with the Action (public code search) | ≥ 100 |
 | v0.1 + 90 days | 30-day retention of those repos | ≥ 60% |
 | v0.1 + 90 days | False-positive reports per 100 comments | ≤ 5 |
@@ -39,8 +40,9 @@ Stars and downloads are tracked but never used as goals (14 §6).
 
 ```mermaid
 flowchart LR
-  I["Day 30<br/>interviews"] -->|"≥5/10 recurring pain"| B[Build Phase 2]
-  I -->|"<3/10"| P1["Pivot: Python-only or<br/>check-only (rules CI)"]
+  I["Day 30<br/>evidence E1–E3"] -->|"later-fixed ≥ 20%"| B[Build Phase 2]
+  I -->|"10–20%"| P1["Reshape: check-only first,<br/>diff behind a flag"]
+  I -->|"< 10%"| P0["Stop and rethink"]
   B --> AL["Alpha exit"]
   AL -->|"≥60% useful"| L[Launch v0.1]
   AL -->|"40–60%"| T["Tune noise 3 more weeks<br/>(one retry)"]
@@ -51,35 +53,35 @@ flowchart LR
   R -->|"<30% retention"| P3["Investigate churn reasons<br/>before more features"]
 ```
 
-## 4. Interview guide (CC-008)
+## 4. Demand evidence without interviews (CC-008)
 
-**Recruit:**
-- developers and tech leads on JS/TS + Python repos with 3–50 contributors;
-- OSS maintainers of mid-size projects;
-- at least 3 people whose teams already use dependency-cruiser, import-linter or Nx boundaries.
+Interviews are not available (17 D-12). Each question they would have answered is replaced by evidence from
+public behaviour, your own repositories, or the product's own output. **The trade-off:** this measures
+what developers *do* rather than what they *say*. That is stronger for A-1 and A-2 and weaker on motivation,
+buying blockers and private-repo teams (17 R-13).
 
-**Format:** 30 minutes on a call, recorded only with consent. Notes go into a shared synthesis table.
-Never pitch first.
+| ID | Question it replaces | Method | Output | Who |
+|---|---|---|---|---|
+| E1 | Do reviewers raise structure in review today? (A-2) | Search public PR review comments from 2025–2026 through the GitHub API for structural phrases: "circular import", "circular dependency", "import cycle", "should not import", "wrong layer", "dependency direction". Hand-classify 200 hits as structural concern or unrelated, and record whether the PR changed in response | How often reviewers raise structure by hand, and how often authors change the PR | Claude |
+| E2 | Would teams act on the comment? (A-2, R-1) | **Retrospective replay.** Run `diff` on the last 50 merged PRs of 20 active public repos (10 JS/TS, 5 Python, 5 mixed). For each "needs a decision" finding, search the next 180 days: was the edge removed or the cycle broken, did a commit say "fix circular import", did a reviewer raise it on the PR? | **Later-fixed rate** (findings the team itself undid or discussed) and comments per 100 PRs, per repo | Claude |
+| E3 | Is the mixed JS/TS + Python segment real? (A-3) | Random sample of 1,000 repos with ≥ 50 stars and a push in 2026; language bytes from the GitHub API. Count repos where JS/TS and Python are each ≥ 15% of code | Segment share, against Python-only and JS/TS-only | Claude |
+| E4 | Is the output right? (10 §9 V2) | The 100-PR labelled set (13 §4), labelled by Claude; **you** second-label a random 30 | Cohen's κ ≥ 0.7 before the precision numbers are trusted | Claude + you (≈ 1 hour) |
+| E5 | Would someone keep it on? | Dogfood on your own repositories and on Code Compass itself from the first engine commit | Your verdict on every comment for 4 weeks | You |
+| E6 | Alpha feedback calls | Every alpha comment ends with "Was this useful? React 👍 or 👎". Reactions on public repos are read through the API, so no telemetry is needed | Useful rate per repo | Automatic |
 
-1. Tell me about the last time a pull request made the codebase harder to work with structurally. How did
-   you find out?
-2. During review, how do you notice new dependencies between parts of the code? What do you look at?
-3. Do you have written rules about what may import what? Where do they live, and how are they enforced?
-4. *(If they use dependency-cruiser, import-linter or similar)* What made you set it up? What annoys you?
-   Have you turned any of it off?
-5. How do you decide which tests to run for a change? Has that failed you?
-6. *(Show their own repo's `check` output, run locally by them or on a public repo they maintain)* Which of
-   this is new to you? Is anything wrong?
-7. *(Show a `diff` comment from one of their recent PRs)* Would you want this on every PR? What would make
-   you turn it off?
-8. Would any of this need to run without sending code anywhere? Who would need to approve installing it?
+**Day-30 gate (18 §3)** **[Judgement: thresholds to recalibrate after the first 5 repos]:**
+- **Proceed:** E2 later-fixed rate ≥ 20% of decision findings, with ≤ 10 comments per 100 merged PRs.
+- **Reshape:** 10–20%. Ship `check` (rules in CI) first and keep `diff` behind a flag.
+- **Stop and rethink:** < 10% and E1 finds structural concerns in fewer than 1 in 10 hits.
+- **Scope:** E3 decides whether v0.1 leads with mixed repos or with Python alone (17 open question 1).
 
-**Synthesis fields:** role · repo size and languages · current tools · pain recurrence (never/rare/
-monthly/weekly) · reaction to the comment (ignore/interesting/would install) · noise tolerance · blockers.
+**What this cannot tell us:** why teams choose a tool, who approves installing it, and how private
+repositories behave. Mitigation: the open alpha (E6) and issues. The earlier interview guide is kept in git
+history (commit `6497857` and before) in case interviews become possible.
 
 ## 5. Definition of done for this planning package
 
 - [x] 18 planning documents plus the UI plan, each with verified/measured/hypothesis/recommendation labels.
 - [x] Every [Measured] number traces to `evidence/`.
 - [x] No application source modified (all commits touch `docs/planning/**` only).
-- [ ] Decision D-1 confirmed by you, or changed.
+- [x] Decision D-1 confirmed by you (2026-12-10), with D-2, D-5 and D-12.

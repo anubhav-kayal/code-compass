@@ -2,8 +2,8 @@
 
 > This assesses Code Compass **as a product**, using the evidence in [01](01-current-state-audit.md) (what it
 > does) and [03](03-competitive-research.md) (what else exists). Judgements are labelled **[Judgement]** and
-> rest on cited evidence. Nothing here is user-interview data. No interviews have been run, which is itself a
-> risk (see [17](17-risks-assumptions-decisions.md)).
+> rest on cited evidence. Nothing here is user-interview data. No interviews will be run (17 D-12); demand
+> evidence comes from public behaviour instead (18 §4), which carries its own risk (17 R-13).
 
 ## 1. The 14 questions, answered plainly
 
@@ -86,8 +86,8 @@ The full direction comparison, including alternatives, is in [06-product-directi
 
 ## 6. Evidence still missing (to collect before heavy investment)
 
-- [ ] 10–15 conversations with developers on mixed JS/TS + Python repos: do they review structure in PRs
-      today, and what fails? (Interview guide in [18-success-criteria.md](18-success-criteria.md).)
+- [ ] Demand evidence E1–E3 ([18 §4](18-success-criteria.md)): how often reviewers raise structure by hand,
+      whether teams later undo what `diff` would flag, and how big the mixed JS/TS + Python segment is.
 - [ ] A dry run of `diff` output on 20 real merged PRs from 5 OSS repos, hand-rated "useful / noise / wrong"
       (validation plan in [10-killer-feature.md](10-killer-feature.md)).
 - [ ] Check whether code-review-graph or dependency-cruiser ship a zero-config, cross-language structural

@@ -184,9 +184,9 @@ accuracy**. No single tool above has all four (03 §10). This is a **[Judgement]
 | Step | What | Pass criterion |
 |---|---|---|
 | V1 | Rerun the spike on **merged PRs** (merge-base → merge commit) for 5 repos: nest, ky, a Python app (Django/FastAPI), a Python library, a mixed JS+Python repo; 20 PRs each | Quiet rate ≥ 70%; zero false "new cycle" findings; zero false reversals |
-| V2 | Two independent raters label each non-quiet comment as useful / noise / wrong | ≥ 60% useful, ≤ 10% wrong |
+| V2 | Two raters label each non-quiet comment as useful / noise / wrong (Claude on all; you on a random 30, 18 §4 E4) | ≥ 60% useful, ≤ 10% wrong |
 | V3 | Affected-tests accuracy: for PRs with CI test failures, check whether the failing tests were in the "likely affected" set | Recall ≥ 0.9 at 2 hops on JS/TS; report the Python number honestly |
-| V4 | Interviews with 10–15 developers (02 §6) shown their own repos' comments | ≥ 5 say they would install it on a real repo |
+| V4 | Retrospective replay on 1,000 merged PRs from 20 public repos (18 §4 E2): did the team itself later undo or discuss what `diff` would have flagged? | ≥ 20% of decision findings later fixed or discussed |
 | V5 | Dogfood on Code Compass's own repo from the first commit of the new engine | Comment appears on every structural PR; no flakiness |
 
 ## 10. Success metrics (product)

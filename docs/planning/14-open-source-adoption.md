@@ -32,7 +32,7 @@
 7. **Privacy:** no network, no telemetry, code never leaves the machine.
 8. **Status:** the version, what is stable, and what is experimental.
 
-## 3. Positioning messages (test in interviews, 02 §6)
+## 3. Positioning messages (tested by which audience installs during the alpha, 18 §4)
 
 | Audience | Message |
 |---|---|
@@ -45,7 +45,7 @@
 
 | Stage | When | Activities | Exit criterion |
 |---|---|---|---|
-| **Private alpha** | Phase 2 | 5–10 teams from interviews install the Action; weekly feedback calls; fix noise | ≥ 60% of comments rated useful (10 §9) |
+| **Open alpha** | Phase 2 | Your repos plus public repos that opt in; feedback from 👍/👎 reactions and issues; fix noise weekly | ≥ 60% of comments rated useful (10 §9) |
 | **Public beta (v0.1)** | Phase 3 | Blog post: *"We measured how well dependency tools resolve modern TS and Python imports"*: method, fixtures and our own numbers, reproducible. Show HN; r/Python, r/typescript, r/ExperiencedDevs (following each community's self-promotion rules); Python and TS newsletters (submit, don't pay) | 100 Action installs (10 §10) |
 | **Dogfooding with consent** | Phase 3+ | Offer maintainers of active OSS repos a trial **only after asking** (one issue or discussion, not a PR). Add only where welcomed | ≥ 5 OSS repos using it publicly |
 | **Talks** | Phase 4 | PyCon/JSConf lightning talks or local meetups: "Architecture drift you can see in a PR" | — |

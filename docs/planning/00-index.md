@@ -94,7 +94,7 @@ PRs, mining reviewers' own structural comments, and a labelled set of 100 PRs (n
 | 15 | [Roadmap](15-roadmap.md) | Phases 0–5 with exit criteria; 7/30/60/90-day plans |
 | 16 | [Backlog](16-backlog.md) | 75 tickets with acceptance criteria |
 | 17 | [Risks, assumptions, decisions](17-risks-assumptions-decisions.md) | R-1…12, A-1…8, D-1…11, open questions |
-| 18 | [Success criteria](18-success-criteria.md) | Quality and adoption targets, decision gates, interview guide |
+| 18 | [Success criteria](18-success-criteria.md) | Quality and adoption targets, decision gates, demand evidence without interviews |
 | 19 | [UI plan](19-ui-plan.md) | Surfaces, IA, screens, visual system, rendering budgets, accessibility gate |
 
 ## Decisions (2026-12-10)

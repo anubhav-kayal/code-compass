@@ -38,9 +38,11 @@ Bind to 127.0.0.1; remove `VITE_API_KEY`; `GIT_TERMINAL_PROMPT=0` with `credenti
 bind DB ports to localhost (05 §5).
 AC: the four regression tests in 13 §8 pass.
 
-**CC-008 · Interview programme**: P0 · Ph0 · S · —
-Recruit 10–15 developers on mixed JS/TS + Python or Python-heavy repos. Use the guide in 18 §4.
-AC: ≥ 10 interviews written up; synthesis feeds decision 17 D-1.
+**CC-008 · Demand evidence programme (no interviews)**: P0 · Ph0–1 · M · —
+Run E1–E3 from 18 §4 (review-comment mining, retrospective replay on 20 repos, language sample). E4 and E5
+continue in Phase 2. The replay uses the existing spike (`evidence/scripts/spike-diff.ts`).
+AC: `evidence/demand.md` with raw data in `evidence/raw/`; later-fixed rate and comments per 100 PRs per
+repo; the day-30 gate in 18 §3 is applied and the outcome recorded in 17.
 
 ## Phase 1: Engine foundations
 
@@ -193,8 +195,9 @@ AC: dataset committed; precision and quiet rate computed in CI.
 **CC-048 · Dogfooding**: P1 · Ph2 · S · CC-046
 AC: the Code Compass repo runs its own Action on every PR.
 
-**CC-049 · Private alpha programme**: P1 · Ph2 · M · CC-046, CC-008
-5–10 teams; a feedback form per comment ("useful / noise / wrong"); weekly triage.
+**CC-049 · Open alpha programme**: P1 · Ph2 · M · CC-046, CC-008
+Your repos plus public repos that opt in; every comment asks for a 👍/👎 reaction, read through the API
+(18 §4 E6); weekly triage.
 AC: ≥ 60% useful, ≤ 10% wrong; every "wrong" finding becomes a fixture.
 
 **CC-050 · Error codes and messages**: P1 · Ph2 · S · CC-020
