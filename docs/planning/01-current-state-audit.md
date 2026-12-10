@@ -76,7 +76,7 @@ sequenceDiagram
 |---|---|---|
 | "AST-Based Code Chunking" | **Not AST.** Line-oriented regexes (`parser.ts:70-78, 239-240, 285, 331-334`). The `tree-sitter` dependency is never imported **[Verified]** | §4.2 |
 | Per-language visitors (JS/TS/Python/Go) | Partial. Symbol extraction is decent for plain JS, Python and Go; poor for modern TS (recall 0.25 on ky). Imports miss every multi-line, type-only, namespace and re-export form **[Measured]** | `evidence/raw/parser-accuracy-*.json` |
-| Neo4j graph with CALLS, IMPORTS, CONTAINS, EXTENDS, IMPLEMENTS | Partial. `RESOLVES_TO` (internal import) edges are **0 for ky, flask and cobra, and 54 of 6,865 for nest**. CALLS come from a bare-name regex **[Measured]** | §4.3 |
+| Neo4j graph with CALLS, IMPORTS, CONTAINS, EXTENDS, IMPLEMENTS | Partial. `RESOLVES_TO` (internal import) edges are **0 for ky, flask and cobra**. For nest the harness recovers 0.8% of 6,865 truth edges, and the end-to-end run wrote 58 `RESOLVES_TO` edges. CALLS come from a bare-name regex **[Measured]** | §4.3 |
 | `DEFINES`, `DEPENDS_ON`, `Variable` nodes | **Documented, never written** (`services/neo4j/schema.ts:24-47` vs `buildCallGraph.ts`) **[Verified]** | |
 | "Hybrid RAG — vector search + **BM25**" | Vector search is a brute-force aggregation. "BM25" is a regex term-presence fraction (`retriever.ts:75-123`) **[Verified]** | §4.5 |
 | "MongoDB **Atlas Vector Search**" | **Not used.** Plain `$reduce` over every chunk (`retriever.ts:22-47`) **[Verified]** | |
@@ -160,7 +160,7 @@ What the numbers mean:
 | G-7 | **Symbol identity is `(name, filePath, repoId)`.** Two classes in one file with `render()`/`constructor()` merge into one `Function` node and their CALLS edges are conflated | `buildCallGraph.ts:86,98` | **[Verified]** |
 | G-8 | Nested functions are double-attributed: an outer function's line range contains the inner function's calls | `relationshipExtractor.ts:19-23` | **[Verified]** |
 | G-9 | `implements` is only detected when it directly follows the class name, so `class A extends B implements C` misses `C`. Python and Go inheritance and embedding are not extracted | `relationshipExtractor.ts:50-60` | **[Verified]** |
-| G-10 | The **whole repo is written in a single Neo4j transaction** (plus a second one for relationships). This risks transaction memory limits on large repos **[Hypothesis — nest succeeded, see 11]** | `buildCallGraph.ts:26,35` | |
+| G-10 | The **whole repo is written in a single Neo4j transaction** (plus a second one for relationships). This risks transaction memory limits on large repos. nest (21,327 nodes) still succeeded, so the limit was not reached at that size **[Measured]** | `buildCallGraph.ts:26,35` | |
 | G-11 | No uniqueness constraints, only indexes (Community Edition limitation, noted in code). Correctness relies on MERGE discipline | `neo4j/client.ts:70-88` | **[Verified]** |
 
 ### 4.4 Chunker and embedder (`server/src/pipelines/chunker/`, `embedder/`)
@@ -181,8 +181,8 @@ What the numbers mean:
 | # | Finding | Where | Tag |
 |---|---|---|---|
 | R-1 | **The LLM sees at most 5 × 500 characters of code** per question (`snippet: c.content.slice(0, 500)`, then `.slice(0, 5)`). Most function bodies are cut off, so answers about behaviour are produced from truncated code | `retriever.ts:70`, `chatController.ts:32-35` | **[Verified]** |
-| R-2 | When no symbol-anchored context is found, the **entire repo's file→functions/classes listing** is put in the prompt (11.4 KB for ky, 15.7 KB for cobra; proportionally larger for big repos). On Ollama's default context window this crowds out the code itself **[Hypothesis — confirm with chat runs]** | `chatController.ts:54-56`, `graphContext.ts:55-71` | **[Measured]** sizes |
-| R-3 | Vector search is a full scan: a `$reduce` dot product over every chunk of the repo per query (ky 194 ms, cobra 218 ms for about 500–650 chunks; scales linearly) | `retriever.ts:22-60` | **[Measured]** |
+| R-2 | When no symbol-anchored context is found, the **entire repo's file→functions/classes listing** is put in the prompt (11.4 KB for ky, 15.7 KB for cobra, **425 KB for nest**). In the cobra chat run every one of 5 questions reported exactly 2,050 prompt tokens, and all 5 answers were ungrounded (e.g. "it does not contain a specific question"). So the prompt is truncated at the model's context window and the question itself is lost **[Measured symptom; cause = Hypothesis]** | `chatController.ts:54-56`, `graphContext.ts:55-71` | **[Measured]** sizes |
+| R-3 | Vector search is a full scan: a `$reduce` dot product over every chunk of the repo per query (ky 194 ms and cobra 218 ms for about 500–650 chunks; **nest 1,262 ms for 12,629 chunks**) | `retriever.ts:22-60` | **[Measured]** |
 | R-4 | `minScore = 0.5` is a hard cut-off applied *after* `$limit topK`, so semantic results can silently disappear and only regex keyword hits remain | `retriever.ts:18,63` | **[Verified]** |
 | R-5 | Keyword search is an unanchored case-insensitive regex over `content` (unindexed), takes the first `limit × 3` matches in natural order, *then* ranks them. Ranking is therefore by insertion order, not relevance | `retriever.ts:91-97` | **[Verified]** |
 | R-6 | The graph target symbol is chosen by regex on the question (`function|method|class <name>`) or the top retrieved chunk. The lookup is by name only, across all files | `chatController.ts:42-51`, `graphContext.ts:18-53` | **[Verified]** |
