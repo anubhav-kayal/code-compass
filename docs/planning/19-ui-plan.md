@@ -85,3 +85,139 @@ flowchart LR
   `910b0c7`: three imports added inside `packages/core`).
 - The table rows use the same wording as the Diff view, so reviewers learn one vocabulary.
 - **Size guard:** at most 15 rows per section; the rest are collapsed into a link to the HTML report.
+
+### 4.3 Map: areas and routes
+
+![Map view, ky](ui/screenshots/proto-03-map-ky.png)
+
+- **Nodes are areas** (folders at the configured depth, or packages in monorepos), never files at first.
+  Expanding an area shows its children in place. At most **300 visible nodes**; beyond that the UI asks the
+  user to narrow down or switch to the Matrix.
+- **Layout:** layered. Importers sit above what they import, and members of a cycle share a layer. The
+  layout is deterministic, so the same repo always draws the same picture and screenshots in PRs stay
+  comparable.
+- **Routes:** weight is the number of imports. Routes inside an area cycle are ochre; routes added by the
+  change are dashed, labelled "new", and listed in the legend. Ports are spread along each side so parallel
+  routes never share an endpoint.
+- **Labels:** area names use the italic serif, the cartographic convention for regions. This is the one
+  expressive typographic choice in the UI.
+- **Text alternative:** the same data appears as a sortable table under the map. Each area is a focusable
+  button with `aria-expanded` and a label that states its module count and cycle membership.
+- **Lesson from the prototype:** nest's packages form a five-package loop. Drawn as a map, that is dense
+  even at 10 nodes. **For cyclic package graphs, the Matrix is the better default.** The viewer picks the
+  Matrix when the largest area cycle has more than four members.
+
+### 4.4 Matrix (DSM)
+
+![Matrix view, nest](ui/screenshots/proto-04-matrix-nest.png)
+
+- Rows import columns. Areas that others build on come first, so expected imports fall **below** the
+  diagonal. **Cells above it are highlighted**: they are the imports that keep a loop closed.
+- On nest this turns "five packages in a loop" into an actionable list. Three of the five back-imports come
+  from `core`, each only 1–3 imports (`core → microservices` 3, `core → websockets` 1,
+  `core → platform-express` 1). That is a concrete refactoring target that the map does not reveal.
+- Below the matrix: the largest **file-level** cycles (nest: 61, 33, 23 modules), each linking to its members.
+- Rendering: an HTML `<table>` up to about 60 areas (accessible as is); a canvas with a hidden table for
+  larger matrices, up to 2,000 × 2,000 cells.
+
+### 4.5 Impact
+
+![Impact view, nest, dark theme](ui/screenshots/proto-05-impact-nest-dark.png)
+
+- **Columns are steps away** from the selected module (nest `is-thenable.ts`: 3, 15, 59, 294), with test
+  counts separated.
+- **Step control** (range input, default 2), matching the PR comment's two-step rule.
+- **Why columns and not a graph:** the question is "how far does this reach", which is a count per distance.
+  A graph of 371 nodes would hide that answer.
+
+### 4.6 Rules
+
+- Shows the inferred layers (ky: 2, nest: 3) and lets the user choose what fails the check. The
+  `compass.json` preview updates live and is copied with one button. In `serve` mode it is written to disk
+  after confirmation.
+- The same screen will show baseline entries (accepted violations) with their age.
+
+### 4.7 ⌘K palette
+
+- Fuzzy search over modules and areas; arrow keys and Enter; it opens the Map with that area selected.
+- A native `<dialog>` (focus trap and Escape for free); `role="combobox"` with `aria-activedescendant`.
+- Empty state: "No module matches “…”. Try part of a folder name."
+
+## 5. Visual system
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| paper / surface | `#eef1ec` / `#f8faf6` | `#16202a` / `#1c2833` | Page / panels (vellum, not white) |
+| ink | `#22303a` (11.9:1) | `#e3e9e4` (12.2:1) | Text |
+| ink-2 | `#4b5961` (6.4:1) | `#a9b6b8` (7.2:1) | Secondary text |
+| route | `#1d5c8c` (6.2:1) | `#84bde6` (7.4:1) | Dependencies, focus, links |
+| reversal | `#8a5300` (5.6:1) | `#e5b25a` (7.7:1) | Cycles and reversals: the only "alarm" colour |
+| added / removed | `#1b7340` (5.2:1) / `#a8322a` (5.8:1) | `#6ccb8f` (7.6:1) / `#f2958a` (6.7:1) | Diff marks (always paired with + / − glyphs) |
+
+Contrast ratios are the minimum against paper or surface, computed with the WCAG formula. All pass AA for
+body text; the old `text-fade` token was 3.5:1.
+
+- **Type:** a Charter-family serif for verdicts, area labels and big numbers; the platform sans for UI text;
+  monospace **only** for paths and import statements (content, not decoration). All are system fonts, so the
+  HTML report needs no font downloads and works offline.
+- **Shape:** 8 px radius for panels and 4 px for controls. Lists use dividers, not cards. Motion only
+  answers a user action (expand or select) and respects `prefers-reduced-motion`.
+- **Design choices deliberately avoided:** the current client's near-black with neon gradient, a card per
+  item, and all-caps labels.
+
+## 6. Rendering technology and budgets
+
+| Need | Choice | Budget | Licence (npm, 2026-12-10) |
+|---|---|---|---|
+| App shell, routing, state | React 18 + a hash router (the report must work from `file://`) | Initial JS ≤ 150 kB gzip (current client: 799 kB unsplit) | MIT |
+| Area map (≤ 300 visible nodes) | React Flow (`@xyflow/react`), custom memoised nodes, sub-flows (`parentId`) for expanded areas | Interactive ≤ 1 s at 300 nodes / 1,000 routes | MIT (13.0.3) |
+| Layered layout | **dagre** (`@dagrejs/dagre`) in a **Web Worker**; ELK only after legal review | Layout ≤ 300 ms off the main thread; **never a physics simulation on the main thread** (the 72 s freeze) | dagre MIT (3.1.4); elkjs EPL-2.0 OR GPL-3.0 (17 R-12) |
+| Matrix | HTML table ≤ 60 areas; canvas beyond | 2,000 × 2,000 drawn ≤ 1 s | — |
+| Very large overview (> 5k nodes, opt-in) | Sigma.js (WebGL) on graphology, with node and edge reducers for highlighting | 50k nodes pan at 60 fps **[target]** | MIT (4.0.6) |
+
+React Flow's documentation shows both dagre and elkjs layout integrations and grouped sub-flows, which
+cover the collapsible-area design (checked via Context7). Its performance guide recommends memoised custom
+nodes, which is why the visible-node cap exists.
+
+## 7. Accessibility checklist (release gate)
+
+- [x] axe-core: **0 violations** across 6 views × 2 repos × 2 themes plus the palette (25 runs) on the
+      prototype. The two moderate issues found on the first run (landmark, heading order) are fixed.
+- [x] Contrast: every token pair ≥ 5.2:1 (§5).
+- [x] Every graph has a table equivalent. Areas are focusable buttons with `aria-expanded`. The DSM is a
+      real table with row and column headers.
+- [x] Colour is never the only signal: glyphs (⇄ + − ↻), dashed routes, and text labels.
+- [x] Keyboard: rail links, areas (Enter or Space), findings, palette (⌘K or Ctrl+K, arrows, Enter, Esc). A
+      visible focus ring on everything focusable.
+- [x] `prefers-color-scheme` honoured; manual toggle with `aria-pressed`; `prefers-reduced-motion`
+      respected.
+- [x] Responsive to 390 px: the rail becomes a horizontal tab strip and the evidence panel stacks.
+- [ ] Screen-reader pass with VoiceOver and NVDA (manual, before v0.1).
+- [ ] Automated axe in CI with Playwright (13 §6).
+
+## 8. Current client defects: fixed or retired
+
+| Defect (01 §5, §1 above) | Outcome |
+|---|---|
+| Whole-repo force graph, 72 s main-thread freeze | **Retired.** Area map with a cap, layout in a worker |
+| Dangling edges (2,000/2,000 on nest) | **Retired.** The viewer reads a self-consistent JSON graph; dangling references fail schema validation |
+| Ghost edges and O(E²) filtering (`GraphView.tsx:94-204`) | **Retired** with vis-network |
+| Bundled `VITE_API_KEY` | **Retired.** `serve` uses a per-session token in the URL; the report has no API |
+| No router or deep links | **Fixed.** Hash routes for every view |
+| Contrast failures | **Fixed.** New tokens (§5) |
+| Unregistered syntax highlighter | **Retired.** Import statements only; code is opened in the user's editor through `vscode://file/…`-style links |
+| Orphaned pollers, status shown as "indexing" after failure | **Retired.** No background jobs in the viewer |
+| Chat UI | **Retired** with the RAG stack (06) |
+| Brand mark | **Kept.** `CompassMark.tsx` simplified into the header glyph |
+
+## 9. Delivery plan
+
+| Step | Ticket | Output |
+|---|---|---|
+| Promote the prototype's data contract into the JSON schema (findings, areas, matrix, impact) | CC-013 | Schema v0 with view fields |
+| Build the HTML report: Diff, PR comment preview, Map (table first), Matrix | CC-062 | Single file ≤ 5 MB at 20k files |
+| Add `serve`: token, palette, Rules write-back | CC-080, CC-085 | Local viewer |
+| React Flow map with a dagre worker; Matrix canvas for large repos | CC-081, CC-084 | Budgets in §6 |
+| Impact view | CC-083 | — |
+| Sigma.js overview (opt-in) | CC-086 | — |
+| Playwright + axe in CI; visual snapshots per theme | 13 §6 | Gate in §7 |
