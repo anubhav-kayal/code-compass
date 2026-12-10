@@ -23,6 +23,7 @@ functions, or call the running API.
 | `expressjs/express` | JS (CommonJS) | `43fca52d28a4` | 2026-11-02 |
 | `pallets/flask` | Python (src layout) | `49943b5a9441` | 2026-10-30 |
 | `spf13/cobra` | Go | `adbc8813901b` | 2026-07-10 |
+| `microsoft/vscode` (scale only, LFS filters disabled) | TS | `8210c0032203` | 2026-12 (HEAD at clone) |
 | `nestjs/nest` | TS monorepo, 2,307 TS/JS files | `b60a70f089f6` | 2026-12-08 |
 
 The end-to-end runs index the default branch HEAD at run time through the API. Those clones can differ by a
@@ -38,6 +39,9 @@ few commits from the pinned fixtures above.
 | `scripts/e2e-measure.mjs` | Full pipeline: index time, progress transitions, peak RSS, Mongo/Neo4j counts, query latency, dangling edges, reindex/delete effects, chat answers | `MONGO_URI=<docker mongo> node e2e-measure.mjs <github-url> [--reindex] [--delete] [--chat] [--existing <repoId>]` |
 | `scripts/redos-check.ts` | Parser time on adversarial long lines | `npx tsx docs/planning/evidence/scripts/redos-check.ts` |
 | `scripts/spike-oxc-edges.ts` | Edge precision/recall of an oxc-parser + oxc-resolver engine vs. the same TS ground truth | `OXC_DIR=<dir with oxc installed> npx tsx spike-oxc-edges.ts <fixture-dir>...` |
+| `scripts/spike-diff.ts` | Structural diff of real commits (edge delta, cycle classification, inferred layering, fan-in, affected tests) | `OXC_DIR=… npx tsx spike-diff.ts <repo> <depth> <base>..<head>...` |
+| `scripts/bench-engine.ts` | Stage timings (list, read, parse, resolve) and peak RSS of the spike engine | `OXC_DIR=… npx tsx bench-engine.ts <repo-dir>` |
+| `scripts/prototype-data.ts` | Real data for `ui/prototype.html` (ky file graph, nest areas, matrix, cycles, impact) | `OXC_DIR=… npx tsx prototype-data.ts <ky-dir> <nest-dir>` |
 
 ## Raw outputs and headline numbers
 
@@ -51,6 +55,11 @@ few commits from the pinned fixtures above.
 | `raw/redos-check.txt` | No catastrophic backtracking; worst case 89 ms at 80,000 repetitions |
 | `raw/spike-oxc-edges.jsonl` | oxc engine: precision = recall = 1.000 on ky, express and nest (7,204 edges); nest parsed and resolved in 1.25 s |
 | `raw/e2e-results.jsonl` | One JSON record per run (below) |
+| `raw/spike-diff.jsonl` | 121 commits (61 nest, 60 ky): 87% quiet; 1 verified layering reversal (ky `7f0137d`); 0 new cycles; median 1.3 s (nest) |
+| `raw/spike-diff-vscode.json`, `raw/spike-diff-vscode-time.txt` | VS Code `8210c00` (16,787 files, 179,128 edges): 40.9 s cold for two snapshots, 1.44 GB peak |
+| `raw/bench-engine.jsonl` | VS Code parse 2.9 s, resolve 0.43 s, read 2.3 s; nest parse 111 ms, resolve 47 ms |
+| `raw/ui-current-client.txt` | Current graph view freezes about 72 s on nest and draws no edges; axe: 1 serious contrast violation |
+| `raw/bundled-api-key-canary.txt` | `VITE_API_KEY` appears verbatim in the built bundle |
 
 ### End-to-end runs (`raw/e2e-results.jsonl`)
 
