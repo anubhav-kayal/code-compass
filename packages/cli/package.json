@@ -1,0 +1,14 @@
+{
+  "name": "code-compass",
+  "version": "0.0.0",
+  "description": "See how a pull request changes your codebase's structure",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "bin": { "code-compass": "./dist/bin.js" },
+  "files": ["dist"],
+  "engines": { "node": ">=22" },
+  "dependencies": { "@code-compass/core": "0.0.0", "@code-compass/lang-js": "0.0.0" }
+}
