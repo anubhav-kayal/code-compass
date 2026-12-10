@@ -38,7 +38,7 @@ End-to-end `diff` spike (two full snapshots plus all analyses, `evidence/raw/spi
 | Repo | Edges | Median time (two snapshots) | Peak RSS |
 |---|---|---|---|
 | ky | 185 | 196 ms | — |
-| nest | 6,866 | 1,328 ms | — |
+| nest | 6,866 | 1,336 ms | — |
 | VS Code | 179,128 | 40.9 s | 1.44 GB |
 
 **What the gap between the tables shows.** VS Code takes 5.6 s for read, parse and resolve, against

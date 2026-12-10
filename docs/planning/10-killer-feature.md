@@ -18,8 +18,8 @@ import graph in their heads at two commits to notice.
 
 **Evidence that it happens in well-maintained code [Measured]:** in ky commit `7f0137d` (a single-author,
 carefully maintained library), `source/errors/ForceRetryError.ts:2` added `import {isError} from
-'../utils/is.js'`. At the parent commit, `source/utils` already imported `source/errors` in five places
-(`body.ts:3`, `timeout.ts:1`, `type-guards.ts:1-3`). The change created a folder-level cycle
+'../utils/is.js'`. At the parent commit, `source/utils` already imported `source/errors` in eight places
+(`body.ts:3`, `timeout.ts:1`, `type-guards.ts:1-6`). The change created a folder-level cycle
 `errors ↔ utils`, and nothing in the diff view shows it.
 
 ## 2. User and workflow
@@ -102,9 +102,9 @@ Test files are excluded from layering. They legitimately depend on everything.
 |---|---|---|
 | ⚠️ reversal | `source/errors/ForceRetryError.ts` → `source/utils/is.ts` | [`ForceRetryError.ts:2`](…/blob/7f0137d/source/errors/ForceRetryError.ts#L2) `import {isError} from '../utils/is.js'` |
 
-<details><summary>Existing reverse edges (5)</summary>
+<details><summary>Existing reverse edges (8)</summary>
 
-`source/utils/body.ts:3` → `errors/ResponseSizeError.ts` · `source/utils/timeout.ts:1` → `errors/TimeoutError.ts` · `source/utils/type-guards.ts:1-3` → `errors/{KyError,HTTPError,NetworkError}.ts`
+`source/utils/body.ts:3` → `errors/ResponseSizeError.ts` · `source/utils/timeout.ts:1` → `errors/TimeoutError.ts` · `source/utils/type-guards.ts:1-6` → `errors/{KyError,HTTPError,NetworkError,…}.ts`
 </details>
 
 <details><summary>Likely affected tests (30 of 41)</summary>…</details>
@@ -155,9 +155,9 @@ accuracy**. No single tool above has all four (03 §10). This is a **[Judgement]
 | Cycles extending an existing cluster | 1 (cluster of 59 modules) | 0 |
 | Layering reversals | 0 | **1 (verified real, §1)** |
 | Unresolved imports introduced | 0 | 0 |
-| Time for both snapshots, median / max | 1,328 / 1,462 ms | 196 / 289 ms |
+| Time for both snapshots, median / max | 1,336 / 2,039 ms | 196 / 303 ms |
 | Affected tests: transitive, median | **371** | 30 |
-| Affected tests: within 2 hops, median / max | 7 / 523 | 31 / 56 |
+| Affected tests: within 2 hops, median / max | 5 / 523 | 28 / 44 |
 
 **Design changes this forced:**
 1. **Transitive "affected" is useless in hub-heavy code.** With a median of 371 tests in nest, it

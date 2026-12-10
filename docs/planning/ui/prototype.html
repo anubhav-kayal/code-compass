@@ -75,6 +75,45 @@ h2 { font: 600 16px/1.3 var(--sans); margin: 28px 0 10px; }
   nav.rail .hint, .rail-foot { display: none; }
   main { padding: 18px 16px 40px; }
 }
+
+/* ---------- Diff ---------- */
+.diff-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 28px; align-items: start; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 8px; padding: 0; list-style: none; color: var(--ink-2); font-size: 13.5px; }
+.stats b { color: var(--ink); font-weight: 600; }
+.group { margin: 0 0 6px; }
+.group > h2 { display: flex; align-items: baseline; gap: 10px; }
+.group > h2 .count { color: var(--ink-2); font-weight: 400; font-size: 14px; }
+.items { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.items li { border-bottom: 1px solid var(--rule); }
+.item { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 22px 1fr; gap: 4px 10px; width: 100%; padding: 10px 8px; cursor: pointer; }
+.item:hover { background: var(--sunk); }
+.item[aria-pressed="true"] { background: var(--route-soft); }
+.item:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.mark { font: 700 15px/1.3 var(--mono); text-align: center; }
+.mark.rev { color: var(--reversal); } .mark.add { color: var(--added); } .mark.rem { color: var(--removed); } .mark.cyc { color: var(--route); }
+.edge { font-family: var(--mono); font-size: 13.5px; overflow-wrap: anywhere; }
+.why { grid-column: 2; color: var(--ink-2); font-size: 13.5px; }
+.evidence { position: sticky; top: 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-panel); padding: 16px 18px; }
+.evidence h2 { margin-top: 0; }
+.evidence dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; font-size: 13.5px; }
+.evidence dt { color: var(--ink-2); }
+.evidence dd { margin: 0; overflow-wrap: anywhere; }
+pre.code { margin: 10px 0 0; padding: 10px 12px; background: var(--sunk); border-radius: var(--r-chip); font: 13px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cycle-path { list-style: none; margin: 8px 0 0; padding: 0; font: 13px/1.6 var(--mono); }
+.cycle-path li::before { content: "↳ "; color: var(--ink-2); }
+.note { font-size: 13px; color: var(--ink-2); margin: 10px 0 0; }
+/* ---------- PR comment ---------- */
+.comment { max-width: 780px; border: 1px solid var(--rule); border-radius: var(--r-panel); background: var(--surface); margin: 0 0 22px; }
+.comment header { padding: 10px 16px; border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: 13px; }
+.comment .body { padding: 14px 18px; }
+.comment h3 { font: 600 17px/1.35 var(--sans); margin: 0 0 10px; }
+.comment table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.comment th, .comment td { text-align: left; border: 1px solid var(--rule); padding: 6px 8px; vertical-align: top; }
+.comment details { margin: 10px 0 0; } .comment summary { cursor: pointer; color: var(--route); }
+.comment .foot { color: var(--ink-2); font-size: 12.5px; margin-top: 12px; }
+.check { display: flex; gap: 10px; align-items: baseline; padding: 12px 16px; max-width: 780px; border: 1px solid var(--rule); border-radius: var(--r-panel); background: var(--surface); }
+.check .ok { color: var(--added); font-weight: 700; }
+@media (max-width: 1100px) { .diff-grid { grid-template-columns: 1fr; } .evidence { position: static; } }
 </style>
 </head>
 <body>
@@ -162,6 +201,107 @@ function render() {
 }
 addEventListener("hashchange", () => { parseHash(); render(); $("#main").focus(); });
 $("#repo").addEventListener("change", (e) => { location.hash = `#/${state.view}/${e.target.value}`; });
+</script>
+<script>
+/* ---------- Diff view ---------- */
+const diffOf = (repo) => D.diffs[repo];
+function existingReverse(l) {           // edges at head going the other way between the two areas (ky only: full file graph)
+  if (state.repo !== "ky") return [];
+  const area = (f) => f.split("/").slice(0, -1).slice(0, 2).join("/");
+  return D.ky.edges.filter((e) => area(e.from) === l.toFolder && area(e.to) === l.fromFolder);
+}
+function diffItems(repo) {
+  const d = diffOf(repo), items = [];
+  for (const l of d.layering.filter((x) => x.reverseExistsAtBase))
+    items.push({ kind: "rev", group: "decide", title: `${l.fromFolder} → ${l.toFolder}`,
+      why: `Reverses an existing dependency: ${l.toFolder} already depends on ${l.fromFolder}.`, edge: l, reverse: existingReverse(l) });
+  for (const c of d.cyclesClosed)
+    items.push({ kind: "cyc", group: c.kind === "new" ? "decide" : "know", title: c.kind === "new" ? "New import cycle" : `Joins an existing cycle of ${c.clusterSizeAtBase} modules`,
+      why: `Closed by ${short(c.edge)}`, cycle: c });
+  const reversalKeys = new Set(d.layering.map((l) => l.from + ">" + l.to));
+  for (const e of d.added.filter((e) => !reversalKeys.has(e.from + ">" + e.to)))
+    items.push({ kind: "add", group: "know", title: `${short(e.from)} → ${short(e.to)}`, why: "New import between modules", edge: e });
+  for (const e of d.removed) items.push({ kind: "rem", group: "know", title: `${short(e.from)} → ${short(e.to)}`, why: "Import removed", edge: e });
+  return items;
+}
+function verdict(repo) {
+  const d = diffOf(repo), rev = d.layering.filter((l) => l.reverseExistsAtBase);
+  if (rev.length) return `${rev[0].fromFolder} now depends on ${rev[0].toFolder}, which already depends on it.`;
+  const newC = d.cyclesClosed.filter((c) => c.kind === "new").length;
+  if (newC) return `This change creates ${plural(newC, "new import cycle")}.`;
+  if (d.cyclesClosed.length) return `No rule is broken, but a new module joins the largest import cycle in packages/core.`;
+  return d.added.length ? "No structural findings between areas." : "No structural changes.";
+}
+const markOf = { rev: "⇄", add: "+", rem: "−", cyc: "↻" };
+const labelOf = { rev: "Layering reversal", add: "Added", rem: "Removed", cyc: "Cycle" };
+function evidenceHtml(it) {
+  if (!it) return `<h2 id="ev-title">Evidence</h2><p class="note">Select a finding to see the import statement and how it was resolved.</p>`;
+  if (it.cycle) return `<h2 id="ev-title">${esc(it.title)}</h2>
+    <p class="note" style="margin-top:0">Shortest cycle through the new import. Type-only imports are excluded.</p>
+    <ol class="cycle-path">${it.cycle.path.map((p) => `<li class="path">${esc(short(p))}</li>`).join("")}</ol>
+    <p class="note">The cluster existed at the merge-base, so this is reported for information and does not fail the check.</p>`;
+  const e = it.edge, bare = !/^['"]?\./.test((e.text.match(/from\s+['"]([^'"]+)/) || [])[1] || ".");
+  return `<h2 id="ev-title">${labelOf[it.kind]}</h2>
+    <dl><dt>Importer</dt><dd class="path">${esc(e.from)}:${e.line}</dd><dt>Target</dt><dd class="path">${esc(e.to)}</dd>
+    <dt>Resolution</dt><dd>${bare ? "Bare specifier resolved to a workspace file" : "Relative specifier, <code>.js</code> mapped to the <code>.ts</code> source"}</dd>
+    <dt>Kind</dt><dd>${e.typeOnly ? "Type-only" : "Runtime"} import</dd></dl>
+    <pre class="code">${esc(e.text)}</pre>
+    ${it.reverse && it.reverse.length ? `<h2>Existing imports the other way (${it.reverse.length})</h2>
+      <ul class="cycle-path">${it.reverse.map((r) => `<li class="path">${esc(r.from)}:${r.line} → ${esc(r.to.split("/").pop())}</li>`).join("")}</ul>` : ""}`;
+}
+views.diff = (st) => {
+  const d = diffOf(st.repo), items = diffItems(st.repo);
+  st.diffItems = items;
+  const sel = items[st.sel ?? 0];
+  const group = (g, title) => {
+    const list = items.map((it, i) => [it, i]).filter(([it]) => it.group === g);
+    if (!list.length) return "";
+    return `<div class="group"><h2>${title} <span class="count">${list.length}</span></h2><ul class="items">${list.map(([it, i]) =>
+      `<li><button class="item" data-item="${i}" aria-pressed="${it === sel}" aria-controls="evidence">
+        <span class="mark ${it.kind}" aria-hidden="true">${markOf[it.kind]}</span>
+        <span class="edge"><span class="visually-hidden">${labelOf[it.kind]}: </span>${esc(it.title)}</span><span class="why">${esc(it.why)}</span></button></li>`).join("")}</ul></div>`;
+  };
+  return `<h1 class="verdict" id="diff-title">${esc(verdict(st.repo))}</h1>
+    <p class="lede">${esc(d.subject)}</p>
+    <ul class="stats"><li><b>${d.changedSourceFiles}</b> source files changed</li><li><b>${d.files.toLocaleString()}</b> modules</li>
+      <li><b>${d.edges.toLocaleString()}</b> internal imports</li><li><b>${d.unresolvedNew}</b> new unresolved</li><li>analysed in <b>${(d.ms / 1000).toFixed(1)} s</b></li></ul>
+    <div class="diff-grid"><div>
+      ${group("decide", "Needs a decision")}${group("know", "Worth knowing")}
+      <div class="group"><h2>Likely affected tests <span class="count">${d.affectedTestsWithin2Hops}</span></h2>
+        <p class="note" style="margin-top:0">Tests within two imports of a changed module. ${d.affectedTestsTransitive.toLocaleString()} tests depend on it transitively; that number is shown only in the report because it is too broad to act on.</p>
+        <ul class="cycle-path">${d.affectedTestsSample.slice(0, 5).map((t) => `<li class="path">${esc(t)}</li>`).join("")}</ul></div>
+    </div><aside class="evidence" id="evidence" aria-labelledby="ev-title" aria-live="polite">${evidenceHtml(sel)}</aside></div>`;
+};
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-item]"); if (!b) return;
+  state.sel = Number(b.dataset.item);
+  for (const x of document.querySelectorAll("[data-item]")) x.setAttribute("aria-pressed", String(x === b));
+  $("#evidence").innerHTML = evidenceHtml(state.diffItems[state.sel]);
+});
+$("#repo").addEventListener("change", () => { state.sel = 0; });
+
+/* ---------- PR comment view ---------- */
+views.comment = (st) => {
+  const d = diffOf(st.repo), items = diffItems(st.repo);
+  const decide = items.filter((i) => i.group === "decide"), know = items.filter((i) => i.group === "know");
+  const row = (i) => `<tr><td>${labelOf[i.kind]}</td><td class="path">${esc(i.title)}</td><td>${i.edge ? `<span class="path">${esc(i.edge.from.split("/").pop())}:${i.edge.line}</span> <code>${esc(i.edge.text)}</code>` : esc(i.why)}</td></tr>`;
+  const q = D.diffs.nestQuiet;
+  return `<h1 class="verdict" id="comment-title">What reviewers see on the pull request</h1>
+    <p class="lede">One comment per pull request, updated in place on every push. When nothing changes between areas, only a passing check is posted.</p>
+    <article class="comment" aria-label="Pull request comment for ${esc(d.head)}">
+      <header>code-compass commented on commit <span class="path">${esc(d.head)}</span></header>
+      <div class="body"><h3>${esc(verdict(st.repo))}</h3>
+        <table><thead><tr><th scope="col">Finding</th><th scope="col">Edge</th><th scope="col">Evidence</th></tr></thead>
+        <tbody>${decide.map(row).join("")}</tbody></table>
+        <details${decide.length ? "" : " open"}><summary>${plural(know.length, "other change")}</summary>
+          <table><tbody>${know.map(row).join("")}</tbody></table></details>
+        <details><summary>${d.affectedTestsWithin2Hops} likely affected tests</summary><p class="note">${d.affectedTestsSample.map(esc).join(", ")}</p></details>
+        <p class="foot">${d.edges.toLocaleString()} imports resolved, ${d.unresolvedNew} unresolved. To accept, add the finding to <code>.code-compass/baseline.json</code>.</p></div>
+    </article>
+    <h2>When there is nothing to report</h2>
+    <div class="check" role="group" aria-label="Check run"><span class="ok" aria-hidden="true">✓</span>
+      <div><b>Structure unchanged between areas</b><br><span class="note">nest <span class="path">${esc(q.head)}</span>: ${plural(q.added.length, "import")} added inside <span class="path">packages/core</span>, no rule or cycle findings. No comment posted.</span></div></div>`;
+};
 </script>
 <!-- VIEWS -->
 <script>

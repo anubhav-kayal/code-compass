@@ -156,7 +156,7 @@ Report added edges into modules in the top 1% or ≥ 25 direct dependents.
 AC: on the nest spike set, at most 1 in 5 commits flags a hub edge.
 
 **CC-040 · Likely affected tests (2 hops, after barrel attribution)**: P2 · Ph2 · M · CC-016, CC-033
-AC: ky median drops below 31 of 41 tests (barrel effect removed); report the recall method from 10 §9 V3.
+AC: ky median drops below 28 of 41 tests (barrel effect removed); report the recall method from 10 §9 V3.
 
 **CC-041 · `compass.json` rules and JSON Schema**: P1 · Ph2 · M · CC-020
 Layers, forbidden/allowed globs, `failOn`, include/exclude/generated; read from the base ref in CI; "did

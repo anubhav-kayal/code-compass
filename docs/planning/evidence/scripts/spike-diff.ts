@@ -133,8 +133,9 @@ for (const range of ranges ?? []) {
     .map((e) => ({ ...e, fromFolder: folder(e.from, depth), toFolder: folder(e.to, depth), reverseExistsAtBase: fb.has(`${folder(e.to, depth)}>${folder(e.from, depth)}`) }));
   const changed = git(repo, "diff", "--name-only", `${base}..${head}`).split("\n").filter((f) => h.files.has(f));
   const fanIn = changed.filter((f) => !TEST.test(f)).map((f) => ({ file: f, direct: reverseReach([f], h.edges, 1).size, transitive: reverseReach([f], h.edges).size })).sort((a, c) => c.transitive - a.transitive).slice(0, 5);
-  const affectedDirect = [...reverseReach(changed, h.edges, 2)].filter((f) => TEST.test(f)).concat(changed.filter((f) => TEST.test(f)));
-  const affected = [...reverseReach(changed, h.edges)].filter((f) => TEST.test(f));
+  const changedTests = changed.filter((f) => TEST.test(f)); // a changed test file is always affected
+  const affectedDirect = [...new Set([...changedTests, ...[...reverseReach(changed, h.edges, 2)].filter((f) => TEST.test(f))])];
+  const affected = [...new Set([...changedTests, ...[...reverseReach(changed, h.edges)].filter((f) => TEST.test(f))])];
   const prodAdded = added.filter((e) => !TEST.test(e.from));
   const structural = prodAdded.length + removed.filter((e) => !TEST.test(e.from)).length + newCycles + layering.length > 0;
   console.log(JSON.stringify({ repo: path.basename(repo), base, head, subject: git(repo, "log", "-1", "--format=%s", head).trim(), ms: Math.round(performance.now() - t0),
