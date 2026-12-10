@@ -1,0 +1,21 @@
+# npm audit (fresh install 2026-12-10, no lockfile in repo)
+totals: {"info":0,"low":0,"moderate":11,"high":3,"critical":4,"total":18}
+
+critical  @simple-git/argv-parser      transitive fix:simple-git@4.3.0 (major)  simple-git: `VISUAL` editor environment variable is omitted from unsafe editor detection https://github.com/advisories/GHSA-v5rq-49vh-5v5c
+critical  mongodb                      transitive fix:mongoose@9.13.4 (major)  MongoDB Node.js driver SRV validation can redirect database traffic outside the expected domain https://github.com/advisories/GHSA-qmhq-mh7j-xr7c | MongoDB Node.js driver timeout can expose other users’ database replies https://github.com/advisories/GHSA-77w5-j825-v4qm
+critical  mongoose                     direct   fix:mongoose@9.13.4 (major)  
+critical  simple-git                   direct   fix:simple-git@4.3.0 (major)  simple-git unsafe-operation guard does not block trailer command configuration https://github.com/advisories/GHSA-x6jw-m9v5-85vh | simple-git allows command execution through unblocked Git configuration includes https://github.com/advisories/GHSA-g4wm-2vf7-vfgr
+high      openai                       direct   fix:true  
+high      vite                         direct   fix:vite@8.4.2 (major)  Vite Vulnerable to Path Traversal in Optimized Deps `.map` Handling https://github.com/advisories/GHSA-4w7w-66w2-5vf9 | launch-editor: NTLMv2 hash disclosure via UNC path handling on Windows https://github.com/advisories/GHSA-v6wh-96g9-6wx3
+high      zod                          direct   fix:zod@4.6.7 (major)  Zod can exhaust memory while validating oversized constrained collections https://github.com/advisories/GHSA-mrhx-c7xc-m3w5
+moderate  bull                         direct   fix:bull@1.1.3 (major)  
+moderate  esbuild                      transitive fix:vite@8.4.2 (major)  esbuild enables any website to send any requests to the development server and read the response https://github.com/advisories/GHSA-67mh-4wv8-2f99
+moderate  eslint                       direct   fix:eslint@10.16.0 (major)  
+moderate  file-entry-cache             transitive fix:eslint@10.16.0 (major)  
+moderate  flat-cache                   transitive fix:eslint@10.16.0 (major)  
+moderate  glob                         transitive fix:eslint@10.16.0 (major)  Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces https://github.com/advisories/GHSA-c6wh-w8c3-cv3g
+moderate  prismjs                      transitive fix:react-syntax-highlighter@16.1.2 (major)  PrismJS DOM Clobbering vulnerability https://github.com/advisories/GHSA-x7hr-w5r2-h6wg
+moderate  react-syntax-highlighter     direct   fix:react-syntax-highlighter@16.1.2 (major)  
+moderate  refractor                    transitive fix:react-syntax-highlighter@16.1.2 (major)  
+moderate  rimraf                       transitive fix:eslint@10.16.0 (major)  
+moderate  uuid                         direct   fix:uuid@14.0.3 (major)  uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided https://github.com/advisories/GHSA-w5hq-g745-h8pq

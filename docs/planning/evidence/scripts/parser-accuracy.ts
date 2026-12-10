@@ -40,7 +40,7 @@ function loadTsOptions(root: string): ts.CompilerOptions {
   return { ...parsed.options, allowJs: true };
 }
 
-function tsTruth(root: string, files: string[]): Truth {
+export function tsTruth(root: string, files: string[]): Truth {
   const options = loadTsOptions(root);
   const host = ts.createCompilerHost(options);
   const fileSet = new Set(files);
@@ -254,4 +254,4 @@ async function main() {
   }
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });

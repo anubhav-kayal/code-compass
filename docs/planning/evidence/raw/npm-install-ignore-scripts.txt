@@ -1,0 +1,5 @@
+# npm install --ignore-scripts
+
+added 466 packages, and removed 1 package in 18s
+npm install --no-audit --no-fund --ignore-scripts  5.32s user 8.62s system 75% cpu 18.417 total
+exit=0
