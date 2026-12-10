@@ -105,3 +105,144 @@ AC: explains every edge kind in the synthetic suite.
 **CC-022 · Performance smoke benchmark in CI**: P1 · Ph1 · S · CC-020
 Promote `bench-engine.ts`; record timings as a JSON artefact; >15% regression on nest fails.
 AC: the benchmark job runs on every PR in ≤ 3 min.
+
+## Phase 2: Structural diff MVP
+
+**CC-030 · `lang-python` extractor (tree-sitter WASM)**: P1 · Ph2 · M · CC-013
+Imports (all forms in 13 §2), `TYPE_CHECKING`, `try/except ImportError`, literal `importlib` calls,
+`__all__`, top-level declarations; docstrings never produce facts.
+AC: Python syntax cases pass; flask extract ≤ 100 ms.
+
+**CC-031 · Python import roots and module index**: P1 · Ph2 · M · CC-030
+Detect roots from layout and from `pyproject.toml`, `setup.cfg` and pytest config (08 §4.2 steps 1–2).
+AC: correct roots on flask (src), a Django project, a FastAPI app, a namespace-package fixture and the
+mixed repo.
+
+**CC-032 · Python resolver**: P1 · Ph2 · L · CC-031
+Relative levels, submodule-vs-attribute rule, `ambiguous` handling, PEP 503 external names, the stdlib
+list.
+AC: edge P ≥ 0.97 / R ≥ 0.95 vs both oracles on all Python fixtures; every disagreement triaged into the
+synthetic suite.
+
+**CC-033 · Python barrel attribution (`__init__` re-exports)**: P1 · Ph2 · M · CC-032
+AC: synthetic `__init__`/`__all__` cases pass 100%.
+
+**CC-034 · Second oracle for Python**: P1 · Ph2 · S · CC-012
+Evaluate grimp (MIT, v3.20 on PyPI) as an independent oracle; document where it differs by design.
+AC: the harness reports agreement with both oracles.
+
+**CC-035 · Diff engine**: P1 · Ph2 · M · CC-017, CC-018
+Merge-base detection (clear error on shallow clones); two snapshots sharing the cache; edge delta
+(production vs test); rename invariance.
+AC: diff property tests (13 §5) pass; nest diff warm ≤ 1.5 s.
+
+**CC-036 · Cycle classification**: P1 · Ph2 · S · CC-035
+Classify cycles closed by added edges as `new` or `extends-existing` (cluster size), deduplicated by node
+set (10 §8).
+AC: nest `7a81aed` gives `extends-existing (59)`; synthetic new-cycle cases give `new`.
+
+**CC-037 · Inferred layering and reversals**: P1 · Ph2 · M · CC-035
+Folder graph at the merge-base (directory depth *k*, or the package boundary); reversal vs new-area edge;
+tests excluded.
+AC: ky `7f0137d` gives exactly 1 reversal; 0 reversals on the other 120 spike commits.
+
+**CC-038 · External package delta**: P1 · Ph2 · S · CC-035
+New or removed external imports; "undeclared" check against manifests (package.json, pyproject,
+requirements).
+AC: synthetic cases for npm scopes, subpaths and PEP 503 names.
+
+**CC-039 · Hub edges (direct fan-in)**: P2 · Ph2 · S · CC-035
+Report added edges into modules in the top 1% or ≥ 25 direct dependents.
+AC: on the nest spike set, at most 1 in 5 commits flags a hub edge.
+
+**CC-040 · Likely affected tests (2 hops, after barrel attribution)**: P2 · Ph2 · M · CC-016, CC-033
+AC: ky median drops below 31 of 41 tests (barrel effect removed); report the recall method from 10 §9 V3.
+
+**CC-041 · `compass.json` rules and JSON Schema**: P1 · Ph2 · M · CC-020
+Layers, forbidden/allowed globs, `failOn`, include/exclude/generated; read from the base ref in CI; "did
+you mean" on unknown keys.
+AC: schema published; a malicious config test (13 §7) is rejected.
+
+**CC-042 · Baseline file**: P1 · Ph2 · S · CC-041
+`init` and `--update-baseline` write accepted violations; matching is stable across line moves (keyed by
+edge, not line).
+AC: a legacy repo with 50 violations gets a green check after `init`; a new violation fails.
+
+**CC-043 · `init` command**: P1 · Ph2 · S · CC-037, CC-042
+AC: writes `compass.json` (inferred layers) plus the baseline; idempotent; `--force` required to
+overwrite.
+
+**CC-044 · `diff` command and Markdown renderer**: P1 · Ph2 · M · CC-036…CC-040
+Sections in the order of 10 §3; collapsible details; permalinks; truncation under 60k chars with a link
+to the report.
+AC: golden snapshots for clean, reversal, new cycle and large-PR cases.
+
+**CC-045 · `doctor` command**: P1 · Ph2 · S · CC-020
+Checks: git version, shallow clone, cache health, Node version, unresolved hot spots by directory.
+AC: each check has a remediation message and an error code.
+
+**CC-046 · GitHub Action**: P1 · Ph2 · M · CC-044
+Comment upsert with a hidden marker; collapse when resolved; check run plus annotations; `actions/cache`;
+fork PR fallback to the job summary; minimal permissions.
+AC: the sandbox repo scenarios (13 §6) pass nightly; re-runs do not duplicate comments.
+
+**CC-047 · Labelled PR set**: P1 · Ph2 · M · CC-035
+100 merged PRs across 5 repos, two raters (13 §4).
+AC: dataset committed; precision and quiet rate computed in CI.
+
+**CC-048 · Dogfooding**: P1 · Ph2 · S · CC-046
+AC: the Code Compass repo runs its own Action on every PR.
+
+**CC-049 · Private alpha programme**: P1 · Ph2 · M · CC-046, CC-008
+5–10 teams; a feedback form per comment ("useful / noise / wrong"); weekly triage.
+AC: ≥ 60% useful, ≤ 10% wrong; every "wrong" finding becomes a fixture.
+
+**CC-050 · Error codes and messages**: P1 · Ph2 · S · CC-020
+`CC1xxx` usage/config, `CC2xxx` environment, `CC3xxx` internal; docs page per code.
+AC: no error message lacks a code or a next step.
+
+**CC-051 · Windows path handling**: P1 · Ph2 · S · CC-011
+AC: CI on Windows passes the synthetic suite; output paths always use `/`.
+
+**CC-052 · Mixed-repo fixture**: P1 · Ph2 · S · CC-012
+A pinned public repo with a JS/TS frontend and a Python backend, plus a synthetic mixed repo.
+AC: used in the accuracy and diff suites.
+
+## Phase 3: Public beta
+
+**CC-060 · Docs site**: P1 · Ph3 · M · CC-044 · *AC:* the sections in 12 §6 are published; the config reference is generated from the schema.
+**CC-061 · README accuracy table from CI**: P1 · Ph3 · S · CC-012 · *AC:* the table updates on each release with date and SHA.
+**CC-062 · HTML report**: P2 · Ph3 · L · CC-044 · *AC:* single file, offline, Diff + Map + DSM views (19); ≤ 5 MB for 20k files; axe 0 serious issues.
+**CC-063 · SARIF output**: P2 · Ph3 · S · CC-044 · *AC:* annotations appear in GitHub code scanning on the sandbox repo.
+**CC-064 · Release pipeline**: P1 · Ph3 · S · CC-010 · *AC:* Changesets → npm publish with provenance; Action release with immutable tags.
+**CC-065 · Launch post with reproducible method**: P1 · Ph3 · M · CC-061 · *AC:* scripts and fixtures linked; comparison reviewed for fairness (14 §2).
+**CC-066 · Comparison page**: P1 · Ph3 · S · — · *AC:* factual, sourced, maintainers invited to correct.
+**CC-067 · Name reservation**: P0 · Ph3 · S · — · *AC:* npm `code-compass` and `@code-compass`, PyPI and the GitHub org reserved.
+**CC-068 · Monorepo depth defaults**: P1 · Ph3 · S · CC-037 · *AC:* package boundaries (workspaces, pyproject) are used as folders when present.
+**CC-069 · Telemetry-free usage feedback**: P2 · Ph3 · S · CC-046 · *AC:* an opt-in 👍/👎 link in the comment goes to a GitHub Discussion, with no tracking.
+**CC-070 · Security review of the Action**: P1 · Ph3 · S · CC-046 · *AC:* no `pull_request_target` checkout; permissions minimal; reviewed by a second person.
+
+## Phase 4: Viewer and breadth (epics)
+
+| ID | Epic | P | Effort | AC (summary) |
+|---|---|---|---|---|
+| CC-080 | `serve` viewer shell: routing, ⌘K palette, themes, data loading from JSON (19 §3) | P2 | M | Deep links for every view; keyboard-only navigation works |
+| CC-081 | Map view: collapsible folders, cycle badges, fan-in heat (React Flow + layout) | P2 | L | 20k-file repo interactive ≤ 1.5 s; no layout of more than 300 visible nodes |
+| CC-082 | Diff view: base/head overlay, change list, evidence panel | P2 | M | Matches CLI findings 1:1 (shared JSON) |
+| CC-083 | Impact view: layered dependents with hop slider | P2 | M | Matches `impact` output |
+| CC-084 | DSM view (canvas), partitioned by folder, cycle blocks highlighted | P2 | L | 2k × 2k modules render ≤ 1 s |
+| CC-085 | Rules view: inferred layers, violations, edit → `compass.json` | P3 | M | Round-trips the config without reformatting unknown fields |
+| CC-086 | Large-graph fallback (Sigma.js WebGL) above ~5k visible nodes | P3 | M | 50k-node overview pans at 60 fps on a mid laptop **[target]** |
+| CC-087 | `impact` CLI command | P2 | S | Hop-limited; JSON and terminal output |
+| CC-088 | `hotspots` (churn × fan-in × size) | P3 | S | Completes in ≤ 10 s on nest with 1 year of history |
+| CC-089 | `mcp` read-only server | P3 | S | Contract tests; repo-root jail |
+| CC-090 | Go plugin via `go list -json` | P3 | M | Edges equal `go list` on cobra and a multi-module repo |
+| CC-091 | Framework entry detectors (Next.js, FastAPI, Django, Nest) | P3 | M each | `isEntry` set on synthetic apps |
+| CC-092 | GitLab output and CI recipe | P3 | S | Code Quality report shows in a GitLab MR |
+| CC-093 | pre-commit hook | P3 | S | `check --staged` ≤ 2 s on nest warm |
+| CC-094 | PyPI shim | P3 | S | `uvx code-compass diff` works with Node present |
+| CC-095 | Standalone binaries plus a Homebrew tap | P3 | M | macOS/Linux/Windows binaries smoke-tested |
+| CC-096 | Incremental resolution (11 O8) | P4 | L | Warm diff on 50k files ≤ 2 s |
+| CC-097 | Co-change coupling (git history) | P4 | M | Behind a flag; precision evaluated on the labelled set |
+| CC-098 | Inferred symbol edges in the viewer | P4 | L | Precision ≥ 0.9 on a labelled sample before enabling |
+| CC-099 | Plugin API v1 freeze plus docs | P2 | S | External plugin example passes the accuracy gate |
