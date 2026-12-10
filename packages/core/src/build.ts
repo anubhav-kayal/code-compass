@@ -48,7 +48,12 @@ export function isTestFile(file: string): boolean {
 }
 
 /** Extract and resolve every module of a snapshot with the first plugin that matches each file. */
-export function buildModuleGraph(snapshot: Snapshot, plugins: LanguagePlugin[]): ModuleGraph {
+export interface BuildOptions {
+  /** Attribute named imports from barrels to the declaring module (default true). Off = raw resolution. */
+  attributeBarrels?: boolean;
+}
+
+export function buildModuleGraph(snapshot: Snapshot, plugins: LanguagePlugin[], opts: BuildOptions = {}): ModuleGraph {
   const t0 = performance.now();
   const owner = new Map<string, LanguagePlugin>();
   for (const file of snapshot.files) {
@@ -101,7 +106,7 @@ export function buildModuleGraph(snapshot: Snapshot, plugins: LanguagePlugin[]):
       else if (r.kind === "unresolved") unresolved.push({ from: file, specifier: imp.specifier, reason: r.reason, span: imp.span });
       else if (r.kind === "internal") {
         // Named imports from a barrel are attributed to the declaring modules; everything else stays put.
-        const barrel = imp.kind === "static" && Array.isArray(imp.names) && (facts.get(r.path)?.reexports.length ?? 0) > 0;
+        const barrel = opts.attributeBarrels !== false && imp.kind === "static" && Array.isArray(imp.names) && (facts.get(r.path)?.reexports.length ?? 0) > 0;
         if (!barrel) add(r.path, imp, []);
         else for (const name of imp.names as string[]) {
           const a = trace(r.path, name);
