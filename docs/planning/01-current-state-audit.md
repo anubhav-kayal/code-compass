@@ -89,3 +89,76 @@ sequenceDiagram
 | Languages | 21 detected by extension (`utils/languageDetect.ts:1-23`), **4 parsed**. The other 17 are chunked as whole files with no symbols **[Verified]** | |
 | Streaming responses | `streamChatCompletion` exists (`llm/provider.ts:42`) but is unused **[Verified]** | |
 | Text-to-Cypher | Prompt exists (`llm/prompts.ts:8-12`, `buildCypherPrompt`), unused (fortunately, see 05) **[Verified]** | |
+
+## 4. Module-by-module findings
+
+### 4.1 Ingestion and job lifecycle (`server/src/pipelines/ingestion/`, `server/src/jobs/`)
+
+| # | Finding | Where | Tag |
+|---|---|---|---|
+| I-1 | **Re-indexing appends a full second copy of every chunk.** Old chunks are never deleted. ky: 524 → 1,048 chunks with 524 distinct `(file, start, end)` keys after one reindex | `pipeline.ts:63-66` | **[Measured]** `e2e-results.jsonl` |
+| I-2 | **Deleting a repo orphans all its data.** Only the `Repo` document is removed; chunks, IndexJobs, conversations and Neo4j nodes remain. ky after delete: 1,048 chunks, 2 jobs, 736 Neo4j nodes | `repoController.ts:27-31` | **[Measured]** |
+| I-3 | **One empty source file fails the whole repo.** An empty `__init__.py` yields a chunk with `content: ""`, Mongoose's `required` validator rejects `insertMany`, and the job fails *after* all embeddings were computed. pallets/flask (3 empty `__init__.py`) cannot be indexed | `chunkCode.ts:46-62`, `Chunk.ts:35` | **[Measured]** |
+| I-4 | **Bull retries re-run the entire pipeline** (re-clone, re-parse, re-embed) on deterministic failures like I-3: three attempts with exponential backoff. Each failed attempt also creates a new IndexJob row | `indexRepoJob.ts:62-65`, `queue.ts:5-12` | **[Measured]** flask: 3 failed jobs |
+| I-5 | Indexing runs inside the API process (`indexQueue.process` is registered on import), so a CPU- or memory-heavy parse competes with request handling | `indexRepoJob.ts:14` | **[Verified]** |
+| I-6 | `queueIndexJob` upserts `status: "pending"` before checking for an in-flight job. That overwrites `indexing`, and the in-flight check always runs. There is no locking, so two concurrent requests can enqueue two jobs | `indexRepoJob.ts:40-60` | **[Verified]** |
+| I-7 | No limits on repo size, file count, file size, clone time or disk use. Files are read whole into memory and the content of the **whole repo is held in RAM** until the graph is built (`ParsedFile.content`) | `fileUtils.ts:37-54`, `parser.ts:28-54` | **[Verified]** |
+| I-8 | **No binary-file detection.** On a non-APFS volume the clone contains macOS `._*.ts` files; ky indexed 198 "files", 99 of them binary AppleDouble blobs that were embedded and stored as code | `fileUtils.ts:37-54`, `languageDetect.ts:25-28` | **[Measured]** |
+| I-9 | Hidden directories are skipped wholesale (`.github/`, `.storybook/`, …) and generated or minified files are not. `*.min.js` and bundles are indexed | `fileUtils.ts:43` | **[Verified]** |
+| I-10 | Clones go to `server/temp/repo-<Date.now()>` inside the source tree. A crash between clone and `finally` leaks the directory | `cloneRepo.ts:6,18`; `pipeline.ts:106-110` | **[Verified]** |
+| I-11 | Stage progress is coarse (0 → 50 → 85 → 100) and "embed" and "chunk" complete together, so users see no feedback during the longest stage (embedding) | `pipeline.ts:58-69` | **[Measured]** transitions |
+
+### 4.2 Parser (`server/src/pipelines/ast-parser/parser.ts`)
+
+A line-by-line regex scanner, scored against compiler ground truth (TypeScript compiler API, Python `ast`,
+Go `go/parser`) on five pinned public repos:
+
+| Fixture (commit) | Lang | Files | Symbols P / R | Import specifiers P / R | **Internal module edges P / R** (truth edges) |
+|---|---|---|---|---|---|
+| sindresorhus/ky `1feef4d` | TS | 99 | 0.67 / **0.25** | 0.95 / 0.63 | — / **0.00** (185) |
+| expressjs/express `43fca52` | JS (CJS) | 142 | 0.99 / 0.97 | 1.00 / 0.83 | 1.00 / 0.92 (154) |
+| pallets/flask `49943b5` | Python | 83 | 0.98 / 1.00 | 0.97 / 1.00 | — / **0.00** (184) |
+| spf13/cobra `adbc881` | Go | 36 | 1.00 / 0.99 | 0.99 / 1.00 | — / **0.00** (12) |
+| nestjs/nest `b60a70f` | TS | 2,307 | 0.91 / 0.76 | 1.00 / 0.79 | 1.00 / **0.008** (6,865) |
+
+Source: `evidence/raw/parser-accuracy-*.json`, produced by `evidence/scripts/parser-accuracy.ts` **[Measured]**.
+"—" means Code Compass produced no edges at all.
+
+What the numbers mean:
+
+- **Old-style CommonJS JavaScript works** (express). Everything that makes modern TypeScript modern does
+  not. Of nest's import statements, the parser missed **834 of 839 multi-line imports, 513 of 514
+  re-exports, 329 of 349 `import type`, 88 of 94 `import * as`, and 53 of 55 dynamic `import()`**. The cause
+  is that imports are matched one physical line at a time (`parser.ts:331-336`) and the patterns do not
+  cover these forms.
+- **Symbol misses in TS**: `#private` methods (`\w` excludes `#`), getters/setters, class-field arrow
+  functions, decorated members. **False positives**: any `const x = foo(() =>` is recorded as a function
+  named `x` (`parser.ts:72`). Example: `const text = await ky.#raceBodyRead(async () => …)` becomes
+  function `text`.
+- **Brace depth for class membership** is counted on raw lines without stripping strings or comments
+  (`parser.ts:157-163`), unlike `findBraceBlockEnd`. Block comments are never stripped (`:197-231` handles
+  only `//`).
+- **Python false positives come from docstrings**: `class and has ``@property`` …` inside a docstring
+  becomes a class named `and`; prose lines starting with `import` become imports
+  (`"name of your application.  For example the Flask-SQLAlchemy"`). Trailing `# noqa` comments become
+  part of the module name (`"dotenv  # noqa: F401"`). Nested functions are labelled `method` because
+  `indent > 0` (`parser.ts:247`).
+- **Go** extraction is the most accurate. It misses generic functions `func F[T any](` (`parser.ts:285`)
+  and grouped `type ( … )` declarations (`:298`). Exports are only computed for functions, not types
+  (`:457-461`).
+
+### 4.3 Import resolution and the call graph (`server/src/pipelines/graph-builder/`)
+
+| # | Finding | Where | Tag |
+|---|---|---|---|
+| G-1 | **ESM-style TS imports never resolve.** Modern TS writes `import { X } from './foo.js'` for `foo.ts` (NodeNext / Node16). The resolver only appends extensions, so `./foo.js` is never mapped to `foo.ts`. This alone zeroes ky and nest | `resolveImports.ts:21-38` | **[Measured]** |
+| G-2 | **tsconfig `paths`/`baseUrl` and workspace packages are ignored.** In nest, `@nestjs/common` → `packages/common/index.ts` is treated as external | `resolveImports.ts:5-7` | **[Measured]** |
+| G-3 | **Python relative imports resolve to the wrong path.** `.models` is joined as `dir/.models`, and multi-dot (`..`) forms are not handled. Absolute imports of the project's own package (`from flask import …` inside `src/flask`) are treated as external | `resolveImports.ts:5-7, 24-25` | **[Measured]** 0 / 184 |
+| G-4 | **Go internal imports never resolve.** Module paths (`github.com/spf13/cobra/doc`) are "external" and `go.mod` is never read | `resolveImports.ts:5-7` | **[Measured]** 0 / 12 |
+| G-5 | **CALLS edges are bare-name regex matches** `(\w+)\s*\(` over the caller's line range, including comments and strings. The receiver is discarded (`obj.save()` → `save`) | `relationshipExtractor.ts:25-29` | **[Verified]** |
+| G-6 | Ambiguity is high. Among call sites whose name matches some defined function, the name is defined **more than once** in 50% (flask) to 70% (nest) of cases. The resolver then picks a same-file match or the only global match, so plausible-but-wrong edges are likely **[Measured counts; precision of edges = Hypothesis, see 13-testing-strategy]** | `buildCallGraph.ts:208-257`; `callStats` in harness | |
+| G-7 | **Symbol identity is `(name, filePath, repoId)`.** Two classes in one file with `render()`/`constructor()` merge into one `Function` node and their CALLS edges are conflated | `buildCallGraph.ts:86,98` | **[Verified]** |
+| G-8 | Nested functions are double-attributed: an outer function's line range contains the inner function's calls | `relationshipExtractor.ts:19-23` | **[Verified]** |
+| G-9 | `implements` is only detected when it directly follows the class name, so `class A extends B implements C` misses `C`. Python and Go inheritance and embedding are not extracted | `relationshipExtractor.ts:50-60` | **[Verified]** |
+| G-10 | The **whole repo is written in a single Neo4j transaction** (plus a second one for relationships). This risks transaction memory limits on large repos **[Hypothesis — nest succeeded, see 11]** | `buildCallGraph.ts:26,35` | |
+| G-11 | No uniqueness constraints, only indexes (Community Edition limitation, noted in code). Correctness relies on MERGE discipline | `neo4j/client.ts:70-88` | **[Verified]** |
