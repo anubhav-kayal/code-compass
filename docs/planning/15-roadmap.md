@@ -12,7 +12,7 @@ gantt
   axisFormat %b %d
   section Phase 0 · Reset
   LICENSE, README truth, tag v0-rag, hygiene     :p0, 2026-12-14, 7d
-  Interviews (10–15)                             :int, 2026-12-14, 35d
+  Demand evidence (E1–E3)                        :int, 2026-12-14, 30d
   section Phase 1 · Engine
   core + snapshot source + filters               :p1a, after p0, 10d
   lang-js (oxc) + barrels                        :p1b, after p0, 15d
@@ -22,7 +22,7 @@ gantt
   lang-python                                    :p2a, after p1b, 20d
   diff/check/init + rules + baseline             :p2b, after p1d, 15d
   GitHub Action                                  :p2c, after p2b, 7d
-  Private alpha (5–10 teams)                     :p2d, after p2c, 21d
+  Open alpha (reactions, issues)                 :p2d, after p2c, 21d
   section Phase 3 · Public beta
   docs + accuracy table + HTML report            :p3a, after p2c, 21d
   v0.1 launch                                    :milestone, p3m, after p2d, 0d
@@ -38,11 +38,11 @@ gantt
 | | |
 |---|---|
 | **Objective** | Make the repository honest and legally usable. Freeze the old product. Start collecting demand evidence |
-| **Deliverables** | LICENSE (MIT) · README rewritten to the current truth plus the new direction · `v0-rag` tag (with the safety patch only if a v0 instance keeps running, 05 §5) · removal of `server/`, `client/` and `docker-compose.yml` from main · `.gitignore` with `._*` · SECURITY / CONTRIBUTING / CODE_OF_CONDUCT · issue and PR templates · interview guide sent (18 §4) |
+| **Deliverables** | LICENSE (MIT) · README rewritten to the current truth plus the new direction · `v0-rag` tag (no safety patch: there are no users, 17 D-2) · removal of `server/`, `client/` and `docker-compose.yml` from main · `.gitignore` with `._*` · SECURITY / CONTRIBUTING / CODE_OF_CONDUCT · issue and PR templates · demand-evidence programme started (18 §4) |
 | **Dependencies** | None |
-| **Risks** | Losing the "chat" audience (small; no known users). Mitigation: the tag and a README note |
+| **Risks** | None for users: you confirmed there are none (17 A-7). The tag preserves the old code |
 | **Effort** | S (≈ 1 week) |
-| **Exit criteria** | A fresh clone contains no false claims · LICENSE present · interviews scheduled ≥ 8 |
+| **Exit criteria** | A fresh clone contains no false claims · LICENSE present · E3 segment sample done · E2 replay running (18 §4) |
 | **Tickets** | CC-001…CC-008 |
 
 ## Phase 1: Engine foundations
@@ -57,13 +57,13 @@ gantt
 | **Exit criteria** | JS/TS edge P ≥ 0.99, R ≥ 0.98 on all JS/TS fixtures · synthetic suite green · nest `check` cold ≤ 3 s · determinism tests pass |
 | **Tickets** | CC-010…CC-022 |
 
-## Phase 2: Structural diff MVP and private alpha
+## Phase 2: Structural diff MVP and open alpha
 
 | | |
 |---|---|
 | **Objective** | `diff` that is useful and quiet on real PRs, in JS/TS and Python, delivered as an Action |
-| **Deliverables** | `lang-python` (08 §4.2) · analyses (10 §3) · `diff`, `check`, `init`, `explain`, `doctor` · `compass.json` + JSON Schema · baseline · terminal/json/md output · GitHub Action (comment upsert, check run, cache) · labelled PR set (13 §4) · alpha with 5–10 teams |
-| **Dependencies** | Phase 1; interviews (alpha recruits) |
+| **Deliverables** | `lang-python` (08 §4.2) · analyses (10 §3) · `diff`, `check`, `init`, `explain`, `doctor` · `compass.json` + JSON Schema · baseline · terminal/json/md output · GitHub Action (comment upsert, check run, cache) · labelled PR set (13 §4) · open alpha: your repos plus public repos that opt in, feedback from comment reactions (18 §4 E6) |
+| **Dependencies** | Phase 1; the day-30 evidence gate (18 §3) |
 | **Risks** | Python layout variety (**highest technical risk**); noise in inferred layering; fork-PR permissions |
 | **Effort** | L (≈ 5–6 weeks plus 3 weeks alpha) |
 | **Exit criteria** | Python edge P ≥ 0.97, R ≥ 0.95 · labelled PRs: finding precision ≥ 0.9, quiet rate ≥ 70% · alpha: ≥ 60% of comments rated useful · no "wrong" finding left unfixed |
@@ -112,15 +112,15 @@ gantt
 | 2–3 | Workspace skeleton: TS strict, ESLint flat, Vitest, CI matrix, Changesets | CC-010 |
 | 3–4 | Promote `evidence/scripts/parser-accuracy.ts` + fixtures list into `fixtures/` + `npm run accuracy` | CC-012 |
 | 4–5 | `core` snapshot source + filters (gitignore, binary, size, `._*`), with synthetic robustness tests | CC-011 |
-| 5 | Interview guide out; 8+ interviews booked | CC-008 |
+| 5 | Start the retrospective replay (E2) with the existing spike; run the E3 language sample | CC-008 |
 
 ## 30-day plan
 
 - Phase 0 complete. Phase 1 nearly complete: `lang-js` with barrels, accuracy CI green on ky, express,
   nest, an alias-heavy Vite app and a pnpm workspace.
 - `check --format json` works on all JS/TS fixtures; determinism and cache transparency tests pass.
-- 8–10 interviews done; findings written up (18 §4). **Decision point (17 D-1):** confirm or adjust the
-  diff-first direction from interview evidence.
+- Demand evidence E1–E3 written up (18 §4). **Gate (18 §3):** the direction is decided (17 D-1); the
+  evidence sets the launch scope (mixed repos or Python first) and whether inferred layering is on by default.
 - `lang-python` design spike: resolver on flask, a Django project and a FastAPI app, with both oracles.
 
 ## 60-day plan
@@ -128,7 +128,7 @@ gantt
 - Phase 2 build complete: Python plugin meets the gates; `diff`, `check`, `init`, `explain`, `doctor`;
   rules and baseline; Action in a sandbox repo.
 - Labelled PR set (100 PRs, 5 repos) with precision and quiet rate measured and published internally.
-- Private alpha started with 5–10 teams; weekly noise triage.
+- Open alpha on your repos and on public repos that opt in; weekly noise triage from reactions and issues.
 - Dogfooding: the Code Compass repo runs its own Action.
 
 ## 90-day plan

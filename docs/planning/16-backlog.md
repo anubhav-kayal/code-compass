@@ -33,7 +33,7 @@ SECURITY.md (private reporting), CONTRIBUTING.md, CODE_OF_CONDUCT.md, issue temp
 positive, feature, language request), PR template, labels.
 AC: the GitHub community profile shows 100%.
 
-**CC-007 · v0 safety patch (conditional)**: P0 · Ph0 · S · only if any v0 instance stays running
+**CC-007 · v0 safety patch**: **Dropped** (17 D-2: no users). Kept for the record · was P0 · Ph0 · S
 Bind to 127.0.0.1; remove `VITE_API_KEY`; `GIT_TERMINAL_PROMPT=0` with `credential.helper=` for clones;
 bind DB ports to localhost (05 §5).
 AC: the four regression tests in 13 §8 pass.

@@ -21,7 +21,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | Add LICENSE (MIT or Apache-2.0) | **P0** | High | S | None | Blocking: without it nobody may legally use the code | 05 TD-16 |
 | 2 | README truth pass: remove the claims about Atlas Vector Search, BM25, Zustand, SSE and missing node types | **P0** | High | S | None | Trust | 01 §3, 05 TD-17 |
-| 3 | v0 safety patch (bind to localhost, drop `VITE_API_KEY`, strip ambient git credentials, bind DB ports) **only if v0 keeps running anywhere** | **P0** | Med | S | Low | — | 05 §5 |
+| 3 | v0 safety patch (bind to localhost, drop `VITE_API_KEY`, strip ambient git credentials, bind DB ports) **only if v0 keeps running anywhere**. *Dropped: no users (17 D-2)* | — | Med | S | Low | — | 05 §5 |
 | 4 | Tag `v0-rag`; remove server/client/compose from main | **P0** | High | S | Low (no users) | Clarity | 06 §3, 07 §8 |
 | 5 | Monorepo skeleton: workspaces, TS strict, lint, test runner, CI, lockfile | **P1** | High | S | None | Contributor trust | 12 |
 | 6 | Fixture corpus plus ground-truth harness in CI (promoted from `evidence/scripts`) | **P1** | High | M | Low | Enables the published accuracy claim | 13 |

@@ -157,7 +157,7 @@ Neo4j, MongoDB and Redis are not needed. This removes three services, their cred
 
 ```mermaid
 flowchart LR
-  A["main @ 8854fed<br/>RAG web app"] -->|"tag v0-rag<br/>+ v0 safety patch (05 §5)"| B[v0-rag tag]
+  A["main @ 8854fed<br/>RAG web app"] -->|"tag v0-rag<br/>(no users, so no patch)"| B[v0-rag tag]
   B --> C["main: remove server/, client/,<br/>docker-compose.yml; keep docs/, brand assets"]
   C --> D["packages/core + lang-js<br/>+ fixtures + accuracy CI"]
   D --> E["lang-python + diff/check<br/>+ Action → v0.1.0"]

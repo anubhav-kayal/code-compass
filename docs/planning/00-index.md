@@ -55,8 +55,8 @@ Every finding comes with file:line evidence and published accuracy (06, 10).
 - whether the mixed JS/TS + Python segment is real;
 - how hard Python resolution is in the wild.
 
-The 30-day plan gathers that evidence before heavy investment, through 10–15 interviews and a labelled
-set of 100 PRs, with explicit kill and pivot criteria (17 D-1, 18 §3).
+The 30-day plan gathers that evidence before heavy investment, by replaying `diff` on 1,000 merged public
+PRs, mining reviewers' own structural comments, and a labelled set of 100 PRs (no interviews: 17 D-12), with explicit kill and pivot criteria (17 D-1, 18 §3).
 
 **Out of scope by decision:** configuration, environment variables, secrets and infrastructure intelligence
 (a separate product); hosted SaaS; LLM features in the analysis path.
@@ -97,12 +97,14 @@ set of 100 PRs, with explicit kill and pivot criteria (17 D-1, 18 §3).
 | 18 | [Success criteria](18-success-criteria.md) | Quality and adoption targets, decision gates, interview guide |
 | 19 | [UI plan](19-ui-plan.md) | Surfaces, IA, screens, visual system, rendering budgets, accessibility gate |
 
-## Decisions needed from you
+## Decisions (2026-12-10)
 
-1. **Confirm the direction (D-1)**, or say what to change. Everything from 07 onward assumes it.
-2. **Licence: MIT (D-5).** Adding it is the first commit of Phase 0.
-3. **Retire v0 from main (D-2):** is anyone running the current web app?
-4. **Interview recruiting (CC-008):** who in your network fits the profile in 18 §4?
+| | Decision | Consequence |
+|---|---|---|
+| D-1 | **Direction confirmed:** structural PR guard (`diff`) as the core | 07 onward is the plan of record |
+| D-5 | **Licence: MIT** | The first commit of Phase 0 |
+| D-2 | **Retire v0 from main.** There are no users | The v0 safety patch (CC-007) is dropped |
+| D-12 | **No interviews** | Demand evidence comes from public behaviour, a replay of merged PRs, dogfooding and alpha reactions (18 §4) |
 
 ## Housekeeping notes
 
