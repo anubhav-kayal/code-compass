@@ -114,6 +114,35 @@ pre.code { margin: 10px 0 0; padding: 10px 12px; background: var(--sunk); border
 .check { display: flex; gap: 10px; align-items: baseline; padding: 12px 16px; max-width: 780px; border: 1px solid var(--rule); border-radius: var(--r-panel); background: var(--surface); }
 .check .ok { color: var(--added); font-weight: 700; }
 @media (max-width: 1100px) { .diff-grid { grid-template-columns: 1fr; } .evidence { position: static; } }
+
+/* ---------- Map ---------- */
+.map-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 24px; align-items: start; }
+.sheet { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-panel); overflow: auto;
+  background-image: radial-gradient(var(--rule) 0.8px, transparent 0.8px); background-size: 22px 22px; }
+.sheet svg { display: block; max-width: none; height: auto; }
+.plot rect.frame { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.2; }
+.plot.in-cycle rect.frame { stroke: var(--reversal); stroke-dasharray: 5 3; }
+.plot:focus { outline: none; } .plot:focus-visible rect.frame, .plot.selected rect.frame { stroke: var(--focus); stroke-width: 3; stroke-dasharray: none; }
+.plot { cursor: pointer; }
+.plot text.area { font: italic 17px var(--serif); fill: var(--ink); }
+.plot text.meta { font: 12px var(--sans); fill: var(--ink-2); }
+.plot text.chip { font: 11.5px var(--mono); fill: var(--ink); }
+.route { fill: none; stroke: var(--route); opacity: 0.75; }
+.route.cycle { stroke: var(--reversal); opacity: 0.95; }
+.route.new { stroke: var(--reversal); opacity: 1; stroke-dasharray: 7 4; }
+.route-label { font: 600 11px var(--sans); fill: var(--ink-2); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+.route-label.new { fill: var(--reversal); }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-panel); padding: 16px 18px; }
+.panel h2 { margin-top: 0; font: italic 500 20px/1.25 var(--serif); }
+.flows { list-style: none; margin: 6px 0 14px; padding: 0; font-size: 13.5px; }
+.flows li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--rule); }
+.flows .n { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+table.data { border-collapse: collapse; width: 100%; font-size: 13.5px; margin-top: 8px; }
+table.data th, table.data td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); }
+table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; padding: 0 6px; border-radius: var(--r-chip); font-size: 12px; }
+.tag.rev { background: var(--reversal-soft); color: var(--reversal); } .tag.cyc { background: var(--route-soft); color: var(--ink); }
+@media (max-width: 1100px) { .map-wrap { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -278,7 +307,7 @@ document.addEventListener("click", (e) => {
   for (const x of document.querySelectorAll("[data-item]")) x.setAttribute("aria-pressed", String(x === b));
   $("#evidence").innerHTML = evidenceHtml(state.diffItems[state.sel]);
 });
-$("#repo").addEventListener("change", () => { state.sel = 0; });
+$("#repo").addEventListener("change", () => { state.sel = 0; state.expanded.clear(); state.selArea = null; });
 
 /* ---------- PR comment view ---------- */
 views.comment = (st) => {
@@ -302,6 +331,124 @@ views.comment = (st) => {
     <div class="check" role="group" aria-label="Check run"><span class="ok" aria-hidden="true">✓</span>
       <div><b>Structure unchanged between areas</b><br><span class="note">nest <span class="path">${esc(q.head)}</span>: ${plural(q.added.length, "import")} added inside <span class="path">packages/core</span>, no rule or cycle findings. No comment posted.</span></div></div>`;
 };
+</script>
+<script>
+/* ---------- Map view: layered "survey plan" of areas ---------- */
+function areaGraph(repo) {
+  if (repo === "ky") {
+    const f = D.ky.folders;
+    return { nodes: f.nodes.map((n) => ({ id: n.id, files: n.files, children: D.ky.files.filter((x) => x.folder === n.id).map((x) => x.id.split("/").pop()) })),
+      edges: f.edges, added: D.diffs.ky.layering.map((l) => `${l.fromFolder}>${l.toFolder}`) };
+  }
+  const pk = D.nest.folders.nodes.filter((n) => n.id.startsWith("packages/"));
+  const ids = new Set(pk.map((n) => n.id));
+  return { nodes: pk.map((n) => ({ id: n.id, files: n.files, children: n.id === "packages/core" ? D.nest.core.nodes.map((c) => `${c.id.slice(14) || "(root)"} ${c.files}`) : [] })),
+    edges: D.nest.folders.edges.filter((e) => ids.has(e.from) && ids.has(e.to)), added: [] };
+}
+function sccOf(nodes, edges) {           // Tarjan over area ids -> component index per id
+  const adj = new Map(nodes.map((n) => [n.id, []])); edges.forEach((e) => adj.get(e.from).push(e.to));
+  let i = 0; const idx = {}, low = {}, on = new Set(), st = [], comp = {}; let c = 0;
+  const visit = (v) => { idx[v] = low[v] = i++; st.push(v); on.add(v);
+    for (const w of adj.get(v)) { if (!(w in idx)) { visit(w); low[v] = Math.min(low[v], low[w]); } else if (on.has(w)) low[v] = Math.min(low[v], idx[w]); }
+    if (low[v] === idx[v]) { let w; do { w = st.pop(); on.delete(w); comp[w] = c; } while (w !== v); c++; } };
+  nodes.forEach((n) => { if (!(n.id in idx)) visit(n.id); });
+  return comp;
+}
+function layoutAreas(g, expanded) {
+  const comp = sccOf(g.nodes, g.edges), size = {};
+  Object.values(comp).forEach((c) => (size[c] = (size[c] || 0) + 1));
+  const layer = Object.fromEntries(g.nodes.map((n) => [n.id, 0]));
+  for (let k = 0; k < g.nodes.length; k++)          // longest path on the condensation; importers on top
+    for (const e of g.edges) if (comp[e.from] !== comp[e.to]) layer[e.to] = Math.max(layer[e.to], layer[e.from] + 1);
+  for (const n of g.nodes) for (const m of g.nodes) if (comp[n.id] === comp[m.id]) layer[n.id] = layer[m.id] = Math.max(layer[n.id], layer[m.id]);
+  const isolated = g.nodes.filter((n) => !g.edges.some((e) => e.from === n.id || e.to === n.id));
+  const maxL = Math.max(0, ...g.nodes.filter((n) => !isolated.includes(n)).map((n) => layer[n.id]));
+  isolated.forEach((n) => (layer[n.id] = maxL + 1));
+  const W = 200, GAP = 56, rows = [];
+  g.nodes.forEach((n) => (rows[layer[n.id]] ||= []).push(n));
+  let y = 30, width = 0; const pos = {};
+  rows.forEach((row) => {
+    row.sort((a, b) => comp[a.id] - comp[b.id] || b.files - a.files);
+    const h = Math.max(...row.map((n) => (expanded.has(n.id) ? 70 + Math.ceil(n.children.length / 2) * 18 : 64)));
+    row.forEach((n, i) => (pos[n.id] = { x: 30 + i * (W + GAP), y, w: W, h: expanded.has(n.id) ? 70 + Math.ceil(n.children.length / 2) * 18 : 64, layer: layer[n.id] }));
+    width = Math.max(width, 30 + row.length * (W + GAP)); y += h + 130;
+  });
+  return { pos, comp, size, width, height: y - 70, isolated };
+}
+function mapSvg(st) {
+  const g = areaGraph(st.repo), L = layoutAreas(g, st.expanded);
+  const pair = new Set(g.edges.map((e) => `${e.from}>${e.to}`));
+  // Each route leaves/enters a plot through a "port" on its top or bottom side; ports are spread along the side
+  // in the order of the other endpoint, so parallel routes never share a start or end point.
+  const side = (e) => { const a = L.pos[e.from], b = L.pos[e.to];
+    if (a.layer === b.layer) { const above = a.x < b.x; return [above ? "top" : "bottom", above ? "top" : "bottom"]; }
+    return a.y < b.y ? ["bottom", "top"] : ["top", "bottom"]; };
+  const ports = {};
+  g.edges.forEach((e) => { const [sa, sb] = side(e);
+    (ports[e.from + "|" + sa] ||= []).push({ e, other: L.pos[e.to].x });
+    (ports[e.to + "|" + sb] ||= []).push({ e, other: L.pos[e.from].x }); });
+  const portX = (id, sd, e) => { const list = ports[id + "|" + sd].slice().sort((p, q) => p.other - q.other), k = list.findIndex((p) => p.e === e), P = L.pos[id];
+    return P.x + 24 + (P.w - 48) * (list.length === 1 ? 0.5 : k / (list.length - 1)); };
+  const routes = g.edges.map((e) => {
+    const a = L.pos[e.from], b = L.pos[e.to], [sa, sb] = side(e), isNew = g.added.includes(`${e.from}>${e.to}`), inCycle = L.comp[e.from] === L.comp[e.to];
+    const x1 = portX(e.from, sa, e), x2 = portX(e.to, sb, e), y1 = sa === "top" ? a.y : a.y + a.h, y2 = sb === "top" ? b.y : b.y + b.h;
+    const sw = (1 + Math.log2(e.n + 1) * 0.9).toFixed(1);
+    let d, lx, ly;
+    if (a.layer === b.layer) {
+      const bend = (sa === "top" ? -1 : 1) * (34 + Math.abs(x2 - x1) * 0.12);
+      d = `M${x1},${y1} C${x1},${y1 + bend} ${x2},${y2 + bend} ${x2},${y2}`; lx = (x1 + x2) / 2; ly = y1 + bend * 0.75 + 4;
+    } else {
+      const my = (y1 + y2) / 2; d = `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`; lx = x1 + (x2 - x1) * 0.3; ly = y1 + (y2 - y1) * 0.3;
+    }
+    const cls = isNew ? "route new" : inCycle ? "route cycle" : "route";
+    return `<path class="${cls}" d="${d}" stroke-width="${sw}" marker-end="url(#${isNew || inCycle ? "arrow-cyc" : "arrow"})"><title>${esc(e.from)} imports ${esc(e.to)}: ${plural(e.n, "import")}${isNew ? " (new in this change)" : ""}</title></path>
+      <text class="route-label${isNew ? " new" : ""}" x="${lx}" y="${ly}" text-anchor="middle">${e.n}${isNew ? " new" : ""}</text>`;
+  }).join("");
+  const plots = g.nodes.map((n) => {
+    const p = L.pos[n.id], open = st.expanded.has(n.id), cyc = L.size[L.comp[n.id]] > 1;
+    const chips = open ? n.children.map((c, i) => `<text class="chip" x="${p.x + 12 + (i % 2) * 94}" y="${p.y + 66 + Math.floor(i / 2) * 18}">${esc(c.length > 13 ? c.slice(0, 12) + "…" : c)}</text>`).join("") : "";
+    return `<g class="plot${cyc ? " in-cycle" : ""}${(st.selArea ?? defaultArea(st.repo)) === n.id ? " selected" : ""}" data-area="${esc(n.id)}" tabindex="0" role="button" aria-expanded="${open}"
+        aria-label="${esc(n.id)}, ${plural(n.files, "module")}${cyc ? ", part of an area cycle" : ""}. ${open ? "Collapse" : "Expand"}.">
+      <rect class="frame" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6"/>
+      <text class="area" x="${p.x + 12}" y="${p.y + 26}">${esc(short(n.id))}</text>
+      <text class="meta" x="${p.x + 12}" y="${p.y + 46}">${plural(n.files, "module")}</text>${n.children.length ? `<text class="area" x="${p.x + p.w - 22}" y="${p.y + 26}" aria-hidden="true">${open ? "−" : "+"}</text>` : ""}${chips}</g>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${Math.max(L.width, 560)} ${L.height}" style="width:${Math.max(L.width, 560)}px" role="group" aria-labelledby="map-title map-desc">
+    <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--route)"/></marker>
+    <marker id="arrow-cyc" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--reversal)"/></marker></defs>
+    ${routes}${plots}</svg>`;
+}
+const defaultArea = (repo) => repo === "ky" ? (D.diffs.ky.layering[0]?.fromFolder ?? "source") : "packages/core";
+function areaPanel(st) {
+  const g = areaGraph(st.repo), id = st.selArea && g.nodes.find((n) => n.id === st.selArea) ? st.selArea : defaultArea(st.repo), n = g.nodes.find((x) => x.id === id);
+  const out = g.edges.filter((e) => e.from === id).sort((a, b) => b.n - a.n), inn = g.edges.filter((e) => e.to === id).sort((a, b) => b.n - a.n);
+  const li = (e, other) => `<li><span class="path">${esc(short(other))}</span><span class="n">${e.n}</span></li>`;
+  return `<h2>${esc(short(id))}</h2><p class="note" style="margin-top:0">${plural(n.files, "module")}</p>
+    <h3 class="note">Depends on</h3><ul class="flows">${out.map((e) => li(e, e.to)).join("") || "<li>Nothing inside the repository</li>"}</ul>
+    <h3 class="note">Used by</h3><ul class="flows">${inn.map((e) => li(e, e.from)).join("") || "<li>No other area</li>"}</ul>`;
+}
+views.map = (st) => {
+  const g = areaGraph(st.repo), L = layoutAreas(g, st.expanded), cycles = g.edges.filter((e) => L.comp[e.from] === L.comp[e.to]);
+  const big = Math.max(...Object.values(L.size)), words = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+  const unit = st.repo === "ky" ? "areas" : "packages";
+  return `<h1 class="verdict" id="map-title">${big > 1 ? `${words[big] || big} of ${st.repo}'s ${g.nodes.length} ${unit} depend on each other in a loop.` : `${st.repo}'s ${unit} form no loops.`}</h1>
+    <p class="lede" id="map-desc">Areas are folders${st.repo === "nest" ? " under packages/" : ""}. Importers sit above what they import; the number on each route is how many imports it carries. Type-only imports are not drawn. Select an area to expand it.</p>
+    <div class="map-wrap"><div class="sheet">${mapSvg(st)}</div><aside class="panel" aria-live="polite" id="area-panel">${areaPanel(st)}</aside></div>
+    <ul class="legend"><li><span class="swatch" style="border-color:var(--route)"></span>Dependency</li><li><span class="swatch" style="border-color:var(--reversal)"></span>Part of an area cycle</li>
+      ${g.added.length ? `<li><span class="swatch" style="border-color:var(--reversal);border-top-style:dashed"></span>Added by this change</li>` : ""}</ul>
+    <h2>Same map as a table</h2>
+    <table class="data"><caption class="visually-hidden">Dependencies between areas</caption><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col" class="num">Imports</th><th scope="col">Note</th></tr></thead>
+    <tbody>${g.edges.slice().sort((a, b) => b.n - a.n).map((e) => `<tr><td class="path">${esc(short(e.from))}</td><td class="path">${esc(short(e.to))}</td><td class="num">${e.n}</td>
+      <td>${g.added.includes(`${e.from}>${e.to}`) ? '<span class="tag rev">added by this change</span>' : cycles.includes(e) ? '<span class="tag cyc">area cycle</span>' : ""}</td></tr>`).join("")}</tbody></table>`;
+};
+function toggleArea(id) {
+  state.selArea = id;
+  const g = areaGraph(state.repo), n = g.nodes.find((x) => x.id === id);
+  if (n && n.children.length) state.expanded.has(id) ? state.expanded.delete(id) : state.expanded.add(id);
+  render(); const el = document.querySelector(`[data-area="${CSS.escape(id)}"]`); el && el.focus();
+}
+document.addEventListener("click", (e) => { const g = e.target.closest("[data-area]"); if (g) toggleArea(g.dataset.area); });
+document.addEventListener("keydown", (e) => { const g = e.target.closest && e.target.closest("[data-area]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleArea(g.dataset.area); } });
 </script>
 <!-- VIEWS -->
 <script>
