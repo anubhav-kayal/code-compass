@@ -128,8 +128,9 @@ flowchart LR
   - Binary and AppleDouble files are parsed, embedded and stored as code (01 I-8, **[Measured]**).
   - Whole files are read regardless of size (I-7).
   - Symlinks are skipped and no repository code is executed (good, **[Verified]**).
-- **ReDoS:** none was found in review, and the patterns are anchored and mostly linear **[Hypothesis — add a
-  fuzz test with long adversarial lines]**.
+- **ReDoS:** none was found. Six adversarial long-line cases scale roughly linearly up to 80,000
+  repetitions, worst case 89 ms (`evidence/scripts/redos-check.ts`, `evidence/raw/redos-check.txt`)
+  **[Measured]**.
 - **Fix:** size and binary guards, plus fuzz tests. Effort **S**.
 
 ### SEC-9: Webhook repo lookup builds a regex from payload text · **Low**
@@ -173,3 +174,58 @@ The target system (07) removes the server, the databases and the LLM from the co
 | MCP server | stdio by default; read-only tools; paths restricted to the repo root (no `../` traversal) |
 | Resource limits | File size cap, binary detection, timeouts, and a memory budget for the graph |
 | Privacy | Fully offline by default. No telemetry unless opt-in |
+
+## 4. Technical debt register
+
+| ID | Sev. | Where | Problem → practical consequence | Recommended solution | Effort | Expected improvement | Migration risk |
+|---|---|---|---|---|---|---|---|
+| TD-1 | **Critical** | `pipeline.ts:63-66` | Reindex, webhook and Bull retry append duplicate chunks (I-1). Retrieval top-k fills with copies, storage grows without bound | Delete by `repoId` and write a new generation atomically (write `generation=n+1`, then swap and delete old), or upsert on a unique key | S | Correct retrieval; bounded storage | Low |
+| TD-2 | **Critical** | `repoController.ts:27-31` | Delete orphans chunks, jobs, conversations and graph (I-2). Data the user asked to remove is kept | Cascade delete across Mongo and Neo4j | S | Lifecycle correctness, privacy | Low |
+| TD-3 | **Critical** | `chunkCode.ts:46-62`, `Chunk.ts:35` | An empty file fails the whole index (I-3). Most Python repos cannot be indexed | Skip empty or whitespace-only files; validate chunks before embedding | S | flask-class repos index | None |
+| TD-4 | **High** | `parser.ts` | Regex parsing misses about 99% of multi-line, type-only and re-export imports in modern TS (01 §4.2) | Replace with real parsers (07/08). Not fixable incrementally with more regex | XL | Accurate symbols and imports | Changes all IDs and data |
+| TD-5 | **High** | `resolveImports.ts` | Internal edges are 0–0.8% recalled for TS ESM, Python and Go (G-1…G-4) | Per-language resolvers: oxc-resolver with tsconfig and workspaces; Python package roots; `go list` | L | Usable module graph | — |
+| TD-6 | **High** | `relationshipExtractor.ts`, `buildCallGraph.ts:86` | Bare-name CALLS and `(name, file)` identity (G-5…G-8): the call graph cannot be trusted | Scope-aware symbol IDs; confidence-labelled edges; module graph first (08) | L | Honest call edges | — |
+| TD-7 | **High** | `retriever.ts:70`, `chatController.ts:32-35` | LLM sees ≤ 2,500 chars of code (R-1) | Send whole chunks within a token budget | S | Grounded answers | None |
+| TD-8 | **High** | `fileUtils.ts:37-54` | No size, binary or generated-file filters (I-7…I-9); AppleDouble binaries get indexed | `.gitignore`-aware walk (or `git ls-files`), NUL-byte check, size cap, generated-file globs | S | Smaller, cleaner index | None |
+| TD-9 | **High** | `indexRepoJob.ts:62-65` | Deterministic failures retried 3× with full re-embedding (I-4) | Classify errors as retryable or not; checkpoint per stage | M | Saves 2× wasted compute per failure | Low |
+| TD-10 | Medium | `retriever.ts:22-60` | Brute-force vector scan, linear in chunk count (R-3) | A vector index (Atlas, or a local index such as sqlite-vec / LanceDB) — **only if chat survives** | M | Sub-linear search | Medium |
+| TD-11 | Medium | `retriever.ts:91-97` | Keyword "BM25" is a regex scan ranked by insertion order (R-5) | A text index with BM25 (Mongo `$text` / Atlas Search / SQLite FTS5) | M | Real lexical ranking | Low |
+| TD-12 | Medium | `graphController.ts:41-73` | Dangling edges (24–35% measured), arbitrary 500-node sample | Query the subgraph induced by the returned nodes; server-side aggregation by folder | S | A correct graph payload | None |
+| TD-13 | Medium | `chatController.ts:54-56` | Whole-repo architecture dump in the prompt (R-2) | Cap it, or replace with a folder-level summary | S | Context budget | None |
+| TD-14 | Medium | `indexRepoJob.ts:14` | Worker inside the API process (I-5) | A separate worker entry point | S | Isolation | Low |
+| TD-15 | Medium | `services/*`, `config/*` | Import-time singletons, no dependency injection, no tests | Factories plus a test harness | M | Testability | Low |
+| TD-16 | Medium | repo root | No lockfile, LICENSE, CI, lint config or tests | Add all of them (P0 in 09) | S | Trust, reproducibility | None |
+| TD-17 | Medium | `README.md` | Describes non-existent features (Atlas Vector Search, BM25, Zustand, SSE, `DEFINES`/`DEPENDS_ON`, FileTree) | Rewrite it to match reality | S | Credibility | None |
+| TD-18 | Medium | `client/GraphView.tsx` | Ghost edges, O(E²) filter, whole-repo force layout | Replaced by the new viewer ([19](19-ui-plan.md)) | — | — | — |
+| TD-19 | Medium | `client/*` | Orphaned pollers, no router, unregistered highlighter, `vis-data` undeclared, poor a11y | Replaced by the new viewer ([19](19-ui-plan.md)) | — | — | — |
+| TD-20 | Low | `server/package.json` | Unused deps: `tree-sitter` (**breaks install on Node 26**), `uuid`, `morgan-body`; dead code (`streamChatCompletion`, `getRepoInfo`, cypher/summarize prompts, rerank and dedupe helpers, `mergeSmallChunks`, `estimateTokens`, `SUPPORTED_LANGUAGES`) | Remove | S | Install works; smaller surface | None |
+| TD-21 | Low | `.gitignore` | `._*` not ignored; working copy on exFAT produces AppleDouble files in `.git/` | Add `._*` to `.gitignore`; move the repo to APFS or run `dot_clean` | S | Clean `git status` | None |
+| TD-22 | Low | `docker-compose.yml` | Obsolete `version:` key; `mongo:7` tag drift; host `mongod` silently shadows the container (observed) | Pin digests, bind localhost, warn on port conflict in a `doctor` command | S | Fewer setup traps | None |
+
+## 5. Classification
+
+### Critical fixes: a "v0 safety patch" **only if a hosted v0 keeps running** (≈ 1 day in total)
+TD-1, TD-2, TD-3, SEC-1 (bind to localhost), SEC-2 (drop `VITE_API_KEY`), SEC-3 (strip ambient credentials),
+SEC-10 (bind DBs to localhost), TD-16 (LICENSE and lockfile), TD-17 (honest README), and TD-20 (remove
+`tree-sitter` so `npm install` works). Then tag `v0-rag` and freeze.
+
+### High-priority improvements: carried into the new engine, not patched in the old one
+TD-4, TD-5 and TD-6 are the reason for the new engine (07, 08). TD-8 and SEC-4 become requirements of the new
+file walker. TD-9 becomes moot because the core has no network or LLM stage.
+
+### Medium priority: only if chat is revived later
+TD-7, TD-10, TD-11, TD-13 and TD-14.
+
+### Optional enhancements
+TD-21 and TD-22, plus structured logging (SEC-11).
+
+### Changes that should **not** be made yet
+- **Multi-tenancy, user accounts, SSO** (SEC-12). There is no demand evidence for a hosted product, and the
+  category leaders are local tools.
+- **Migrating to Atlas Vector Search or adding a vector database.** It optimises the part of the product that
+  is commoditised (03 §6, §9).
+- **Retrofitting tree-sitter into the current pipeline.** It keeps the four-service architecture and still
+  needs new resolvers. Build the new engine instead.
+- **Adding more languages to the regex parser.** Accuracy debt compounds per language.
+- **Microservices, Kubernetes manifests, a hosted SaaS.** No concrete need.
+- **Text-to-Cypher** (SEC-6).
