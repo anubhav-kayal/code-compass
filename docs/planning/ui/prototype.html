@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Compass — viewer prototype</title>
+<meta name="description" content="Static, clickable prototype of the Code Compass viewer. Data is real output of the analysis spike on ky and nest.">
+<style>
+/* ---------- Tokens: "survey plan" — vellum paper, graphite ink, survey-blue routes ---------- */
+:root {
+  --paper: #eef1ec; --surface: #f8faf6; --sunk: #e3e8e2; --rule: #c6cfc8;
+  --ink: #22303a; --ink-2: #4b5961; --route: #1d5c8c; --route-soft: #d5e3ee;
+  --added: #1b7340; --added-soft: #dcefe2; --removed: #a8322a; --removed-soft: #f5dfdc;
+  --reversal: #8a5300; --reversal-soft: #f6e8cf; --focus: #1d5c8c;
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+  --sans: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --r-panel: 8px; --r-chip: 4px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --paper: #16202a; --surface: #1c2833; --sunk: #121a22; --rule: #33434f;
+  --ink: #e3e9e4; --ink-2: #a9b6b8; --route: #84bde6; --route-soft: #22384a;
+  --added: #6ccb8f; --added-soft: #1b3527; --removed: #f2958a; --removed-soft: #3d2423;
+  --reversal: #e5b25a; --reversal-soft: #3a2d15; --focus: #84bde6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
+a { color: var(--route); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+code, .path { font-family: var(--mono); font-size: 0.86em; }
+.path { overflow-wrap: anywhere; }
+
+/* ---------- Shell ---------- */
+.app { display: grid; grid-template-columns: 200px 1fr; grid-template-rows: auto 1fr; min-height: 100%; }
+.brand { grid-row: 1; padding: 14px 18px; display: flex; align-items: center; gap: 10px; border-right: 1px solid var(--rule); }
+.brand svg { flex: none; }
+.brand b { font: 600 17px/1 var(--serif); letter-spacing: 0.01em; }
+.topbar { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--rule); background: var(--surface); flex-wrap: wrap; }
+.refs { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.refs label { color: var(--ink-2); font-size: 13px; }
+select, .btn, input[type="search"] {
+  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule);
+  border-radius: var(--r-chip); padding: 5px 10px; min-height: 34px;
+}
+.btn { cursor: pointer; }
+.btn:hover { border-color: var(--ink-2); }
+.spacer { flex: 1; }
+.kbd { font: 12px var(--mono); border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; color: var(--ink-2); }
+nav.rail { grid-row: 2; border-right: 1px solid var(--rule); padding: 12px 10px; }
+nav.rail ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+nav.rail a { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+nav.rail a:hover { background: var(--sunk); }
+nav.rail a[aria-current="page"] { background: var(--route-soft); color: var(--ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--route); }
+nav.rail .hint { color: var(--ink-2); font-size: 12px; font-weight: 400; }
+.rail-foot { margin-top: 24px; padding: 0 10px; color: var(--ink-2); font-size: 12.5px; line-height: 1.45; }
+main { grid-row: 2; min-width: 0; padding: 24px 28px 48px; }
+main > section[hidden] { display: none; }
+h1.verdict { font: 500 clamp(24px, 2.6vw, 32px)/1.2 var(--serif); margin: 0 0 6px; max-width: 34ch; }
+.lede { color: var(--ink-2); margin: 0 0 22px; max-width: 72ch; }
+h2 { font: 600 16px/1.3 var(--sans); margin: 28px 0 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--ink-2); font-size: 13px; margin: 8px 0 0; padding: 0; list-style: none; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.swatch { width: 18px; height: 0; border-top: 3px solid; display: inline-block; }
+.empty { padding: 28px; border: 1px dashed var(--rule); border-radius: var(--r-panel); color: var(--ink-2); max-width: 60ch; }
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; }
+  .brand { border-right: 0; }
+  nav.rail { grid-row: auto; border-right: 0; border-bottom: 1px solid var(--rule); padding: 6px; }
+  nav.rail ul { grid-auto-flow: column; overflow-x: auto; }
+  nav.rail .hint, .rail-foot { display: none; }
+  main { padding: 18px 16px 40px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="brand">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 4.5 14.2 12 12 19.5 9.8 12Z" fill="currentColor"/></svg>
+    <b>Code Compass</b>
+  </div>
+  <header class="topbar">
+    <div class="refs">
+      <label for="repo">Repository</label>
+      <select id="repo" aria-describedby="refnote">
+        <option value="ky">sindresorhus/ky</option>
+        <option value="nest">nestjs/nest</option>
+      </select>
+      <span id="refnote" class="path"></span>
+    </div>
+    <span class="spacer"></span>
+    <button class="btn" id="open-palette" aria-haspopup="dialog">Find a module <span class="kbd" aria-hidden="true">⌘K</span></button>
+    <button class="btn" id="theme" aria-pressed="false">Dark theme</button>
+  </header>
+  <nav class="rail" aria-label="Views">
+    <ul>
+      <li><a href="#/diff" data-view="diff">Diff <span class="hint">this change</span></a></li>
+      <li><a href="#/comment" data-view="comment">PR comment <span class="hint">as posted</span></a></li>
+      <li><a href="#/map" data-view="map">Map <span class="hint">areas</span></a></li>
+      <li><a href="#/impact" data-view="impact">Impact <span class="hint">dependents</span></a></li>
+      <li><a href="#/dsm" data-view="dsm">Matrix <span class="hint">DSM</span></a></li>
+      <li><a href="#/rules" data-view="rules">Rules <span class="hint">layers</span></a></li>
+    </ul>
+    <p class="rail-foot">Prototype. Every number on these screens is real output of the analysis spike, documented in <code>evidence/</code>.</p>
+  </nav>
+  <main id="main" tabindex="-1">
+    <section id="view-diff" aria-labelledby="diff-title"></section>
+    <section id="view-comment" aria-labelledby="comment-title" hidden></section>
+    <section id="view-map" aria-labelledby="map-title" hidden></section>
+    <section id="view-impact" aria-labelledby="impact-title" hidden></section>
+    <section id="view-dsm" aria-labelledby="dsm-title" hidden></section>
+    <section id="view-rules" aria-labelledby="rules-title" hidden></section>
+  </main>
+</div>
+<div id="live" class="visually-hidden" aria-live="polite"></div>
+
+<script src="prototype-data.js"></script>
+<script>
+"use strict";
+const D = window.CC_DATA;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const short = (p) => p.replace(/^packages\//, "");
+const plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? "" : "s"}`;
+const state = { repo: "ky", view: "diff", expanded: new Set(), hops: 2 };
+const views = {};          // view name -> render(state) returning HTML string, filled in below
+
+/* ---------- Theme ---------- */
+const themeBtn = $("#theme");
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  themeBtn.setAttribute("aria-pressed", String(t === "dark"));
+  themeBtn.textContent = t === "dark" ? "Light theme" : "Dark theme";
+}
+setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+themeBtn.addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+
+/* ---------- Routing: #/<view>/<repo> ---------- */
+function parseHash() {
+  const [, view = "diff", repo] = location.hash.split("/");
+  if (views[view] || view === "diff") state.view = view;
+  if (repo === "ky" || repo === "nest") state.repo = repo;
+}
+function render() {
+  $("#repo").value = state.repo;
+  const ref = state.repo === "ky" ? `${D.diffs.ky.base} → ${D.diffs.ky.head}` : `${D.diffs.nest.base} → ${D.diffs.nest.head}`;
+  $("#refnote").textContent = ref;
+  for (const a of document.querySelectorAll("nav.rail a")) {
+    a.href = `#/${a.dataset.view}/${state.repo}`;
+    if (a.dataset.view === state.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
+  for (const s of document.querySelectorAll("main > section")) {
+    const on = s.id === `view-${state.view}`;
+    s.hidden = !on;
+    if (on) s.innerHTML = (views[state.view] || (() => `<p class="empty">This view is not drawn yet.</p>`))(state);
+  }
+  $("#live").textContent = `${state.view} view, ${state.repo}`;
+}
+addEventListener("hashchange", () => { parseHash(); render(); $("#main").focus(); });
+$("#repo").addEventListener("change", (e) => { location.hash = `#/${state.view}/${e.target.value}`; });
+</script>
+<!-- VIEWS -->
+<script>
+parseHash(); render();
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
  * Extracts the real data shown in docs/planning/ui/prototype.html: ky's file graph at 7f0137d, nest's
  * folder graph / DSM / cycle clusters / impact layers at 910b0c7, and the two diffs from spike-diff.jsonl.
  *
- *   OXC_DIR=<dir with oxc installed> npx tsx prototype-data.ts <ky-dir> <nest-dir> > ../../ui/prototype-data.json
+ *   OXC_DIR=<dir with oxc installed> npx tsx prototype-data.ts <ky-dir> <nest-dir> > ../../ui/prototype-data.json  (then wrapped as ui/prototype-data.js: window.CC_DATA = <json>)
  */
 import fs from "fs";
 import path from "path";
