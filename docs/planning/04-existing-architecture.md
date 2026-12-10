@@ -54,12 +54,12 @@ flowchart TB
   pipe --> parser[ast-parser/parser.ts]
   pipe --> chunk[chunker/*]
   pipe --> embed[embedder/embedChunks.ts]
-  pipe --> graph[graph-builder/*]
+  pipe --> gb["graph-builder/*"]
   embed --> llm[services/llm/provider.ts]
   rag --> llm
   rag --> mongo
   rag --> neo
-  graph --> neo
+  gb --> neo
   pipe --> mongo
 ```
 
@@ -101,8 +101,9 @@ erDiagram
 
 - **No uniqueness on `(repoId, filePath, startLine, endLine)`.** This is what allows the reindex duplication.
 - **No cascade on delete.**
-- Each chunk carries a 768-float embedding as a BSON array. That is about 6 KB per chunk (768 × 8-byte
-  doubles) before content **[Hypothesis — confirm with collection stats in 11]**.
+- Each chunk carries a 768-float embedding as a BSON array: about 6 KB per chunk (768 × 8-byte doubles)
+  before content. Measured collection stats: 14,331 chunks, 166 MB, **≈ 12 KB per chunk on average**
+  **[Measured]** (evidence README, nest run).
 
 ### 3.2 Neo4j (`pipelines/graph-builder/buildCallGraph.ts`)
 
@@ -162,7 +163,7 @@ flowchart TB
   App -->|no repo| Landing[LandingHero + RepoForm<br/>polls /repos/:id every 2 s]
   App -->|view=chat, always mounted| Chat[ChatPanel → ChatMessage → SourceCitation]
   App -->|view=search| Search[SearchBar → CodeViewer]
-  App -->|view=graph| Graph[GraphView (vis-network)]
+  App -->|view=graph| Graph["GraphView (vis-network)"]
   App -->|view=settings| Repos[RepoManager<br/>own poller]
 ```
 

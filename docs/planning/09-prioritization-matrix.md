@@ -63,11 +63,11 @@ quadrantChart
   quadrant-2 Do first
   quadrant-3 Fill-ins
   quadrant-4 Avoid for now
-  LICENSE+README: [0.05, 0.85]
-  Tag v0 + remove stack: [0.1, 0.75]
-  lang-js (oxc): [0.4, 0.92]
+  LICENSE and README: [0.05, 0.85]
+  Tag v0 and remove stack: [0.1, 0.75]
+  JS engine on oxc: [0.4, 0.92]
   Barrel tracing: [0.45, 0.85]
-  lang-python: [0.7, 0.9]
+  Python engine: [0.7, 0.9]
   diff analyses: [0.42, 0.95]
   Inferred layering: [0.48, 0.8]
   Action: [0.45, 0.88]

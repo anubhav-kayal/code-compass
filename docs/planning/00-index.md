@@ -92,7 +92,7 @@ set of 100 PRs, with explicit kill and pivot criteria (17 D-1, 18 §3).
 | 13 | [Testing strategy](13-testing-strategy.md) | Layers, synthetic cases, oracles, fixtures, labelled PRs, property tests |
 | 14 | [Open-source adoption](14-open-source-adoption.md) | Preconditions, README, launch stages, governance, honest metrics |
 | 15 | [Roadmap](15-roadmap.md) | Phases 0–5 with exit criteria; 7/30/60/90-day plans |
-| 16 | [Backlog](16-backlog.md) | ~70 tickets with acceptance criteria |
+| 16 | [Backlog](16-backlog.md) | 75 tickets with acceptance criteria |
 | 17 | [Risks, assumptions, decisions](17-risks-assumptions-decisions.md) | R-1…12, A-1…8, D-1…11, open questions |
 | 18 | [Success criteria](18-success-criteria.md) | Quality and adoption targets, decision gates, interview guide |
 | 19 | [UI plan](19-ui-plan.md) | Surfaces, IA, screens, visual system, rendering budgets, accessibility gate |
