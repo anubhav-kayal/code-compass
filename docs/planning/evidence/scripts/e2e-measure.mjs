@@ -112,7 +112,9 @@ async function chat(repoId) {
 }
 
 const record = { url, at: new Date().toISOString() };
-record.index = await indexAndWait("initial", () => api("POST", "/repos", { githubUrl: url }));
+// `--existing <repoId>`: skip indexing and only run chat/queries against an already indexed repo.
+const existing = flags.includes("--existing") ? flags[flags.indexOf("--existing") + 1] : null;
+record.index = existing ? { label: "existing", repoId: existing, status: "ready" } : await indexAndWait("initial", () => api("POST", "/repos", { githubUrl: url }));
 const repoId = record.index.repoId;
 record.afterIndex = counts(repoId);
 if (record.index.status === "ready") record.queries = await queries(repoId);
