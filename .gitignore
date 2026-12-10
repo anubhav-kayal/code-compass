@@ -1,17 +1,17 @@
 node_modules/
-package-lock.json
-.env
-.DS_Store
 dist/
-build/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-server/temp/
+coverage/
 *.tsbuildinfo
+npm-debug.log*
+.env
+.env.*
 
+# Code Compass cache and materialised snapshots
+.code-compass/
+
+# macOS metadata, including AppleDouble files created on exFAT volumes (run `dot_clean -m .`)
+.DS_Store
+._*
+
+# Local tool output
 .playwright-mcp/
-codecompass-code-search.png
-codecompass-symbol-search.png
-graph.png
-landing.png
