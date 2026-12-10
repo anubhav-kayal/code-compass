@@ -162,3 +162,102 @@ What the numbers mean:
 | G-9 | `implements` is only detected when it directly follows the class name, so `class A extends B implements C` misses `C`. Python and Go inheritance and embedding are not extracted | `relationshipExtractor.ts:50-60` | **[Verified]** |
 | G-10 | The **whole repo is written in a single Neo4j transaction** (plus a second one for relationships). This risks transaction memory limits on large repos **[Hypothesis — nest succeeded, see 11]** | `buildCallGraph.ts:26,35` | |
 | G-11 | No uniqueness constraints, only indexes (Community Edition limitation, noted in code). Correctness relies on MERGE discipline | `neo4j/client.ts:70-88` | **[Verified]** |
+
+### 4.4 Chunker and embedder (`server/src/pipelines/chunker/`, `embedder/`)
+
+| # | Finding | Where | Tag |
+|---|---|---|---|
+| C-1 | **Code outside symbols is dropped.** If a file has at least one symbol, only symbol ranges are chunked. Top-level statements (route registration, `app.use(...)`, test bodies, module constants) never reach the index. Non-blank line coverage: ky 17%, nest 40%, express 46%, flask 88%, cobra 88% | `chunkCode.ts:12-40` | **[Measured]** |
+| C-2 | **Nested symbols are duplicated.** A class chunk contains its methods, and each method is chunked again. In flask, chunk text is 1.23× the source size | `chunkCode.ts:16-38` | **[Measured]** |
+| C-3 | Chunks are capped by line count (200 lines), not tokens, so a single long line can produce a chunk of 9 KB+ (max observed 9,253 chars). Minified files would produce far larger chunks **[Hypothesis]** | `chunkStrategies.ts:1-24` | **[Measured]** max |
+| C-4 | Overlap lines are prepended, but `startLine` is shifted by a fixed 5 even when the previous piece is shorter | `overlapStrategy.ts:8-20` | **[Verified]** |
+| C-5 | Per-file metadata (`imports`, `exports`, `functions`) is copied into every chunk, and `dependencies` duplicates `imports` | `chunkCode.ts:80-88` | **[Verified]** |
+| C-6 | Embeddings are computed sequentially in batches of 20, all held in memory, then written in one `insertMany`. A failure in any later stage discards all embedding work | `embedChunks.ts:5-31`, `pipeline.ts:63-66` | **[Verified]** |
+| C-7 | `EMBEDDING_DIMENSION` is read but never used. Changing the embedding model silently corrupts similarity: `$zip` truncates to the shorter vector | `config/index.ts:22-25`, `retriever.ts:30` | **[Verified]** |
+| C-8 | Dead code: `mergeSmallChunks`, `estimateTokens` | `overlapStrategy.ts:23`, `chunkStrategies.ts:33` | **[Verified]** |
+
+### 4.5 Retrieval, chat and search (`server/src/services/rag/`, `api/controllers/`)
+
+| # | Finding | Where | Tag |
+|---|---|---|---|
+| R-1 | **The LLM sees at most 5 × 500 characters of code** per question (`snippet: c.content.slice(0, 500)`, then `.slice(0, 5)`). Most function bodies are cut off, so answers about behaviour are produced from truncated code | `retriever.ts:70`, `chatController.ts:32-35` | **[Verified]** |
+| R-2 | When no symbol-anchored context is found, the **entire repo's file→functions/classes listing** is put in the prompt (11.4 KB for ky, 15.7 KB for cobra; proportionally larger for big repos). On Ollama's default context window this crowds out the code itself **[Hypothesis — confirm with chat runs]** | `chatController.ts:54-56`, `graphContext.ts:55-71` | **[Measured]** sizes |
+| R-3 | Vector search is a full scan: a `$reduce` dot product over every chunk of the repo per query (ky 194 ms, cobra 218 ms for about 500–650 chunks; scales linearly) | `retriever.ts:22-60` | **[Measured]** |
+| R-4 | `minScore = 0.5` is a hard cut-off applied *after* `$limit topK`, so semantic results can silently disappear and only regex keyword hits remain | `retriever.ts:18,63` | **[Verified]** |
+| R-5 | Keyword search is an unanchored case-insensitive regex over `content` (unindexed), takes the first `limit × 3` matches in natural order, *then* ranks them. Ranking is therefore by insertion order, not relevance | `retriever.ts:91-97` | **[Verified]** |
+| R-6 | The graph target symbol is chosen by regex on the question (`function|method|class <name>`) or the top retrieved chunk. The lookup is by name only, across all files | `chatController.ts:42-51`, `graphContext.ts:18-53` | **[Verified]** |
+| R-7 | A conversation is loaded by id without checking it belongs to `repoId`, so histories from different repos can mix | `chatController.ts:14-16` | **[Verified]** |
+| R-8 | No streaming. The client waits for the full completion | `chatController.ts:66`, `ChatPanel.tsx` | **[Verified]** |
+| R-9 | Symbol search uses label-less `MATCH (n) WHERE n.repoId…`, which scans all nodes and returns `Import` nodes as "symbols" | `searchController.ts:14-19, 73-78` | **[Verified]** |
+
+### 4.6 API surface (`server/src/api/`, `server/src/app.ts`)
+
+- Routes: `/api/repos` (CRUD, reindex, stats), `/api/chat` (+conversations), `/api/search` (+symbols), and
+  `/api/graph` (callers, callees, dependencies, architecture, repo, impact). `/webhooks/github` sits outside
+  the API-key gate (`app.ts:30-31`). **[Verified]**
+- **What is done well:** Zod validation on most routes (`validateRequest.ts`); strict GitHub URL parsing that
+  blocks SSRF-style hosts (`githubUrl.ts:17-45`); constant-time webhook HMAC check (`webhook.ts:12-16`); and
+  variable-length Cypher depth clamped before interpolation (`graphContext.ts:13-16`). **[Verified]**
+- **Gaps:**
+  - `/graph/dependencies`, `/graph/architecture` and `/graph/repo` have no validation (`graphRoutes.ts:17-19`).
+  - `repoId` for graph routes is any string.
+  - `express.json` keeps a raw-body copy of *every* request up to 10 MB, though only the webhook needs it
+    (`app.ts:19-26`).
+  - Errors from `start()` are only logged, so the process exits on a DB connection failure through
+    `process.exit(1)` inside the connectors (`config/database.ts:10`, `config/neo4j.ts:15`).
+  - There is no graceful shutdown (Bull, Neo4j driver, Mongo).
+- **`GET /api/graph/repo` returns dangling edges.** It fetches 500 arbitrary nodes and, separately, 2,000
+  arbitrary relationships. Dangling edges: ky 238 of 678 (35%), cobra 482 of 2,000 (24%)
+  (`graphController.ts:41-73`). **[Measured]**
+
+### 4.7 Client (`client/src/`)
+
+Summary of the client review (details in [04-existing-architecture.md](04-existing-architecture.md) and
+[19-ui-plan.md](19-ui-plan.md)):
+
+- **Navigation:** view state in `useState` (`App.tsx:11-16`). There is no router, so no deep links, the back
+  button does not work, and a refresh loses state. Search and Graph remount on every tab switch.
+- **GraphView:**
+  - Edges are created **without IDs** (`GraphView.tsx:93-102`), but updated by synthetic IDs (`:166, :191,
+    :199`). `DataSet.update` therefore inserts empty edges, so filtering and dimming never affect real edges.
+  - Filtering is O(E²) (`visibleEdges.includes(e)` inside `edges.forEach`, `:165-166`) and runs on every
+    keystroke.
+  - It is a whole-repo barnesHut layout on the main thread.
+  - A debug global `window.__ccGraph` is left in (`:115`).
+- **CodeViewer:** uses the `Light` build of react-syntax-highlighter but never registers a language, so code
+  is rendered unhighlighted (`CodeViewer.tsx:2`).
+- **Pollers:** they are not cleared on unmount. LandingHero's poller can later switch the user to another
+  repo (`LandingHero.tsx:128-146`; `RepoManager.tsx:61-74`).
+- **API key exposure:** `VITE_API_KEY` is baked into the public bundle and sent as `x-api-key`
+  (`services/api.ts:3-10`).
+- **Accessibility:** almost no ARIA. The `text-fade` token (#56688c) is about 3.3–3.5:1 on the dark panels,
+  which fails WCAG AA (`tailwind.config.js`).
+- **Unused API:** 11 of 18 API wrappers are never called, including all graph analysis endpoints.
+- **Missing dependency:** `vis-data` is imported but not declared.
+
+## 5. Architectural decisions already made (and the assumptions under them)
+
+| Decision | Implicit assumption | Holds? |
+|---|---|---|
+| Web app with a server-side clone | Users will paste public GitHub URLs into a hosted UI | Weak: private repos are not supported at all; local-first tools dominate the category (03 §7) |
+| Neo4j for the graph | Graph queries need a graph database | No: queries are 1–5 hop traversals over at most ~10⁵ edges, which an in-memory adjacency list handles (see 07) |
+| MongoDB for vectors | Atlas Vector Search would be used | No: brute-force aggregation on Community; no vector index |
+| Regex parsing "extensible to tree-sitter" | Regex is good enough to start | No for TS, Python and Go resolution (§4.2–4.3) |
+| LLM chat as the primary interface | Users want answers in prose | Contested: free alternatives exist, and answers are only as good as retrieval, which is truncated (R-1) |
+| Bull queue in-process | Indexing is cheap | No: embedding dominates time; failures retry the full pipeline |
+
+## 6. What is worth preserving
+
+- **Ideas and policies:**
+  - "Drop ambiguous calls rather than guess" (`buildCallGraph.ts:201-207`).
+  - Resolving imports against the *actual file set* rather than guessing (`resolveImports.ts:9-13`).
+  - Clamping graph depth (`graphContext.ts:13-16`).
+  - Strict URL validation (`githubUrl.ts`).
+  - Constant-time HMAC (`webhook.ts`).
+- **Assets:** the name, the brand mark (`client/src/components/ui/CompassMark.tsx`), and the visual
+  language of the client theme as a starting point.
+- **Lessons:** what the accuracy harness exposed (ESM `.js` specifiers, Python packages, Go modules) becomes
+  the regression suite for the next engine ([13-testing-strategy.md](13-testing-strategy.md)).
+
+Little of the code itself carries over to the recommended direction. The reasons are in
+[06-product-direction.md](06-product-direction.md) and [07-target-architecture.md](07-target-architecture.md).
