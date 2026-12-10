@@ -43,6 +43,8 @@ export interface FileFacts {
 export type Resolution =
   | { kind: "internal"; path: string }
   | { kind: "external"; name: string }
+  /** A file in the repository that is not analysed as code (JSON, CSS, declaration files). */
+  | { kind: "asset"; path: string }
   | { kind: "unresolved"; reason: string };
 
 export interface ResolveContext {
