@@ -22,14 +22,14 @@ const SRC = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const TEST = /(\.(spec|test)\.[cm]?[jt]sx?$)|(^|\/)(__tests__|test|tests)\//;
 const git = (cwd: string, ...a: string[]) => execFileSync("git", ["-C", cwd, ...a], { encoding: "utf8", maxBuffer: 1 << 28 });
 
-function snapshot(repo: string, sha: string, slot: string): string {
+export function snapshot(repo: string, sha: string, slot: string): string {
   const dir = path.join(os.tmpdir(), `cc-diff-${path.basename(repo)}-${slot}`);
   if (!fs.existsSync(dir)) git(repo, "worktree", "add", "-q", "--detach", dir, sha);
   else git(dir, "checkout", "-q", "--detach", sha);
   return fs.realpathSync(dir);
 }
 
-function graph(root: string) {
+export function graph(root: string) {
   const files = git(root, "ls-files").split("\n").filter((f) => SRC.test(f) && !f.includes("node_modules/") && !path.basename(f).startsWith("._") && !f.endsWith(".d.ts"));
   const set = new Set(files);
   const tsconfig = fs.existsSync(path.join(root, "tsconfig.json")) ? { configFile: path.join(root, "tsconfig.json"), references: "auto" } : undefined;
@@ -65,7 +65,7 @@ function graph(root: string) {
   return { files: set, edges, unresolved };
 }
 
-function sccs(nodes: Iterable<string>, edges: Edge[]): string[][] {
+export function sccs(nodes: Iterable<string>, edges: Edge[]): string[][] {
   const adj = new Map<string, string[]>();
   for (const e of edges) if (!e.typeOnly) (adj.get(e.from) ?? adj.set(e.from, []).get(e.from)!).push(e.to);
   let i = 0; const idx = new Map<string, number>(), low = new Map<string, number>(), on = new Set<string>(), st: string[] = [], out: string[][] = [];
@@ -81,7 +81,7 @@ function sccs(nodes: Iterable<string>, edges: Edge[]): string[][] {
 }
 
 const folder = (f: string, d: number) => f.split("/").slice(0, -1).slice(0, d).join("/") || "."; // directory of f, truncated to d segments
-function reverseReach(start: string[], edges: Edge[], maxHops = Infinity): Set<string> {
+export function reverseReach(start: string[], edges: Edge[], maxHops = Infinity): Set<string> {
   const rev = new Map<string, string[]>();
   for (const e of edges) (rev.get(e.to) ?? rev.set(e.to, []).get(e.to)!).push(e.from);
   const seen = new Set<string>(); let frontier = [...start];
@@ -105,9 +105,9 @@ function closedCycle(e: Edge, edges: Edge[]): string[] | null {
   return null;
 }
 
-const [repo, depthArg, ...ranges] = process.argv.slice(2);
+const [repo, depthArg, ...ranges] = require.main === module ? process.argv.slice(2) : [];
 const depth = Number(depthArg);
-for (const range of ranges) {
+for (const range of ranges ?? []) {
   const [base, head] = range.split("..");
   const t0 = performance.now();
   const b = graph(snapshot(repo, base, "base")), h = graph(snapshot(repo, head, "head"));

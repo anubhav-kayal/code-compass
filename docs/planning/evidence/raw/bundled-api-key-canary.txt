@@ -1,0 +1,4 @@
+Build: VITE_API_KEY=CANARY-not-a-real-key npx vite build --outDir <scratch>
+Result: the value appears verbatim in the shipped bundle:
+  ...cz="CANARY-not-a-real-key",Pt=lt.create({base...
+Source: client/src/services/api.ts:3-10 (sent as x-api-key on every request)

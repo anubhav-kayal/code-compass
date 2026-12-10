@@ -1,0 +1,17 @@
+Current client (v0) measured with Playwright (Chromium, 1440x900) against the running dev server, 2026-12-10.
+
+Graph view, nestjs/nest (500 file nodes, 2000 edges returned by /graph/repo):
+  canvas first appeared after 71,929 ms. The polling loop was capped at 20 s, so the main thread was blocked
+  (vis-network physics stabilisation runs synchronously). The page was unresponsive during that time.
+  Result: 500 file boxes laid out in a grid with no visible edges. Consistent with 2000/2000 dangling edges
+  measured in e2e-results.jsonl (edges reference nodes outside the 500-node sample).
+  Screenshot: docs/planning/ui/screenshots/current-03-graph-nest.png
+
+Landing page, axe-core 4.14.1 (wcag2a, wcag2aa, wcag21aa, wcag22aa, best-practice):
+  31 rule passes, 1 violation: color-contrast (serious), 5 nodes, e.g. 3.5:1 for #56688c on #070c15 at 12px.
+  Screenshot: docs/planning/ui/screenshots/current-01-landing.png
+
+Status mismatch: pallets/flask is shown as "indexing" on the landing page, while its Repo document and all
+3 IndexJobs have status "failed" (see evidence README, e2e flask run).
+
+Bundled secret: see bundled-api-key-canary.txt.
