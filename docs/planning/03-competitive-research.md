@@ -126,3 +126,101 @@ drawing. Code Compass's own measured resolution recall is 0–0.8% on modern TS,
 
 **Implication [Recommendation]:** Code Compass should not try to become a SAST tool. The engines that are safe
 to build on under their licenses are tree-sitter, oxc, SCIP, Zoekt and Joern (Apache/MIT).
+
+## 6. AI "understand the repo" tools (chat, wikis, context packing)
+
+| Tool | Summary | Distribution / license | Adoption |
+|---|---|---|---|
+| DeepWiki (Cognition) | Generated wikis plus Q&A for public repos. Free MCP server since 2025-05-22 with tools `ask_question`, `read_wiki_structure`, `read_wiki_contents` ([blog](https://cognition.ai/blog/deepwiki-mcp-server)). Codemaps added 2025-11-04 ([blog](https://cognition.com/blog/codemaps)). | SaaS; free for public repos | n/a |
+| Google Code Wiki | Gemini-generated wikis for public repos that regenerate on change; public preview 2025-11-13 ([blog](https://developers.googleblog.com/introducing-code-wiki-accelerating-your-code-understanding/)). Private-repo CLI extension was waitlisted as of May 2026 (**unverified** since). | SaaS; free | n/a |
+| [DeepWiki-Open](https://github.com/AsyncFuncAI/deepwiki-open) | Self-hosted wiki generator for GitHub, GitLab and Bitbucket; many LLM providers; Docker and Helm. Open requests: MCP ([#351](https://github.com/AsyncFuncAI/deepwiki-open/issues/351)), local repos ([#25](https://github.com/AsyncFuncAI/deepwiki-open/issues/25)), cross-repo wikis ([#66](https://github.com/AsyncFuncAI/deepwiki-open/issues/66)), self-hosted GitLab ([#6](https://github.com/AsyncFuncAI/deepwiki-open/issues/6)) | MIT | ~18.6k★, pushed 2026-11-26 |
+| [Repomix](https://github.com/yamadashy/repomix) | Packs a repo into one AI-friendly file. `--compress` keeps tree-sitter signatures ([docs](https://repomix.com/guide/code-compress)). Has an MCP server. Requests: "only related files" ([#478](https://github.com/yamadashy/repomix/issues/478)), diff mode ([#339](https://github.com/yamadashy/repomix/issues/339)) | MIT | ~29.8k★ |
+| [gitingest](https://github.com/coderamp-labs/gitingest) | Repo to prompt text, with token counts | MIT | ~16.3k★ |
+| [code2prompt](https://github.com/mufeedvh/code2prompt) | Rust CLI/TUI that templates a repo into a prompt; MCP server | MIT | ~7.8k★ |
+| Aider repo map | tree-sitter definitions and references, ranked with personalised PageRank (`nx.pagerank` in [repomap.py](https://raw.githubusercontent.com/Aider-AI/aider/main/aider/repomap.py)) | Apache-2.0 (Aider) | n/a |
+| Greptile | Hosted code graph (calls, imports, usages) used for AI code review ([docs](https://www.greptile.com/docs/how-greptile-works/graph-based-codebase-context)) | Proprietary | n/a |
+| [Bloop](https://github.com/BloopAI/bloop) | AI code search. **Archived 2025-01-02.** | Apache-2.0 | ~9.5k★ (dead) |
+| Continue `@Codebase` | Embedding-based codebase retrieval. **Deprecated** in favour of agent tools and MCP ([docs](https://docs.continue.dev/reference/deprecated-codebase)) | Apache-2.0 | n/a |
+
+There are documented trust problems with AI-generated repository documentation: OpenWrt
+([forum](https://forum.openwrt.org/t/important-consideration-deepwiki-ai-generated-docs-may-contain-inaccuracies/249471)),
+Scala ([forum](https://contributors.scala-lang.org/t/ai-slop-claiming-to-be-documentation/7382)) and Julia
+([discourse](https://discourse.julialang.org/t/ai-generated-documentation-deepwiki-julia/128447)).
+
+## 7. Code graphs exposed to AI agents (MCP)
+
+| Tool | ★ (2026-12-10) | License | Engine and storage | Notable |
+|---|---|---|---|---|
+| [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | 49.9k | MIT | 165 tree-sitter grammars plus hybrid LSP; SQLite/FTS5; single binary | `detect_changes`, `trace_path`; paper reports ~10× fewer tokens but 83% vs 92% answer quality against a file explorer ([arXiv 2603.27277](https://arxiv.org/abs/2603.27277)); UI freezes above 10k nodes ([#498](https://github.com/DeusData/codebase-memory-mcp/issues/498)) |
+| [GitNexus](https://github.com/abhigyanpatwari/GitNexus) | 49.1k | **PolyForm Noncommercial** | tree-sitter → LadybugDB; web explorer plus chat | `impact`, `detect_changes`; stack overflow on a 10k-file Go repo ([#706](https://github.com/abhigyanpatwari/GitNexus/issues/706)); pushback on auto-editing CLAUDE.md ([#577](https://github.com/abhigyanpatwari/GitNexus/issues/577)) |
+| [code-review-graph](https://github.com/tirth8205/code-review-graph) | 33.1k | MIT | tree-sitter → SQLite; 30 MCP tools | **GitHub Action posting risk-scored PR blast-radius comments.** Self-reported impact F1 0.69, with recall measured against its own graph |
+| [Serena](https://github.com/oraios/serena) | 32.1k | GPL-3.0+ (SolidLSP MIT) | Language servers, 40+ languages | Precise symbol navigation and editing; no persistent graph; monorepo issues ([#611](https://github.com/oraios/serena/issues/611)) |
+| [claude-context](https://github.com/zilliztech/claude-context) | 12.8k | MIT | Vector search | Embedding retrieval for Claude Code |
+| [code-graph-rag](https://github.com/vitali87/code-graph-rag) | 5.5k | MIT | tree-sitter plus compiler frontends; SQLite default, Memgraph/Neo4j optional | Slow on the Linux kernel ([#125](https://github.com/vitali87/code-graph-rag/issues/125)) |
+| [Potpie](https://github.com/potpie-ai/potpie) | 5.8k | Apache-2.0 | Repositioned as an "SDLC context graph" | — |
+| [CodeGraphContext](https://github.com/CodeGraphContext/CodeGraphContext) | 4.5k | MIT | tree-sitter (~30 languages) plus optional SCIP; many graph backends | Silent edge loss ([#890](https://github.com/CodeGraphContext/CodeGraphContext/issues/890): 2,793 parsed, 68 written) |
+| [FalkorDB Auryn](https://github.com/FalkorDB/code-graph) | 468 | MIT | Cross-language HTTP/ORM links; `impact_of_diff` | Single-repo benchmark that its authors caution may not generalise |
+
+**Reading [Sourced + judgement]:** a local tree-sitter graph exposed over MCP is a saturated category. At least
+eight active projects exist, three of them above 30k★, all created in 2025–26. They use embedded storage and
+zero-setup installs, while Code Compass needs four servers. It would be entering this category late and with
+the weaker engine.
+
+## 8. Change impact and PR analysis
+
+| Tool | Approach | Gap |
+|---|---|---|
+| [Nx affected](https://nx.dev/docs/features/ci-features/affected) | Git base/head → affected projects/tasks; `--explain` | JS monorepo, project/task granularity |
+| [Jest `--findRelatedTests` / `-o`](https://jestjs.io/docs/cli) | Static dependency graph of test files | JS only; breaks on dynamic requires |
+| [Bazel `rdeps`](https://bazel.build/query/guide) | Exact reverse dependencies | Requires Bazel |
+| CloudBees Smart Tests (ex-Launchable) | ML predictive test selection ([page](https://cloudbees.com/capabilities/cloudbees-smart-tests)) | Commercial |
+| CodeRabbit [Code Graph](https://docs.coderabbit.ai/integrations/code-graph-analysis) / [Blast Radius](https://docs.coderabbit.ai/security/blast-radius) | Definition/reference graph plus co-change; states it does **not** infer missing relationships | Commercial SaaS |
+| Qodo [blast radius](https://www.qodo.ai/glossary/what-is-blast-radius-in-code-review/) | PR labels | Commercial, off by default |
+| code-review-graph Action, GitNexus `detect_changes` | Symbol-level blast radius plus risk score | See §7: accuracy self-reported |
+
+## 9. Does structured code context actually help AI agents? (mixed evidence)
+
+- **Positive:**
+  - RepoGraph ([ICLR 2025, arXiv 2410.14684](https://arxiv.org/abs/2410.14684)) reports gains when plugged into
+    agent frameworks.
+  - LocAgent ([arXiv 2503.09089](https://arxiv.org/abs/2503.09089)) reports 92.7% file-level localisation with a
+    fine-tuned model.
+  - CGM ([arXiv 2505.16901](https://arxiv.org/abs/2505.16901)) reports 43% on SWE-bench Lite.
+- **Neutral or weak:**
+  - CodexGraph ([arXiv 2408.03910](https://arxiv.org/html/2408.03910v2)) matched its baseline while using more
+    tokens.
+  - "How Should Agents See Code?" ([arXiv 2611.07286](https://arxiv.org/abs/2611.07286)) found repository maps
+    improve localisation recall@10 and cut tokens 25–39%, but resolution rate is roughly unchanged.
+  - A pre-registered study of 170,500 episodes ([arXiv 2610.33958](https://arxiv.org/abs/2610.33958)) concluded
+    that "the embedding index, not the code graph, carries the gain".
+
+**Implication:** being "a code graph for agents" is not, on current evidence, a durable advantage. Token
+savings are real, but strong models gain little from the graph itself.
+
+## 10. Synthesis: saturated vs underserved
+
+```mermaid
+flowchart LR
+  subgraph Saturated
+    A[Chat or wiki over a repo<br/>DeepWiki, Code Wiki, DeepWiki-Open]
+    B[Code graph over MCP<br/>codebase-memory, GitNexus, code-review-graph, Serena]
+    C[Repo packing<br/>Repomix, gitingest]
+  end
+  subgraph Underserved
+    D[Correct module resolution<br/>aliases, workspaces, barrels, NodeNext .js]
+    E[One tool for JS/TS and Python<br/>layering and cycles, baseline-aware]
+    F[Readable structure views<br/>folder collapse, DSM, cycles-only]
+    G[Published, non-circular<br/>accuracy numbers]
+    H[OSS hotspots and change coupling<br/>CodeScene is paywalled]
+  end
+```
+
+| Underserved problem | Evidence | Who partly covers it |
+|---|---|---|
+| Correct resolution in real TS/JS and Python repos | Madge and dependency-cruiser issue lists (§2) | dependency-cruiser (JS only) |
+| Architecture drift and layering checks across JS/TS **and** Python in one zero-config tool | dependency-cruiser and import-linter are single-language and need hand-written rules | dependency-cruiser, import-linter, ArchUnit, ts-arch (each single-ecosystem) |
+| Readable views of large structures | §2 complaints; Nx docs tell users to narrow graphs | import-linter `explore` (Python only) |
+| Honest accuracy reporting | code-review-graph's circular recall; CodeGraphContext silent edge loss | Nobody publishes cross-tool numbers |
+| Hotspots × structure, open source | CodeScene paywalled; code-maat superseded | CodeCharta (imports code-maat output) |
+
+The recommended direction built on this synthesis is in [06-product-direction.md](06-product-direction.md).
