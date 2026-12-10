@@ -45,3 +45,48 @@ export function resolveCommit(repo: string, ref: string): string {
 export function gitCommonDir(repo: string): string {
   return path.resolve(repo, runGit(repo, ["rev-parse", "--git-common-dir"]).trim());
 }
+
+export function isShallow(repo: string): boolean {
+  return runGit(repo, ["rev-parse", "--is-shallow-repository"]).trim() === "true";
+}
+
+/** The best common ancestor of two refs. Fails clearly on shallow clones, where it is usually missing. */
+export function mergeBase(repo: string, a: string, b: string): string {
+  try {
+    return runGit(repo, ["merge-base", a, b]).trim();
+  } catch {
+    throw new UsageError(
+      `No merge-base between "${a}" and "${b}".`,
+      isShallow(repo) ? "This is a shallow clone. In GitHub Actions use actions/checkout with fetch-depth: 0." : "The refs share no history.",
+    );
+  }
+}
+
+/** Files changed between a commit and another commit, or the working tree (untracked files included) when `head` is null. */
+export function changedFiles(repo: string, base: string, head: string | null): string[] {
+  const split = (out: string) => out.split("\0").filter(Boolean);
+  const out = split(runGit(repo, ["diff", "--name-only", "-z", "--no-renames", base, ...(head ? [head] : [])]));
+  if (!head) out.push(...split(runGit(repo, ["ls-files", "-z", "--others", "--exclude-standard"])));
+  return [...new Set(out)].sort();
+}
+
+const refExists = (repo: string, ref: string) => {
+  try {
+    runGit(repo, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/** The branch a change is compared against by default: origin's default branch, else main, else master. */
+export function defaultBaseRef(repo: string): string {
+  try {
+    const remoteHead = runGit(repo, ["symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"]).trim();
+    if (remoteHead) return remoteHead.replace(/^refs\/remotes\//, "");
+  } catch {
+    // no remote default branch recorded
+  }
+  for (const ref of ["main", "master", "origin/main", "origin/master"]) if (refExists(repo, ref)) return ref;
+  throw new UsageError("Could not find a default branch to compare against.", "Pass --base <ref>.");
+}

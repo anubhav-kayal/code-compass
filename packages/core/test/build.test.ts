@@ -1,25 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildModuleGraph, isTestFile, type LanguagePlugin, type Snapshot } from "@code-compass/core";
-
-/** Files hold lines like `import ./b` or `import type ./b`; the resolver understands ./name, pkg:name and asset:name. */
-const fakePlugin: LanguagePlugin = {
-  id: "fake",
-  version: "1",
-  matches: (f) => f.endsWith(".src"),
-  extract(_file, source) {
-    const imports = source.split("\n").flatMap((line, i) => {
-      const m = /^import (type )?(\S+)$/.exec(line);
-      return m ? [{ specifier: m[2]!, kind: "static" as const, names: ["x"], typeOnly: !!m[1], span: { line: i + 1, column: 1, text: line } }] : [];
-    });
-    return { imports, reexports: [], exports: [], parseErrors: source.includes("!!") ? ["unexpected !!"] : [] };
-  },
-  createResolver: (ctx) => (_from, spec) => {
-    if (spec.startsWith("pkg:")) return { kind: "external", name: spec.slice(4) };
-    if (spec.startsWith("asset:")) return { kind: "asset", path: spec.slice(6) };
-    const file = `${spec.slice(2)}.src`;
-    return ctx.files.has(file) ? { kind: "internal", path: file } : { kind: "unresolved", reason: "no such file" };
-  },
-};
+import { buildModuleGraph, isTestFile, type Snapshot } from "@code-compass/core";
+import { fakePlugin } from "./helpers.js";
 
 const snap = (files: Record<string, string>): Snapshot => ({
   label: "test",

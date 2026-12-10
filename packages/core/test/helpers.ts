@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import type { LanguagePlugin } from "@code-compass/core";
 
 export const git = (cwd: string, ...args: string[]) =>
   execFileSync("git", ["-C", cwd, ...args], { encoding: "utf8", env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" } });
@@ -32,3 +33,23 @@ export function makeRepo(files: Record<string, string | null>): { dir: string; f
   git(dir, "init", "-q", "-b", "main");
   return { dir, first: commit(dir, files, "initial") };
 }
+
+/** Files hold lines like `import ./b` or `import type ./b`; the resolver understands ./name, pkg:name and asset:name. */
+export const fakePlugin: LanguagePlugin = {
+  id: "fake",
+  version: "1",
+  matches: (f) => f.endsWith(".src"),
+  extract(_file, source) {
+    const imports = source.split("\n").flatMap((line, i) => {
+      const m = /^import (type )?(\S+)$/.exec(line);
+      return m ? [{ specifier: m[2]!, kind: "static" as const, names: ["x"], typeOnly: !!m[1], span: { line: i + 1, column: 1, text: line } }] : [];
+    });
+    return { imports, reexports: [], exports: [], parseErrors: source.includes("!!") ? ["unexpected !!"] : [] };
+  },
+  createResolver: (ctx) => (_from, spec) => {
+    if (spec.startsWith("pkg:")) return { kind: "external", name: spec.slice(4) };
+    if (spec.startsWith("asset:")) return { kind: "asset", path: spec.slice(6) };
+    const file = `${spec.slice(2)}.src`;
+    return ctx.files.has(file) ? { kind: "internal", path: file } : { kind: "unresolved", reason: "no such file" };
+  },
+};
