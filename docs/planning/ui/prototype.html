@@ -1,237 +1,329 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Code Compass — viewer prototype</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%235e62e6%22/%3E%3Cpath d=%22M12 3.5 14.6 12 12 20.5 9.4 12Z%22 fill=%22white%22/%3E%3C/svg%3E">
 <meta name="description" content="Static, clickable prototype of the Code Compass viewer. Data is real output of the analysis spike on ky and nest.">
 <style>
-/* ---------- Tokens: "survey plan" — vellum paper, graphite ink, survey-blue routes ---------- */
+/* ---------- Tokens: dark-first, dense, one accent. Contrast checked (docs/planning/19-ui-plan.md §5) ---------- */
 :root {
-  --paper: #eef1ec; --surface: #f8faf6; --sunk: #e3e8e2; --rule: #c6cfc8;
-  --ink: #22303a; --ink-2: #4b5961; --route: #1d5c8c; --route-soft: #d5e3ee;
-  --added: #1b7340; --added-soft: #dcefe2; --removed: #a8322a; --removed-soft: #f5dfdc;
-  --reversal: #8a5300; --reversal-soft: #f6e8cf; --focus: #1d5c8c;
-  --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
-  --sans: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
-  --r-panel: 8px; --r-chip: 4px;
-  color-scheme: light;
-}
-:root[data-theme="dark"] {
-  --paper: #16202a; --surface: #1c2833; --sunk: #121a22; --rule: #33434f;
-  --ink: #e3e9e4; --ink-2: #a9b6b8; --route: #84bde6; --route-soft: #22384a;
-  --added: #6ccb8f; --added-soft: #1b3527; --removed: #f2958a; --removed-soft: #3d2423;
-  --reversal: #e5b25a; --reversal-soft: #3a2d15; --focus: #84bde6;
+  --app: #08090a; --panel: #111214; --raised: #17181b; --hover: #1d1e22; --sel: #222434;
+  --border: #25272c; --border-2: #33363d; --code: #0c0d0f;
+  --text: #ececef; --text-2: #a3a5ad; --text-3: #8a8d96;
+  --accent: #8b8ff8; --accent-solid: #5e62e6;
+  --amber: #f0b44c; --amber-bg: #2c251b; --green: #4ec88f; --red: #f47f86;
+  --shadow: 0 16px 48px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --sans: "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --app: #f3f3f5; --panel: #ffffff; --raised: #fafafb; --hover: #f1f1f4; --sel: #e6e6f9;
+  --border: #e4e4e9; --border-2: #d4d4db; --code: #f6f6f8;
+  --text: #18191c; --text-2: #5c5e66; --text-3: #6c6e77;
+  --accent: #4c50d6; --accent-solid: #5459e0;
+  --amber: #985a00; --amber-bg: #f3ebe0; --green: #177a4b; --red: #c22f45;
+  --shadow: 0 16px 48px rgb(20 20 40 / 0.16), 0 0 0 1px rgb(0 0 0 / 0.06);
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
-a { color: var(--route); }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+body { background: var(--app); color: var(--text); font: 14px/1.5 var(--sans); font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); text-decoration: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-code, .path { font-family: var(--mono); font-size: 0.86em; }
+code, .path { font-family: var(--mono); font-size: 0.9em; }
 .path { overflow-wrap: anywhere; }
+svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Shell ---------- */
-.app { display: grid; grid-template-columns: 200px 1fr; grid-template-rows: auto 1fr; min-height: 100%; }
-.masthead { display: contents; }
-.brand { grid-row: 1; padding: 14px 18px; display: flex; align-items: center; gap: 10px; border-right: 1px solid var(--rule); }
-.brand svg { flex: none; }
-.brand b { font: 600 17px/1 var(--serif); letter-spacing: 0.01em; }
-.topbar { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--rule); background: var(--surface); flex-wrap: wrap; }
-.refs { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.refs label { color: var(--ink-2); font-size: 13px; }
-select, .btn, input[type="search"] {
-  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule);
-  border-radius: var(--r-chip); padding: 5px 10px; min-height: 34px;
-}
-.btn { cursor: pointer; }
-.btn:hover { border-color: var(--ink-2); }
-.spacer { flex: 1; }
-.kbd { font: 12px var(--mono); border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; color: var(--ink-2); }
-nav.rail { grid-row: 2; border-right: 1px solid var(--rule); padding: 12px 10px; }
-nav.rail ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-nav.rail a { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 6px; color: var(--ink); text-decoration: none; }
-nav.rail a:hover { background: var(--sunk); }
-nav.rail a[aria-current="page"] { background: var(--route-soft); color: var(--ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--route); }
-nav.rail .hint { color: var(--ink-2); font-size: 12px; font-weight: 400; }
-.rail-foot { margin-top: 24px; padding: 0 10px; color: var(--ink-2); font-size: 12.5px; line-height: 1.45; }
-main { grid-row: 2; min-width: 0; padding: 24px 28px 48px; }
-main > section[hidden] { display: none; }
+/* ---------- Shell: sidebar + inset panel ---------- */
+.app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100%; }
+.sidebar { display: flex; flex-direction: column; gap: 4px; padding: 10px 8px; position: sticky; top: 0; height: 100vh; }
+.side-head { display: grid; gap: 6px; padding: 2px 2px 10px; }
+.workspace { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; }
+.workspace:hover { background: var(--hover); }
+.logo { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: var(--accent-solid); color: #fff; flex: none; }
+.logo svg { width: 14px; height: 14px; }
+.workspace select { all: unset; flex: 1; font-weight: 600; font-size: 14px; cursor: pointer; padding: 2px 0; }
+.workspace select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.workspace option { background: var(--panel); color: var(--text); }
+.searchbtn { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--raised); color: var(--text-2); font-size: 13px; cursor: pointer; }
+.searchbtn:hover { border-color: var(--border-2); color: var(--text); }
+.searchbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+kbd, .kbd { font: 11px/1 var(--sans); padding: 3px 5px; border-radius: 4px; border: 1px solid var(--border-2); color: var(--text-2); background: var(--panel); margin-left: auto; }
+.side-label { font-size: 12px; font-weight: 500; color: var(--text-3); padding: 12px 10px 4px; }
+nav.rail ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+nav.rail a { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 6px; color: var(--text-2); font-size: 13.5px; font-weight: 500; }
+nav.rail a:hover { background: var(--hover); color: var(--text); }
+nav.rail a[aria-current="page"] { background: var(--sel); color: var(--text); }
+nav.rail a[aria-current="page"] svg { color: var(--accent); }
+nav.rail .count { margin-left: auto; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+nav.rail .count.hot { color: var(--amber); }
+.side-foot { margin-top: auto; display: grid; gap: 8px; padding: 8px 4px 2px; }
+.ghost { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; color: var(--text-2); font-size: 13px; cursor: pointer; }
+.ghost:hover { background: var(--hover); color: var(--text); }
+.ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.side-note { font-size: 12px; color: var(--text-3); padding: 0 6px; margin: 0; line-height: 1.45; }
+.frame { margin: 8px 8px 8px 0; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; min-width: 0; min-height: calc(100vh - 16px); }
 main:focus { outline: none; }
-h1.verdict { font: 500 clamp(24px, 2.6vw, 32px)/1.2 var(--serif); margin: 0 0 6px; max-width: 34ch; }
-.lede { color: var(--ink-2); margin: 0 0 22px; max-width: 72ch; }
-h2 { font: 600 16px/1.3 var(--sans); margin: 28px 0 10px; }
-.legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--ink-2); font-size: 13px; margin: 8px 0 0; padding: 0; list-style: none; }
+.pagehead { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px;
+  border-bottom: 1px solid var(--border); background: var(--panel); border-radius: 12px 12px 0 0; font-size: 13px; }
+.crumb { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--text-2); }
+.crumb b { color: var(--text); font-weight: 500; }
+.crumb svg { width: 12px; height: 12px; color: var(--text-3); }
+.refchip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-2); font: 12px var(--mono); }
+.refchip svg { width: 13px; height: 13px; }
+.spacer { flex: 1; }
+.content { padding: 28px 32px 56px; max-width: 1280px; }
+main > .content > section[hidden] { display: none; }
+h1.verdict { font: 600 22px/1.3 var(--sans); letter-spacing: -0.015em; margin: 0 0 6px; max-width: 46ch; }
+.lede { color: var(--text-2); margin: 0 0 18px; max-width: 76ch; }
+h2 { font: 600 13.5px/1.4 var(--sans); margin: 28px 0 8px; }
+.note { font-size: 13px; color: var(--text-2); margin: 8px 0 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; color: var(--text-2); font-size: 12.5px; margin: 10px 0 0; padding: 0; list-style: none; }
 .legend li { display: flex; align-items: center; gap: 6px; }
-.swatch { width: 18px; height: 0; border-top: 3px solid; display: inline-block; }
-.empty { padding: 28px; border: 1px dashed var(--rule); border-radius: var(--r-panel); color: var(--ink-2); max-width: 60ch; }
+.swatch { width: 18px; height: 0; border-top: 2px solid; display: inline-block; }
+.empty { padding: 28px; border: 1px dashed var(--border-2); border-radius: 10px; color: var(--text-2); max-width: 60ch; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; padding: 8px 14px; border-radius: 8px;
+  background: var(--raised); color: var(--text); box-shadow: var(--shadow); font-size: 13px; transition: opacity .15s, transform .15s; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
 @media (max-width: 860px) {
   .app { grid-template-columns: 1fr; }
-  .brand { border-right: 0; }
-  .topbar { grid-row: auto; }
-  main { grid-row: auto; }
-  nav.rail { grid-row: auto; border-right: 0; border-bottom: 1px solid var(--rule); padding: 6px; }
+  .sidebar { position: static; height: auto; padding: 8px; }
+  .side-head { grid-template-columns: 1fr auto; align-items: center; padding-bottom: 4px; }
+  .searchbtn { width: auto; } .searchbtn .label-long { display: none; }
+  .side-label, .side-note { display: none; }
   nav.rail ul { grid-auto-flow: column; overflow-x: auto; }
-  nav.rail .hint, .rail-foot { display: none; }
   nav.rail a { white-space: nowrap; }
-  main { padding: 18px 16px 40px; }
+  .side-foot { margin: 0; padding: 0; position: absolute; top: 8px; right: 112px; }
+  .side-foot .ghost span { display: none; }
+  .frame { margin: 0; border-radius: 0; border-width: 1px 0 0; min-height: 0; }
+  .pagehead { border-radius: 0; padding: 0 16px; } .pagehead .ghost span { display: none; }
+  .content { padding: 20px 16px 40px; }
+  .row { grid-template-columns: 26px minmax(0, 1fr) 14px; } .row .pill { display: none; }
 }
 
-/* ---------- Diff ---------- */
-.diff-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 28px; align-items: start; }
-.stats { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 8px; padding: 0; list-style: none; color: var(--ink-2); font-size: 13.5px; }
-.stats b { color: var(--ink); font-weight: 600; }
-.group { margin: 0 0 6px; }
-.group > h2 { display: flex; align-items: baseline; gap: 10px; }
-.group > h2 .count { color: var(--ink-2); font-weight: 400; font-size: 14px; }
-.items { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
-.items li { border-bottom: 1px solid var(--rule); }
-.item { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 22px 1fr; gap: 4px 10px; width: 100%; padding: 10px 8px; cursor: pointer; }
-.item:hover { background: var(--sunk); }
-.item[aria-pressed="true"] { background: var(--route-soft); }
-.item:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
-.mark { font: 700 15px/1.3 var(--mono); text-align: center; }
-.mark.rev { color: var(--reversal); } .mark.add { color: var(--added); } .mark.rem { color: var(--removed); } .mark.cyc { color: var(--route); }
-.edge { font-family: var(--mono); font-size: 13.5px; overflow-wrap: anywhere; }
-.why { grid-column: 2; color: var(--ink-2); font-size: 13.5px; }
-.evidence { position: sticky; top: 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-panel); padding: 16px 18px; }
-.evidence h2 { margin-top: 0; }
-.evidence dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; font-size: 13.5px; }
-.evidence dt { color: var(--ink-2); }
-.evidence dd { margin: 0; overflow-wrap: anywhere; }
-pre.code { margin: 10px 0 0; padding: 10px 12px; background: var(--sunk); border-radius: var(--r-chip); font: 13px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-.cycle-path { list-style: none; margin: 8px 0 0; padding: 0; font: 13px/1.6 var(--mono); }
-.cycle-path li::before { content: "↳ "; color: var(--ink-2); }
-.note { font-size: 13px; color: var(--ink-2); margin: 10px 0 0; }
+/* ---------- Property pills, lists, inspector ---------- */
+.props-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 24px; padding: 0; list-style: none; }
+.props-row li { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 12.5px; color: var(--text-2); }
+.props-row b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 24px; align-items: start; }
+.group { margin: 0 0 18px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.group-head { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--raised); border-bottom: 1px solid var(--border); }
+.group-head h2 { margin: 0; font-size: 13px; }
+.group-head .count { color: var(--text-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.group-head svg { color: var(--text-2); }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li + li { border-top: 1px solid var(--border); }
+.row { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 14px; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; cursor: pointer; }
+.row:hover { background: var(--hover); }
+.row[aria-pressed="true"] { background: var(--sel); box-shadow: inset 2px 0 0 var(--accent); }
+.row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.row > svg:last-child { color: var(--text-3); width: 14px; height: 14px; }
+.kind { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--raised); border: 1px solid var(--border); }
+.k-rev, .k-cyc { color: var(--amber); } .k-add { color: var(--green); } .k-rem { color: var(--red); }
+.row-main { display: grid; min-width: 0; }
+.edge { font: 13px/1.4 var(--mono); color: var(--text); overflow-wrap: anywhere; }
+.why { color: var(--text-2); font-size: 12.5px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; font-size: 12px; color: var(--text-2); white-space: nowrap; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill.k-rev::before, .pill.k-cyc::before { background: var(--amber); } .pill.k-add::before { background: var(--green); } .pill.k-rem::before { background: var(--red); }
+.pill.k-rev, .pill.k-cyc, .pill.k-add, .pill.k-rem { color: var(--text-2); }
+.files { list-style: none; margin: 0; padding: 4px 0; }
+.files li { display: flex; align-items: center; gap: 10px; padding: 5px 14px; font: 12.5px var(--mono); color: var(--text-2); }
+.files li svg { color: var(--text-3); width: 14px; height: 14px; }
+.group .note { padding: 0 14px 10px; margin: 0; }
+.inspector { position: sticky; top: 62px; border: 1px solid var(--border); border-radius: 10px; background: var(--raised); padding: 16px; }
+.inspector h2 { margin: 0 0 12px; font-size: 14px; }
+.inspector h3 { font-size: 12.5px; font-weight: 600; color: var(--text-2); margin: 18px 0 6px; display: flex; gap: 6px; }
+.props { margin: 0; display: grid; grid-template-columns: 88px 1fr; gap: 8px 12px; font-size: 13px; }
+.props dt { color: var(--text-2); }
+.props dd { margin: 0; overflow-wrap: anywhere; }
+.code { margin: 14px 0 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--code); }
+.code-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--border); font: 12px var(--mono); color: var(--text-2); }
+.code-head svg { width: 13px; height: 13px; }
+.code-head .ghost { margin-left: auto; padding: 2px 6px; font: 12px var(--sans); }
+.code pre { margin: 0; padding: 10px 12px; font: 12.5px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.code .ln { color: var(--text-3); user-select: none; margin-right: 14px; }
+.chain { list-style: none; margin: 0; padding: 0; font: 12.5px/1.5 var(--mono); }
+.chain li { display: flex; gap: 8px; padding: 3px 0; color: var(--text-2); }
+.chain li::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: 7px; border-radius: 50%; border: 1.5px solid var(--text-3); }
+@media (max-width: 1100px) { .split { grid-template-columns: 1fr; } .inspector { position: static; } }
+
 /* ---------- PR comment ---------- */
-.comment { max-width: 780px; border: 1px solid var(--rule); border-radius: var(--r-panel); background: var(--surface); margin: 0 0 22px; }
-.comment header { padding: 10px 16px; border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: 13px; }
-.comment .body { padding: 14px 18px; }
-.comment h2.title { font: 600 17px/1.35 var(--sans); margin: 0 0 10px; }
-.comment table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
-.comment th, .comment td { text-align: left; border: 1px solid var(--rule); padding: 6px 8px; vertical-align: top; }
-.comment details { margin: 10px 0 0; } .comment summary { cursor: pointer; color: var(--route); }
-.comment .foot { color: var(--ink-2); font-size: 12.5px; margin-top: 12px; }
-.check { display: flex; gap: 10px; align-items: baseline; padding: 12px 16px; max-width: 780px; border: 1px solid var(--rule); border-radius: var(--r-panel); background: var(--surface); }
-.check .ok { color: var(--added); font-weight: 700; }
-@media (max-width: 1100px) { .diff-grid { grid-template-columns: 1fr; } .evidence { position: static; } }
+.ghc { max-width: 820px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 0 0 24px; }
+.ghc header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--raised); border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text-2); }
+.ghc header b { color: var(--text); }
+.bot { font-size: 11px; padding: 0 6px; border: 1px solid var(--border-2); border-radius: 999px; color: var(--text-2); }
+.avatar { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-solid); color: #fff; }
+.avatar svg { width: 14px; height: 14px; }
+.ghc .body { padding: 16px 18px; }
+.ghc h2.title { font: 600 15px/1.4 var(--sans); margin: 0 0 12px; }
+.ghc table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.ghc th, .ghc td { text-align: left; border: 1px solid var(--border); padding: 7px 10px; vertical-align: top; }
+.ghc th { background: var(--raised); font-weight: 600; }
+.ghc details { margin: 12px 0 0; } .ghc summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+.ghc .foot { color: var(--text-2); font-size: 12.5px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.check { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; max-width: 820px; border: 1px solid var(--border); border-radius: 10px; }
+.check .ok { color: var(--green); margin-top: 2px; }
 
 /* ---------- Map ---------- */
-.map-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: 24px; align-items: start; }
-.sheet { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-panel); overflow: auto;
-  background-image: radial-gradient(var(--rule) 0.8px, transparent 0.8px); background-size: 22px 22px; }
-.sheet svg { display: block; max-width: none; height: auto; }
-.plot rect.frame { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.2; }
-.plot.in-cycle rect.frame { stroke: var(--reversal); stroke-dasharray: 5 3; }
-.plot:focus { outline: none; } .plot:focus-visible rect.frame, .plot.selected rect.frame { stroke: var(--focus); stroke-width: 3; stroke-dasharray: none; }
+.canvas { border: 1px solid var(--border); border-radius: 10px; overflow: auto; background-color: var(--code);
+  background-image: radial-gradient(var(--border-2) 1px, transparent 1px); background-size: 20px 20px; }
+.canvas svg { display: block; max-width: none; height: auto; }
 .plot { cursor: pointer; }
-.plot text.area { font: italic 17px var(--serif); fill: var(--ink); }
-.plot text.meta { font: 12px var(--sans); fill: var(--ink-2); }
-.plot text.chip { font: 11.5px var(--mono); fill: var(--ink); }
-.route { fill: none; stroke: var(--route); opacity: 0.75; }
-.route.cycle { stroke: var(--reversal); opacity: 0.95; }
-.route.new { stroke: var(--reversal); opacity: 1; stroke-dasharray: 7 4; }
-.route-label { font: 600 11px var(--sans); fill: var(--ink-2); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
-.route-label.new { fill: var(--reversal); }
-.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-panel); padding: 16px 18px; }
-.panel h2 { margin-top: 0; font: italic 500 20px/1.25 var(--serif); }
-.flows { list-style: none; margin: 6px 0 14px; padding: 0; font-size: 13.5px; }
-.flows li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--rule); }
-.flows .n { font-variant-numeric: tabular-nums; color: var(--ink-2); }
-table.data { border-collapse: collapse; width: 100%; font-size: 13.5px; margin-top: 8px; }
-table.data th, table.data td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); }
-table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }
-.tag { display: inline-block; padding: 0 6px; border-radius: var(--r-chip); font-size: 12px; }
-.tag.rev { background: var(--reversal-soft); color: var(--reversal); } .tag.cyc { background: var(--route-soft); color: var(--ink); }
-@media (max-width: 1100px) { .map-wrap { grid-template-columns: 1fr; } }
+.plot rect.frame-r { fill: var(--raised); stroke: var(--border-2); stroke-width: 1; }
+.plot.in-cycle rect.frame-r { stroke: var(--amber); stroke-dasharray: 4 3; }
+.plot:hover rect.frame-r { fill: var(--hover); }
+.plot:focus { outline: none; }
+.plot:focus-visible rect.frame-r, .plot.selected rect.frame-r { stroke: var(--accent); stroke-width: 2; stroke-dasharray: none; fill: var(--sel); }
+.plot text.area { font: 600 13.5px var(--sans); fill: var(--text); }
+.plot text.toggle { font: 500 15px var(--sans); fill: var(--text-2); }
+.plot text.meta { font: 12px var(--sans); fill: var(--text-2); }
+.plot text.chip { font: 11px var(--mono); fill: var(--text-2); }
+.route { fill: none; stroke: var(--text-3); }
+.route.cycle { stroke: var(--amber); }
+.route.new { stroke: var(--amber); stroke-dasharray: 6 4; }
+.route-label { font: 600 11px var(--sans); fill: var(--text-2); paint-order: stroke; stroke: var(--code); stroke-width: 5px; }
+.route-label.new { fill: var(--amber); }
+.sidepanel h2 { margin: 0; font-size: 15px; }
+.flows { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.flows li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.flows li:last-child { border-bottom: 0; }
+.flows .n { font-variant-numeric: tabular-nums; color: var(--text-2); }
+.tablewrap { border: 1px solid var(--border); border-radius: 10px; overflow: auto; margin-top: 8px; }
+table.data { border-collapse: collapse; width: 100%; font-size: 13px; }
+table.data th { text-align: left; font-weight: 500; color: var(--text-2); background: var(--raised); }
+table.data th, table.data td { padding: 8px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+table.data tr:last-child td { border-bottom: 0; }
+table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ---------- Impact ---------- */
-.hops { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 14px; overflow-x: auto; padding-bottom: 6px; }
-.hop { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-panel); padding: 12px 14px; }
-.hop h2 { margin: 0 0 2px; font: 600 15px var(--sans); }
-.hop .big { font: 500 30px/1.1 var(--serif); font-variant-numeric: tabular-nums; }
-.hop ul { list-style: none; margin: 8px 0 0; padding: 0; font: 12px/1.6 var(--mono); }
-.hop.origin { border-color: var(--route); box-shadow: inset 0 3px 0 var(--route); }
-.range { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }
-.range input { width: 220px; accent-color: var(--route); }
+.hops { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 6px; align-items: start; }
+.hop { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: var(--raised); }
+.hop h2 { margin: 0; font-size: 12.5px; font-weight: 500; color: var(--text-2); }
+.hop .big { font: 600 28px/1.15 var(--sans); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 6px; }
+.hop .sub { font-size: 12.5px; color: var(--text-2); }
+.hop ul { list-style: none; margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid var(--border); font: 11.5px/1.7 var(--mono); color: var(--text-2); }
+.hop.origin { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.range { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; font-size: 13px; color: var(--text-2); }
+.range input { width: 220px; accent-color: var(--accent-solid); }
+.range output { color: var(--text); font-variant-numeric: tabular-nums; }
+
 /* ---------- Matrix ---------- */
-.dsm { border-collapse: collapse; font-size: 13px; }
-.dsm th, .dsm td { border: 1px solid var(--rule); width: 46px; height: 34px; text-align: center; font-variant-numeric: tabular-nums; }
-.dsm th[scope="row"] { text-align: left; width: auto; padding: 0 10px; font: 13px var(--mono); white-space: nowrap; }
-.dsm td.self { background: var(--sunk); }
-.dsm td.down { background: var(--route-soft); }
-.dsm td.up { background: var(--reversal-soft); color: var(--reversal); font-weight: 700; box-shadow: inset 0 0 0 2px var(--reversal); }
-.clusters { list-style: none; margin: 0; padding: 0; max-width: 760px; }
-.clusters li { padding: 8px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 70px 1fr; gap: 10px; }
-.clusters .n { font: 500 22px/1 var(--serif); }
+.dsm { border-collapse: separate; border-spacing: 3px; font-size: 12.5px; }
+.dsm th, .dsm td { width: 42px; height: 32px; text-align: center; font-variant-numeric: tabular-nums; border-radius: 5px; }
+.dsm thead th { color: var(--text-3); font-weight: 500; }
+.dsm th[scope="row"] { text-align: left; width: auto; padding: 0 12px 0 0; font: 12.5px var(--mono); color: var(--text-2); white-space: nowrap; font-weight: 400; }
+.dsm td { background: var(--raised); border: 1px solid var(--border); }
+.dsm thead td { background: none; border: 0; }
+.dsm td.self { background: var(--hover); border-color: transparent; }
+.dsm td.down { background: var(--sel); color: var(--text); }
+.dsm td.up { background: var(--amber-bg); color: var(--amber); font-weight: 700; border-color: var(--amber); }
+.clusters { list-style: none; margin: 0; padding: 0; }
+.clusters li { padding: 10px 14px; display: grid; grid-template-columns: 56px 1fr; align-items: baseline; gap: 10px; }
+.clusters li + li { border-top: 1px solid var(--border); }
+.clusters .n { font: 600 20px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.clusters span { color: var(--text-2); font-size: 13px; }
+
 /* ---------- Rules ---------- */
-.layers { list-style: none; margin: 0; padding: 0; max-width: 640px; counter-reset: layer; }
-.layers li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--rule); }
-.layers li::before { counter-increment: layer; content: counter(layer); font: 500 20px var(--serif); color: var(--ink-2); width: 1.4em; }
-.toggles { display: grid; gap: 8px; margin: 12px 0; }
-.toggles label { display: flex; gap: 10px; align-items: center; }
-.rules-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); gap: 28px; align-items: start; }
-@media (max-width: 1100px) { .rules-grid { grid-template-columns: 1fr; } }
-/* ---------- Palette ---------- */
-dialog.palette { width: min(560px, 92vw); padding: 0; border: 1px solid var(--rule); border-radius: var(--r-panel); background: var(--surface); color: var(--ink); }
-dialog.palette::backdrop { background: rgb(20 30 38 / 0.35); }
-dialog.palette input { width: 100%; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: 14px 16px; font-size: 16px; }
-dialog.palette ul { list-style: none; margin: 0; padding: 6px; max-height: 50vh; overflow: auto; }
-dialog.palette li { padding: 8px 10px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; }
-dialog.palette li[aria-selected="true"] { background: var(--route-soft); }
-dialog.palette li .repo { color: var(--ink-2); font-size: 12.5px; }
+.layers { list-style: none; margin: 0; padding: 0; counter-reset: layer; }
+.layers li { display: flex; gap: 12px; align-items: center; padding: 10px 14px; font-size: 13px; }
+.layers li + li { border-top: 1px solid var(--border); }
+.layers li::before { counter-increment: layer; content: counter(layer); flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center;
+  font-size: 12px; font-weight: 600; color: var(--text-2); background: var(--hover); border: 1px solid var(--border); }
+.toggles { display: grid; }
+.toggles label { display: flex; gap: 12px; align-items: center; padding: 10px 14px; font-size: 13px; cursor: pointer; }
+.toggles label + label { border-top: 1px solid var(--border); }
+input[role="switch"] { appearance: none; flex: none; width: 30px; height: 18px; border-radius: 999px; background: var(--border-2); position: relative; margin: 0; cursor: pointer; transition: background .15s; }
+input[role="switch"]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+input[role="switch"]:checked { background: var(--accent-solid); }
+input[role="switch"]:checked::after { transform: translateX(12px); }
+input[role="switch"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Command menu ---------- */
+dialog.palette { width: min(640px, 92vw); margin: 12vh auto auto; padding: 0; border: 0; border-radius: 12px; background: var(--raised); color: var(--text); box-shadow: var(--shadow); overflow: hidden; }
+dialog.palette[open] { animation: pop .14s ease-out; }
+@keyframes pop { from { opacity: 0; transform: scale(.98) translateY(-4px); } }
+dialog.palette::backdrop { background: rgb(0 0 0 / 0.45); }
+.pal-input { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--border); color: var(--text-2); }
+dialog.palette input { flex: 1; border: 0; background: transparent; color: var(--text); padding: 16px 0; font: 15px var(--sans); }
+dialog.palette input:focus { outline: none; }
+dialog.palette input::placeholder { color: var(--text-3); }
+dialog.palette ul { list-style: none; margin: 0; padding: 6px; max-height: 46vh; overflow: auto; }
+dialog.palette li { padding: 8px 10px; border-radius: 7px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+dialog.palette li svg { color: var(--text-3); }
+dialog.palette li[aria-selected="true"] { background: var(--sel); }
+dialog.palette li[aria-selected="true"] svg { color: var(--accent); }
+dialog.palette li .repo { margin-left: auto; color: var(--text-2); font-size: 12px; }
+.pal-foot { display: flex; gap: 16px; padding: 8px 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-2); }
+.pal-foot kbd { margin: 0 2px 0 0; }
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="masthead">
-  <div class="brand">
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 4.5 14.2 12 12 19.5 9.8 12Z" fill="currentColor"/></svg>
-    <b>Code Compass</b>
+  <div class="sidebar">
+    <header class="side-head">
+      <div class="workspace">
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 14.6 12 12 20.5 9.4 12Z" fill="currentColor"/></svg></span>
+        <label for="repo" class="visually-hidden">Repository</label>
+        <select id="repo" aria-describedby="refnote">
+          <option value="ky">sindresorhus/ky</option>
+          <option value="nest">nestjs/nest</option>
+        </select>
+      </div>
+      <button class="searchbtn" id="open-palette" aria-haspopup="dialog"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="label-long">Find a module</span><span class="kbd" aria-hidden="true">⌘K</span></button>
+    </header>
+    <nav class="rail" aria-label="Views">
+      <div class="side-label" aria-hidden="true">This change</div>
+      <ul>
+        <li><a href="#/diff" data-view="diff">Diff<span class="count" id="count-diff"></span></a></li>
+        <li><a href="#/comment" data-view="comment">PR comment</a></li>
+      </ul>
+      <div class="side-label" aria-hidden="true">Codebase</div>
+      <ul>
+        <li><a href="#/map" data-view="map">Map</a></li>
+        <li><a href="#/dsm" data-view="dsm">Matrix</a></li>
+        <li><a href="#/impact" data-view="impact">Impact</a></li>
+        <li><a href="#/rules" data-view="rules">Rules</a></li>
+      </ul>
+    </nav>
+    <footer class="side-foot">
+      <button class="ghost" id="theme" aria-pressed="true" aria-label="Dark theme"></button>
+      <p class="side-note">Prototype. Every number is real output of the analysis spike (<code>evidence/</code>).</p>
+    </footer>
   </div>
-  <div class="topbar">
-    <div class="refs">
-      <label for="repo">Repository</label>
-      <select id="repo" aria-describedby="refnote">
-        <option value="ky">sindresorhus/ky</option>
-        <option value="nest">nestjs/nest</option>
-      </select>
-      <span id="refnote" class="path"></span>
-    </div>
-    <span class="spacer"></span>
-    <button class="btn" id="open-palette" aria-haspopup="dialog">Find a module <span class="kbd" aria-hidden="true">⌘K</span></button>
-    <button class="btn" id="theme" aria-pressed="false">Dark theme</button>
+  <div class="frame">
+    <main id="main" tabindex="-1">
+      <div class="pagehead">
+        <p class="crumb"><span id="crumb-repo"></span><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg><b id="crumb-view"></b></p>
+        <span class="refchip" id="refnote"></span>
+        <span class="spacer"></span>
+        <button class="ghost" id="copy-link" aria-label="Copy link"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 9a3 3 0 0 0 4.2.3l2-2a3 3 0 0 0-4.2-4.2l-.8.8M9 7a3 3 0 0 0-4.2-.3l-2 2a3 3 0 0 0 4.2 4.2l.8-.8"/></svg><span>Copy link</span></button>
+      </div>
+      <div class="content">
+        <section id="view-diff" aria-labelledby="diff-title"></section>
+        <section id="view-comment" aria-labelledby="comment-title" hidden></section>
+        <section id="view-map" aria-labelledby="map-title" hidden></section>
+        <section id="view-impact" aria-labelledby="impact-title" hidden></section>
+        <section id="view-dsm" aria-labelledby="dsm-title" hidden></section>
+        <section id="view-rules" aria-labelledby="rules-title" hidden></section>
+      </div>
+    </main>
   </div>
-  </header>
-  <nav class="rail" aria-label="Views">
-    <ul>
-      <li><a href="#/diff" data-view="diff">Diff <span class="hint">this change</span></a></li>
-      <li><a href="#/comment" data-view="comment">PR comment <span class="hint">as posted</span></a></li>
-      <li><a href="#/map" data-view="map">Map <span class="hint">areas</span></a></li>
-      <li><a href="#/impact" data-view="impact">Impact <span class="hint">dependents</span></a></li>
-      <li><a href="#/dsm" data-view="dsm">Matrix <span class="hint">DSM</span></a></li>
-      <li><a href="#/rules" data-view="rules">Rules <span class="hint">layers</span></a></li>
-    </ul>
-    <p class="rail-foot">Prototype. Every number on these screens is real output of the analysis spike, documented in <code>evidence/</code>.</p>
-  </nav>
-  <main id="main" tabindex="-1">
-    <section id="view-diff" aria-labelledby="diff-title"></section>
-    <section id="view-comment" aria-labelledby="comment-title" hidden></section>
-    <section id="view-map" aria-labelledby="map-title" hidden></section>
-    <section id="view-impact" aria-labelledby="impact-title" hidden></section>
-    <section id="view-dsm" aria-labelledby="dsm-title" hidden></section>
-    <section id="view-rules" aria-labelledby="rules-title" hidden></section>
-  </main>
 </div>
 <dialog class="palette" id="palette" aria-label="Find a module">
-  <input type="search" id="palette-q" placeholder="Type a file or folder name" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list">
+  <div class="pal-input"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+    <input type="text" id="palette-q" autocomplete="off" spellcheck="false" placeholder="Find a file, folder or package…" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list"></div>
   <ul id="palette-list" role="listbox" aria-label="Matches"></ul>
+  <div class="pal-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open on the map</span><span><kbd>esc</kbd> close</span></div>
 </dialog>
 <div id="live" class="visually-hidden" aria-live="polite"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script src="prototype-data.js"></script>
 <script>
@@ -244,15 +336,46 @@ const plural = (n, w) => `${n.toLocaleString()} ${n === 1 ? w : w.endsWith("y") 
 const state = { repo: "ky", view: "diff", expanded: new Set(), hops: 2 };
 const views = {};          // view name -> render(state) returning HTML string, filled in below
 
-/* ---------- Theme ---------- */
+/* ---------- Icons (16px line set) ---------- */
+const ICON = {
+  diff: '<circle cx="4.5" cy="3.5" r="1.75"/><circle cx="11.5" cy="12.5" r="1.75"/><path d="M4.5 5.25v3.25a3 3 0 0 0 3 3h2.25M11.5 10.75V7.5a3 3 0 0 0-3-3H6.25"/>',
+  comment: '<path d="M3 3h10a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1H7.5L4.5 14v-2.5H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/>',
+  map: '<rect x="1.75" y="2" width="5" height="4" rx="1"/><rect x="9.25" y="2" width="5" height="4" rx="1"/><rect x="5.5" y="10" width="5" height="4" rx="1"/><path d="M4.25 6v1.5a1 1 0 0 0 1 1h5.5a1 1 0 0 0 1-1V6M8 8.5V10"/>',
+  impact: '<circle cx="8" cy="8" r="1.25"/><circle cx="8" cy="8" r="3.75"/><circle cx="8" cy="8" r="6.25"/>',
+  dsm: '<rect x="2" y="2" width="12" height="12" rx="1.5"/><path d="M2 6h12M2 10h12M6 2v12M10 2v12"/>',
+  rules: '<path d="M8 2.25 14 5.25 8 8.25 2 5.25z"/><path d="m2 8.25 6 3 6-3M2 11.25l6 3 6-3"/>',
+  rev: '<path d="M2.5 5.5h10l-2.5-2.5M13.5 10.5h-10l2.5 2.5"/>',
+  add: '<path d="M8 3.5v9M3.5 8h9"/>',
+  rem: '<path d="M3.5 8h9"/>',
+  cyc: '<path d="M12.75 8A4.75 4.75 0 1 1 11.3 4.6"/><path d="M12.75 2.5v2.75H10"/>',
+  file: '<path d="M4 1.75h5l3 3v9.5H4z"/><path d="M9 1.75v3h3"/>',
+  folder: '<path d="M2 4a1 1 0 0 1 1-1h3.25l1.5 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/>',
+  test: '<path d="M6 1.75h4M6.75 1.75v4.5L3.4 12.4a1.1 1.1 0 0 0 1 1.6h7.2a1.1 1.1 0 0 0 1-1.6L9.25 6.25v-4.5M4.75 10h6.5"/>',
+  branch: '<circle cx="4.5" cy="3.5" r="1.5"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="5.5" r="1.5"/><path d="M4.5 5v6M11.5 7a3.5 3.5 0 0 1-3.5 3.5H4.5"/>',
+  chev: '<path d="m6 4 4 4-4 4"/>',
+  check: '<circle cx="8" cy="8" r="6.25"/><path d="m5.25 8.25 1.9 1.9 3.6-3.9"/>',
+  moon: '<path d="M13.25 9.6A5.5 5.5 0 0 1 6.4 2.75a5.5 5.5 0 1 0 6.85 6.85z"/>',
+  sun: '<circle cx="8" cy="8" r="2.75"/><path d="M8 1.5v1.25M8 13.25v1.25M1.5 8h1.25M13.25 8h1.25M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9"/>',
+  copy: '<rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/>',
+};
+const icon = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 16 16" aria-hidden="true">${ICON[n]}</svg>`;
+for (const a of document.querySelectorAll("nav.rail a")) a.insertAdjacentHTML("afterbegin", icon(a.dataset.view));
+const viewLabel = { diff: "Diff", comment: "PR comment", map: "Map", impact: "Impact", dsm: "Matrix", rules: "Rules" };
+
+/* ---------- Theme (dark by default) ---------- */
 const themeBtn = $("#theme");
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
   themeBtn.setAttribute("aria-pressed", String(t === "dark"));
-  themeBtn.textContent = t === "dark" ? "Light theme" : "Dark theme";
+  themeBtn.innerHTML = `${icon(t === "dark" ? "moon" : "sun")}<span>Dark theme</span>`;
 }
-setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+setTheme("dark");
 themeBtn.addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+
+/* ---------- Toast + copy link ---------- */
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1600); }
+function copyText(text, done) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(done), () => toast("Copy failed. Select the text and copy it instead.")); }
+$("#copy-link").addEventListener("click", () => copyText(location.href, "Link copied"));
 
 /* ---------- Routing: #/<view>/<repo> ---------- */
 function parseHash() {
@@ -264,17 +387,22 @@ function render() {
   $("#repo").value = state.repo;
   const d = D.diffs[state.repo], snap = D[state.repo].ref;    // diff views compare two commits; the others show one snapshot
   const ref = state.view === "diff" || state.view === "comment" ? `${d.base} → ${d.head}` : `at ${snap}`;
-  $("#refnote").textContent = ref;
+  $("#refnote").innerHTML = `${icon("branch")}${esc(ref)}`;
+  $("#crumb-repo").textContent = state.repo;
+  $("#crumb-view").textContent = viewLabel[state.view];
+  const decide = diffItems(state.repo).filter((i) => i.group === "decide").length;
+  const c = $("#count-diff"); c.textContent = decide || ""; c.className = decide ? "count hot" : "count";
+  c.setAttribute("aria-label", decide ? `${plural(decide, "finding")} need a decision` : "");
   for (const a of document.querySelectorAll("nav.rail a")) {
     a.href = `#/${a.dataset.view}/${state.repo}`;
     if (a.dataset.view === state.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
-  for (const s of document.querySelectorAll("main > section")) {
+  for (const s of document.querySelectorAll("main section")) {
     const on = s.id === `view-${state.view}`;
     s.hidden = !on;
     if (on) s.innerHTML = (views[state.view] || (() => `<p class="empty">This view is not drawn yet.</p>`))(state);
   }
-  $("#live").textContent = `${state.view} view, ${state.repo}`;
+  $("#live").textContent = `${viewLabel[state.view]} view, ${state.repo}`;
 }
 addEventListener("hashchange", () => { parseHash(); render(); $("#main").focus(); });
 $("#repo").addEventListener("change", (e) => { location.hash = `#/${state.view}/${e.target.value}`; });
@@ -291,7 +419,7 @@ function diffItems(repo) {
   const d = diffOf(repo), items = [];
   for (const l of d.layering.filter((x) => x.reverseExistsAtBase))
     items.push({ kind: "rev", group: "decide", title: `${l.fromFolder} → ${l.toFolder}`,
-      why: `Reverses an existing dependency: ${l.toFolder} already depends on ${l.fromFolder}.`, edge: l, reverse: existingReverse(l) });
+      why: `Reverses an existing dependency: ${l.toFolder} already depends on ${l.fromFolder}`, edge: l, reverse: existingReverse(l) });
   for (const c of d.cyclesClosed)
     items.push({ kind: "cyc", group: c.kind === "new" ? "decide" : "know", title: c.kind === "new" ? "New import cycle" : `Joins an existing cycle of ${c.clusterSizeAtBase} modules`,
       why: `Closed by ${short(c.edge)}`, cycle: c });
@@ -309,45 +437,45 @@ function verdict(repo) {
   if (d.cyclesClosed.length) return `No rule is broken, but a new module joins the largest import cycle in packages/core.`;
   return d.added.length ? "No structural findings between areas." : "No structural changes.";
 }
-const markOf = { rev: "⇄", add: "+", rem: "−", cyc: "↻" };
-const labelOf = { rev: "Layering reversal", add: "Added", rem: "Removed", cyc: "Cycle" };
+const labelOf = { rev: "Reversal", add: "Added", rem: "Removed", cyc: "Cycle" };
 function evidenceHtml(it) {
   if (!it) return `<h2 id="ev-title">Evidence</h2><p class="note">Select a finding to see the import statement and how it was resolved.</p>`;
   if (it.cycle) return `<h2 id="ev-title">${esc(it.title)}</h2>
-    <p class="note" style="margin-top:0">Shortest cycle through the new import. Type-only imports are excluded.</p>
-    <ol class="cycle-path">${it.cycle.path.map((p) => `<li class="path">${esc(short(p))}</li>`).join("")}</ol>
-    <p class="note">The cluster existed at the merge-base, so this is reported for information and does not fail the check.</p>`;
+    <p class="note" style="margin:0 0 10px">Shortest cycle through the new import. Type-only imports are excluded.</p>
+    <ol class="chain">${it.cycle.path.map((p) => `<li class="path">${esc(short(p))}</li>`).join("")}</ol>
+    <p class="note">The cycle existed at the merge-base, so this is reported for information and does not fail the check.</p>`;
   const e = it.edge, bare = !/^['"]?\./.test((e.text.match(/from\s+['"]([^'"]+)/) || [])[1] || ".");
-  return `<h2 id="ev-title">${labelOf[it.kind]}</h2>
-    <dl><dt>Importer</dt><dd class="path">${esc(e.from)}:${e.line}</dd><dt>Target</dt><dd class="path">${esc(e.to)}</dd>
+  return `<h2 id="ev-title">${labelOf[it.kind] === "Reversal" ? "Layering reversal" : labelOf[it.kind] + " import"}</h2>
+    <dl class="props"><dt>Importer</dt><dd class="path">${esc(e.from)}:${e.line}</dd><dt>Target</dt><dd class="path">${esc(e.to)}</dd>
     <dt>Resolution</dt><dd>${bare ? "Bare specifier resolved to a workspace file" : "Relative specifier, <code>.js</code> mapped to the <code>.ts</code> source"}</dd>
     <dt>Kind</dt><dd>${e.typeOnly ? "Type-only" : "Runtime"} import</dd></dl>
-    <pre class="code">${esc(e.text)}</pre>
-    ${it.reverse && it.reverse.length ? `<h2>Existing imports the other way (${it.reverse.length})</h2>
-      <ul class="cycle-path">${it.reverse.map((r) => `<li class="path">${esc(r.from)}:${r.line} → ${esc(r.to.split("/").pop())}</li>`).join("")}</ul>` : ""}`;
+    <div class="code"><div class="code-head">${icon("file")}${esc(e.from.split("/").pop())}</div><pre><span class="ln">${e.line}</span>${esc(e.text)}</pre></div>
+    ${it.reverse && it.reverse.length ? `<h3>Existing imports the other way <span class="count">${it.reverse.length}</span></h3>
+      <ul class="chain">${it.reverse.map((r) => `<li class="path">${esc(r.from)}:${r.line} → ${esc(r.to.split("/").pop())}</li>`).join("")}</ul>` : ""}`;
 }
 views.diff = (st) => {
   const d = diffOf(st.repo), items = diffItems(st.repo);
   st.diffItems = items;
   const sel = items[st.sel ?? 0];
-  const group = (g, title) => {
+  const group = (g, title, ic) => {
     const list = items.map((it, i) => [it, i]).filter(([it]) => it.group === g);
     if (!list.length) return "";
-    return `<div class="group"><h2>${title} <span class="count">${list.length}</span></h2><ul class="items">${list.map(([it, i]) =>
-      `<li><button class="item" data-item="${i}" aria-pressed="${it === sel}" aria-controls="evidence">
-        <span class="mark ${it.kind}" aria-hidden="true">${markOf[it.kind]}</span>
-        <span class="edge"><span class="visually-hidden">${labelOf[it.kind]}: </span>${esc(it.title)}</span><span class="why">${esc(it.why)}</span></button></li>`).join("")}</ul></div>`;
+    return `<div class="group"><div class="group-head">${icon(ic)}<h2>${title}</h2><span class="count">${list.length}</span></div><ul class="rows">${list.map(([it, i]) =>
+      `<li><button class="row" data-item="${i}" aria-pressed="${it === sel}" aria-controls="evidence">
+        <span class="kind k-${it.kind}">${icon(it.kind)}</span>
+        <span class="row-main"><span class="edge"><span class="visually-hidden">${labelOf[it.kind]}: </span>${esc(it.title)}</span><span class="why">${esc(it.why)}</span></span>
+        <span class="pill k-${it.kind}" aria-hidden="true">${labelOf[it.kind]}</span>${icon("chev")}</button></li>`).join("")}</ul></div>`;
   };
   return `<h1 class="verdict" id="diff-title">${esc(verdict(st.repo))}</h1>
     <p class="lede">${esc(d.subject)}</p>
-    <ul class="stats"><li><b>${d.changedSourceFiles}</b> source files changed</li><li><b>${d.files.toLocaleString()}</b> modules</li>
+    <ul class="props-row"><li><b>${d.changedSourceFiles}</b> source files changed</li><li><b>${d.files.toLocaleString()}</b> modules</li>
       <li><b>${d.edges.toLocaleString()}</b> internal imports</li><li><b>${d.unresolvedNew}</b> new unresolved</li><li>analysed in <b>${(d.ms / 1000).toFixed(1)} s</b></li></ul>
-    <div class="diff-grid"><div>
-      ${group("decide", "Needs a decision")}${group("know", "Worth knowing")}
-      <div class="group"><h2>Likely affected tests <span class="count">${d.affectedTestsWithin2Hops}</span></h2>
-        <p class="note" style="margin-top:0">Tests within two imports of a changed module. ${d.affectedTestsTransitive.toLocaleString()} tests depend on it transitively; that number is shown only in the report because it is too broad to act on.</p>
-        <ul class="cycle-path">${d.affectedTestsSample.slice(0, 5).map((t) => `<li class="path">${esc(t)}</li>`).join("")}</ul></div>
-    </div><aside class="evidence" id="evidence" aria-labelledby="ev-title" aria-live="polite">${evidenceHtml(sel)}</aside></div>`;
+    <div class="split"><div>
+      ${group("decide", "Needs a decision", "rev")}${group("know", "Worth knowing", "diff")}
+      <div class="group"><div class="group-head">${icon("test")}<h2>Likely affected tests</h2><span class="count">${d.affectedTestsWithin2Hops}</span></div>
+        <ul class="files">${d.affectedTestsSample.slice(0, 5).map((t) => `<li>${icon("test")}<span class="path">${esc(t)}</span></li>`).join("")}</ul>
+        <p class="note">Tests within two imports of a changed module. ${d.affectedTestsTransitive.toLocaleString()} depend on it transitively; that number is only in the report, because it is too broad to act on.</p></div>
+    </div><aside class="inspector" id="evidence" aria-labelledby="ev-title" aria-live="polite">${evidenceHtml(sel)}</aside></div>`;
 };
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-item]"); if (!b) return;
@@ -365,23 +493,24 @@ views.comment = (st) => {
   const q = D.diffs.nestQuiet;
   return `<h1 class="verdict" id="comment-title">What reviewers see on the pull request</h1>
     <p class="lede">One comment per pull request, updated in place on every push. When nothing changes between areas, only a passing check is posted.</p>
-    <article class="comment" aria-label="Pull request comment for ${esc(d.head)}">
-      <header>code-compass commented on commit <span class="path">${esc(d.head)}</span></header>
+    <article class="ghc" aria-label="Pull request comment for ${esc(d.head)}">
+      <header><span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 14.6 12 12 20.5 9.4 12Z" fill="currentColor"/></svg></span>
+        <b>code-compass</b><span class="bot">bot</span><span>commented on commit <span class="path">${esc(d.head)}</span></span></header>
       <div class="body"><h2 class="title">${esc(verdict(st.repo))}</h2>
-        <table><thead><tr><th scope="col">Finding</th><th scope="col">Edge</th><th scope="col">Evidence</th></tr></thead>
-        <tbody>${decide.map(row).join("")}</tbody></table>
+        ${decide.length ? `<table><thead><tr><th scope="col">Finding</th><th scope="col">Edge</th><th scope="col">Evidence</th></tr></thead>
+        <tbody>${decide.map(row).join("")}</tbody></table>` : ""}
         ${know.length ? `<details${decide.length ? "" : " open"}><summary>${plural(know.length, "other change")}</summary>
           <table><tbody>${know.map(row).join("")}</tbody></table></details>` : ""}
         <details><summary>${d.affectedTestsWithin2Hops} likely affected tests</summary><p class="note">${d.affectedTestsSample.map(esc).join(", ")}</p></details>
         <p class="foot">${d.edges.toLocaleString()} internal imports analysed, ${d.unresolvedNew} new unresolved. To accept, add the finding to <code>.code-compass/baseline.json</code>.</p></div>
     </article>
     <h2>When there is nothing to report</h2>
-    <div class="check" role="group" aria-label="Check run"><span class="ok" aria-hidden="true">✓</span>
-      <div><b>Structure unchanged between areas</b><br><span class="note">nest <span class="path">${esc(q.head)}</span>: ${plural(q.added.length, "import")} added inside <span class="path">packages/core</span>, no rule or cycle findings. No comment posted.</span></div></div>`;
+    <div class="check" role="group" aria-label="Check run">${icon("check", "ok")}
+      <div><b>Structure unchanged between areas</b><p class="note" style="margin:2px 0 0">nest <span class="path">${esc(q.head)}</span>: ${plural(q.added.length, "import")} added inside <span class="path">packages/core</span>, no rule or cycle findings. No comment posted.</p></div></div>`;
 };
 </script>
 <script>
-/* ---------- Map view: layered "survey plan" of areas ---------- */
+/* ---------- Map view: layered map of areas ---------- */
 function areaGraph(repo) {
   if (repo === "ky") {
     const f = D.ky.folders;
@@ -412,7 +541,7 @@ function layoutAreas(g, expanded) {
   const isolated = g.nodes.filter((n) => !g.edges.some((e) => e.from === n.id || e.to === n.id));
   const maxL = Math.max(0, ...g.nodes.filter((n) => !isolated.includes(n)).map((n) => layer[n.id]));
   isolated.forEach((n) => (layer[n.id] = maxL + 1));
-  const W = 200, GAP = 56, rows = [];
+  const W = 180, GAP = 40, rows = [];
   g.nodes.forEach((n) => (rows[layer[n.id]] ||= []).push(n));
   let y = 30, width = 0; const pos = {};
   rows.forEach((row) => {
@@ -425,8 +554,7 @@ function layoutAreas(g, expanded) {
 }
 function mapSvg(st) {
   const g = areaGraph(st.repo), L = layoutAreas(g, st.expanded);
-  const pair = new Set(g.edges.map((e) => `${e.from}>${e.to}`));
-  // Each route leaves/enters a plot through a "port" on its top or bottom side; ports are spread along the side
+  // Each route leaves/enters a node through a "port" on its top or bottom side; ports are spread along the side
   // in the order of the other endpoint, so parallel routes never share a start or end point.
   const side = (e) => { const a = L.pos[e.from], b = L.pos[e.to];
     if (a.layer === b.layer) { const above = a.x < b.x; return [above ? "top" : "bottom", above ? "top" : "bottom"]; }
@@ -440,7 +568,7 @@ function mapSvg(st) {
   const routes = g.edges.map((e) => {
     const a = L.pos[e.from], b = L.pos[e.to], [sa, sb] = side(e), isNew = g.added.includes(`${e.from}>${e.to}`), inCycle = L.comp[e.from] === L.comp[e.to];
     const x1 = portX(e.from, sa, e), x2 = portX(e.to, sb, e), y1 = sa === "top" ? a.y : a.y + a.h, y2 = sb === "top" ? b.y : b.y + b.h;
-    const sw = (1 + Math.log2(e.n + 1) * 0.9).toFixed(1);
+    const sw = (1 + Math.log2(e.n + 1) * 0.8).toFixed(1);
     let d, lx, ly;
     if (a.layer === b.layer) {
       const bend = (sa === "top" ? -1 : 1) * (34 + Math.abs(x2 - x1) * 0.12);
@@ -454,16 +582,15 @@ function mapSvg(st) {
   }).join("");
   const plots = g.nodes.map((n) => {
     const p = L.pos[n.id], open = st.expanded.has(n.id), cyc = L.size[L.comp[n.id]] > 1;
-    const chips = open ? n.children.map((c, i) => `<text class="chip" x="${p.x + 12 + (i % 2) * 94}" y="${p.y + 66 + Math.floor(i / 2) * 18}">${esc(c.length > 13 ? c.slice(0, 12) + "…" : c)}</text>`).join("") : "";
-    return `<g class="plot${cyc ? " in-cycle" : ""}${(st.selArea ?? defaultArea(st.repo)) === n.id ? " selected" : ""}" data-area="${esc(n.id)}" tabindex="0" role="button" aria-expanded="${open}"
-        aria-label="${esc(n.id)}, ${plural(n.files, "module")}${cyc ? ", part of an area cycle" : ""}. ${open ? "Collapse" : "Expand"}.">
-      <rect class="frame" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6"/>
-      <text class="area" x="${p.x + 12}" y="${p.y + 26}">${esc(short(n.id))}</text>
-      <text class="meta" x="${p.x + 12}" y="${p.y + 46}">${plural(n.files, "module")}</text>${n.children.length ? `<text class="area" x="${p.x + p.w - 22}" y="${p.y + 26}" aria-hidden="true">${open ? "−" : "+"}</text>` : ""}${chips}</g>`;
+    const chips = open ? n.children.map((c, i) => `<text class="chip" x="${p.x + 14 + (i % 2) * 84}" y="${p.y + 68 + Math.floor(i / 2) * 18}">${esc(c.length > 13 ? c.slice(0, 12) + "…" : c)}</text>`).join("") : "";
+    return `<g class="plot${cyc ? " in-cycle" : ""}${(st.selArea ?? defaultArea(st.repo)) === n.id ? " selected" : ""}" data-area="${esc(n.id)}" tabindex="0" role="button" aria-expanded="${open}">
+      <rect class="frame-r" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="9"/>
+      <text class="area" x="${p.x + 14}" y="${p.y + 26}">${esc(short(n.id))}</text>
+      <text class="meta" x="${p.x + 14}" y="${p.y + 46}">${plural(n.files, "module")}${cyc ? ", in a cycle" : ""}</text>${n.children.length ? `<text class="toggle" x="${p.x + p.w - 22}" y="${p.y + 27}" aria-hidden="true">${open ? "−" : "+"}</text>` : ""}${chips}</g>`;
   }).join("");
   return `<svg viewBox="0 0 ${Math.max(L.width, 560)} ${L.height}" style="width:${Math.max(L.width, 560)}px" role="group" aria-labelledby="map-title map-desc">
-    <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--route)"/></marker>
-    <marker id="arrow-cyc" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--reversal)"/></marker></defs>
+    <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--text-3)"/></marker>
+    <marker id="arrow-cyc" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--amber)"/></marker></defs>
     ${routes}${plots}</svg>`;
 }
 const defaultArea = (repo) => repo === "ky" ? (D.diffs.ky.layering[0]?.fromFolder ?? "source") : "packages/core";
@@ -471,9 +598,9 @@ function areaPanel(st) {
   const g = areaGraph(st.repo), id = st.selArea && g.nodes.find((n) => n.id === st.selArea) ? st.selArea : defaultArea(st.repo), n = g.nodes.find((x) => x.id === id);
   const out = g.edges.filter((e) => e.from === id).sort((a, b) => b.n - a.n), inn = g.edges.filter((e) => e.to === id).sort((a, b) => b.n - a.n);
   const li = (e, other) => `<li><span class="path">${esc(short(other))}</span><span class="n">${e.n}</span></li>`;
-  return `<h2>${esc(short(id))}</h2><p class="note" style="margin-top:0">${plural(n.files, "module")}</p>
-    <h3 class="note">Depends on</h3><ul class="flows">${out.map((e) => li(e, e.to)).join("") || "<li>Nothing inside the repository</li>"}</ul>
-    <h3 class="note">Used by</h3><ul class="flows">${inn.map((e) => li(e, e.from)).join("") || "<li>No other area</li>"}</ul>`;
+  return `<h2>${esc(short(id))}</h2><p class="note" style="margin:2px 0 0">${plural(n.files, "module")}</p>
+    <h3>Depends on</h3><ul class="flows">${out.map((e) => li(e, e.to)).join("") || "<li>Nothing inside the repository</li>"}</ul>
+    <h3>Used by</h3><ul class="flows">${inn.map((e) => li(e, e.from)).join("") || "<li>No other area</li>"}</ul>`;
 }
 views.map = (st) => {
   const g = areaGraph(st.repo), L = layoutAreas(g, st.expanded), cycles = g.edges.filter((e) => L.comp[e.from] === L.comp[e.to]);
@@ -481,13 +608,14 @@ views.map = (st) => {
   const unit = st.repo === "ky" ? "areas" : "packages";
   return `<h1 class="verdict" id="map-title">${big > 1 ? `${words[big] || big} of ${st.repo}'s ${g.nodes.length} ${unit} depend on each other in a loop.` : `${st.repo}'s ${unit} form no loops.`}</h1>
     <p class="lede" id="map-desc">Areas are folders${st.repo === "nest" ? " under packages/" : ""}. Importers sit above what they import; the number on each route is how many imports it carries. Type-only imports are not drawn. Select an area to expand it.</p>
-    <div class="map-wrap"><div class="sheet">${mapSvg(st)}</div><aside class="panel" aria-live="polite" id="area-panel">${areaPanel(st)}</aside></div>
-    <ul class="legend"><li><span class="swatch" style="border-color:var(--route)"></span>Dependency</li><li><span class="swatch" style="border-color:var(--reversal)"></span>Part of an area cycle</li>
-      ${g.added.length ? `<li><span class="swatch" style="border-color:var(--reversal);border-top-style:dashed"></span>Added by this change</li>` : ""}</ul>
+    <div class="split"><div><div class="canvas">${mapSvg(st)}</div>
+    <ul class="legend"><li><span class="swatch" style="border-color:var(--text-3)"></span>Dependency</li><li><span class="swatch" style="border-color:var(--amber)"></span>Part of an area cycle</li>
+      ${g.added.length ? `<li><span class="swatch" style="border-color:var(--amber);border-top-style:dashed"></span>Added by this change</li>` : ""}</ul></div>
+    <aside class="inspector sidepanel" aria-live="polite" id="area-panel">${areaPanel(st)}</aside></div>
     <h2>Same map as a table</h2>
-    <table class="data"><caption class="visually-hidden">Dependencies between areas</caption><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col" class="num">Imports</th><th scope="col">Note</th></tr></thead>
+    <div class="tablewrap"><table class="data"><caption class="visually-hidden">Dependencies between areas</caption><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col" class="num">Imports</th><th scope="col">Note</th></tr></thead>
     <tbody>${g.edges.slice().sort((a, b) => b.n - a.n).map((e) => `<tr><td class="path">${esc(short(e.from))}</td><td class="path">${esc(short(e.to))}</td><td class="num">${e.n}</td>
-      <td>${g.added.includes(`${e.from}>${e.to}`) ? '<span class="tag rev">added by this change</span>' : cycles.includes(e) ? '<span class="tag cyc">area cycle</span>' : ""}</td></tr>`).join("")}</tbody></table>`;
+      <td>${g.added.includes(`${e.from}>${e.to}`) ? '<span class="pill k-rev">Added by this change</span>' : cycles.includes(e) ? '<span class="pill k-cyc">Area cycle</span>' : ""}</td></tr>`).join("")}</tbody></table></div>`;
 };
 function toggleArea(id) {
   state.selArea = id;
@@ -516,9 +644,9 @@ views.impact = (st) => {
   return `<h1 class="verdict" id="impact-title">${plural(total, "module")} ${st.hops === 1 ? "import" : "reach"} <span class="path">${esc(I.target.split("/").pop())}</span> within ${plural(st.hops, "step")}.</h1>
     <p class="lede">Everything that would be affected if <span class="path">${esc(I.target)}</span> changed, grouped by how many imports away it is.${I.testsKnown ? " Test files are counted separately." : " ky's tests import only the public entry point, so they all sit behind source/index.ts."}</p>
     <div class="range"><label for="hops">Steps shown</label><input type="range" id="hops" min="1" max="${I.hops.length}" value="${st.hops}" aria-valuetext="${plural(st.hops, "step")}"><output for="hops">${st.hops} of ${I.hops.length}</output></div>
-    <div class="hops"><section class="hop origin" aria-label="Changed module"><h2>Changed</h2><div class="big">1</div><ul><li class="path">${esc(short(I.target))}</li></ul></section>
+    <div class="hops"><section class="hop origin" aria-label="Changed module"><h2>Changed</h2><div class="big">1</div><div class="sub">module</div><ul><li class="path">${esc(short(I.target))}</li></ul></section>
     ${shown.map((h, i) => `<section class="hop" aria-label="${plural(i + 1, "step")} away"><h2>${plural(i + 1, "step")} away</h2><div class="big">${h.count.toLocaleString()}</div>
-      ${I.testsKnown ? `<p class="note" style="margin:2px 0 0">${h.tests} of them tests</p>` : ""}
+      <div class="sub">${I.testsKnown ? `modules, ${h.tests} of them tests` : "modules"}</div>
       <ul>${h.sample.slice(0, 8).map((f) => `<li class="path">${esc(short(f))}</li>`).join("")}${h.count > 8 ? `<li>and ${(h.count - 8).toLocaleString()} more</li>` : ""}</ul></section>`).join("")}</div>
     <p class="note">The PR comment lists tests up to two steps away. Beyond that, nearly everything in a hub-heavy codebase is "affected", which is not useful for review.</p>`;
 };
@@ -533,15 +661,16 @@ views.dsm = (st) => {
   const rows = order.map((r, i) => `<tr><th scope="row">${i + 1}. ${esc(short(r))}</th>${order.map((c, j) => {
     if (i === j) return `<td class="self"><span class="visually-hidden">same area</span></td>`;
     const n = cnt[`${r}>${c}`]; if (!n) return "<td></td>";
-    if (j > i) ups.push(`${short(r)} → ${short(c)}`);
+    if (j > i) ups.push({ r, c, n });
     return `<td class="${j > i ? "up" : "down"}" title="${esc(short(r))} imports ${esc(short(c))}: ${n}">${n}</td>`; }).join("")}</tr>`).join("");
   const cl = st.repo === "nest" ? D.nest.clusters.slice(0, 6) : [];
   return `<h1 class="verdict" id="dsm-title">${ups.length ? `${ups.length} ${ups.length === 1 ? "dependency points" : "dependencies point"} against the layering.` : "Every dependency follows the layering."}</h1>
-    <p class="lede">Read across a row to see what that ${st.repo === "ky" ? "area" : "package"} imports. Areas that others build on come first, so expected imports fall below the diagonal. Marked cells above it go the other way and are what keeps the loop closed.</p>
+    <p class="lede">Read across a row to see what that ${st.repo === "ky" ? "area" : "package"} imports. Areas that others build on come first, so expected imports fall below the diagonal. Amber cells above it go the other way and are what keeps the loop closed.</p>
     <div style="overflow-x:auto"><table class="dsm"><caption class="visually-hidden">Dependency structure matrix: rows import columns</caption>
       <thead><tr><td></td>${order.map((c, j) => `<th scope="col" title="${esc(short(c))}">${j + 1}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
-    ${ups.length ? `<h2>Against the layering</h2><ul class="cycle-path">${ups.map((u) => `<li class="path">${esc(u)}</li>`).join("")}</ul>` : ""}
-    ${cl.length ? `<h2>Largest file-level import cycles</h2><ul class="clusters">${cl.map((c) => `<li><span class="n">${c.size}</span><span>modules, mostly in <span class="path">${c.folders.slice(0, 3).map((f) => esc(short(f))).join(", ")}</span></span></li>`).join("")}</ul>` : ""}`;
+    ${ups.length ? `<div class="group" style="margin-top:24px"><div class="group-head">${icon("rev")}<h2>Against the layering</h2><span class="count">${ups.length}</span></div>
+      <ul class="rows">${ups.map((u) => `<li><div class="row" style="cursor:default"><span class="kind k-rev">${icon("rev")}</span><span class="row-main"><span class="edge">${esc(short(u.r))} → ${esc(short(u.c))}</span></span><span class="pill k-rev">${plural(u.n, "import")}</span><span></span></div></li>`).join("")}</ul></div>` : ""}
+    ${cl.length ? `<div class="group"><div class="group-head">${icon("cyc")}<h2>Largest file-level import cycles</h2><span class="count">${cl.length}</span></div><ul class="clusters">${cl.map((c) => `<li><span class="n">${c.size}</span><span>modules, mostly in <span class="path">${c.folders.slice(0, 3).map((f) => esc(short(f))).join(", ")}</span></span></li>`).join("")}</ul></div>` : ""}`;
 };
 
 /* ---------- Rules view ---------- */
@@ -550,30 +679,32 @@ views.rules = (st) => {
   const layers = []; g.nodes.forEach((n) => { if (!L.isolated.includes(n)) (layers[L.pos[n.id].layer] ||= []).push(n.id); });
   const f = st.failOn || (st.failOn = { reversal: true, newCycle: true, newArea: false });
   const cfg = { layers: layers.filter(Boolean), failOn: [f.reversal && "reversal", f.newCycle && "cycle:new", f.newArea && "area:new"].filter(Boolean), baseline: ".code-compass/baseline.json" };
+  st.cfgText = JSON.stringify(cfg, null, 2);
+  const sw = (k, text) => `<label><input type="checkbox" role="switch" data-fail="${k}" ${f[k] ? "checked" : ""}> ${text}</label>`;
   return `<h1 class="verdict" id="rules-title">${plural(cfg.layers.length, "layer")} inferred from how ${st.repo} is built today.</h1>
     <p class="lede">These layers come from the folder graph of this snapshot; in a pull request they are taken from the merge-base. Nothing is configured yet; <code>code-compass init</code> saves them as rules you can edit. Areas in the same layer depend on each other and are kept together.</p>
-    <div class="rules-grid"><div>
-      <ol class="layers">${cfg.layers.map((l) => `<li><span class="path">${l.map((x) => esc(short(x))).join(", ")}</span></li>`).join("")}</ol>
-      <h2>Fail the check when a change</h2>
-      <div class="toggles">
-        <label><input type="checkbox" data-fail="reversal" ${f.reversal ? "checked" : ""}> reverses an existing dependency between areas</label>
-        <label><input type="checkbox" data-fail="newCycle" ${f.newCycle ? "checked" : ""}> creates a new import cycle</label>
-        <label><input type="checkbox" data-fail="newArea" ${f.newArea ? "checked" : ""}> adds any new dependency between areas</label></div>
-    </div><div><h2 style="margin-top:0">compass.json</h2><pre class="code" aria-live="polite">${esc(JSON.stringify(cfg, null, 2))}</pre></div></div>`;
+    <div class="split"><div>
+      <div class="group"><div class="group-head">${icon("rules")}<h2>Inferred layers, top imports bottom</h2><span class="count">${cfg.layers.length}</span></div>
+        <ol class="layers">${cfg.layers.map((l) => `<li><span class="path">${l.map((x) => esc(short(x))).join(", ")}</span></li>`).join("")}</ol></div>
+      <div class="group"><div class="group-head">${icon("check")}<h2>Fail the check when a change</h2></div>
+        <div class="toggles">${sw("reversal", "reverses an existing dependency between areas")}${sw("newCycle", "creates a new import cycle")}${sw("newArea", "adds any new dependency between areas")}</div></div>
+    </div><div class="code" style="margin:0"><div class="code-head">${icon("file")}compass.json<button class="ghost" id="copy-cfg">${icon("copy")}<span>Copy</span></button></div><pre aria-live="polite">${esc(st.cfgText)}</pre></div></div>`;
 };
 document.addEventListener("change", (e) => { const k = e.target.dataset && e.target.dataset.fail; if (k) { state.failOn[k] = e.target.checked; render(); document.querySelector(`[data-fail="${k}"]`).focus(); } });
+document.addEventListener("click", (e) => { if (e.target.closest("#copy-cfg")) copyText(state.cfgText, "compass.json copied"); });
 
-/* ---------- ⌘K palette ---------- */
+/* ---------- ⌘K command menu ---------- */
 const pal = $("#palette"), q = $("#palette-q"), list = $("#palette-list");
-const entries = [...D.ky.files.map((f) => ({ label: f.id, repo: "ky", area: f.folder })),
-  ...D.nest.folders.nodes.filter((n) => n.id.startsWith("packages/")).map((n) => ({ label: n.id, repo: "nest", area: n.id })),
-  ...D.nest.core.nodes.map((n) => ({ label: n.id, repo: "nest", area: "packages/core" }))];
+const entries = [...D.ky.files.map((f) => ({ label: f.id, repo: "ky", area: f.folder, kind: "file" })),
+  ...D.nest.folders.nodes.filter((n) => n.id.startsWith("packages/")).map((n) => ({ label: n.id, repo: "nest", area: n.id, kind: "folder" })),
+  ...D.nest.core.nodes.map((n) => ({ label: n.id, repo: "nest", area: "packages/core", kind: "folder" }))];
 let matches = [], active = 0;
 function drawPalette() {
   const t = q.value.toLowerCase(); matches = entries.filter((e) => e.label.toLowerCase().includes(t)).slice(0, 40); active = Math.min(active, Math.max(0, matches.length - 1));
-  list.innerHTML = matches.length ? matches.map((m, i) => `<li role="option" id="opt-${i}" aria-selected="${i === active}" data-pick="${i}"><span class="path">${esc(m.label)}</span><span class="repo">${m.repo}</span></li>`).join("")
+  list.innerHTML = matches.length ? matches.map((m, i) => `<li role="option" id="opt-${i}" aria-selected="${i === active}" data-pick="${i}">${icon(m.kind)}<span class="path">${esc(m.label)}</span><span class="repo">${m.repo}</span></li>`).join("")
     : `<li role="option" aria-disabled="true">No module matches “${esc(q.value)}”. Try part of a folder name.</li>`;
   q.setAttribute("aria-activedescendant", matches.length ? `opt-${active}` : "");
+  const a = $(`#opt-${active}`); a && a.scrollIntoView({ block: "nearest" });
 }
 function pick(i) { const m = matches[i]; if (!m) return; pal.close(); state.selArea = m.area; if (m.repo !== state.repo) state.expanded.clear(); location.hash = `#/map/${m.repo}`; if (state.view === "map" && m.repo === state.repo) render(); }
 function openPalette() { q.value = ""; active = 0; drawPalette(); pal.showModal(); q.focus(); }
@@ -586,8 +717,8 @@ q.addEventListener("keydown", (e) => {
   if (e.key === "Enter") { pick(active); e.preventDefault(); }
 });
 list.addEventListener("click", (e) => { const li = e.target.closest("[data-pick]"); if (li) pick(Number(li.dataset.pick)); });
+pal.addEventListener("click", (e) => { if (e.target === pal) pal.close(); });   // click on the backdrop closes
 </script>
-<!-- VIEWS -->
 <script>
 parseHash(); render();
 </script>
