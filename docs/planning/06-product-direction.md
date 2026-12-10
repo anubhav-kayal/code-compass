@@ -100,7 +100,7 @@
 | Maintenance burden, inverted (1) | 3 | 2 | 1 | 4 |
 | Contribution surface (1) | 5 | 4 | 2 | 3 |
 | Demoable in under a minute (1) | 5 | 3 | 3 | 4 |
-| **Weighted total (max 65)** | **58** | **36** | **24** | **46** |
+| **Weighted total (max 65)** | **58** | **35** | **23** | **44** |
 
 The weighted totals are the sums of each score multiplied by its row weight.
 
