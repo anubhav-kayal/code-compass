@@ -23,7 +23,7 @@ functions, or call the running API.
 | `expressjs/express` | JS (CommonJS) | `43fca52d28a4` | 2026-11-02 |
 | `pallets/flask` | Python (src layout) | `49943b5a9441` | 2026-10-30 |
 | `spf13/cobra` | Go | `adbc8813901b` | 2026-07-10 |
-| `microsoft/vscode` (scale only, LFS filters disabled) | TS | `8210c0032203` | 2026-12 (HEAD at clone) |
+| `microsoft/vscode` (scale only, LFS filters disabled) | TS | `8210c0032203` | 2026-12-10 |
 | `nestjs/nest` | TS monorepo, 2,307 TS/JS files | `b60a70f089f6` | 2026-12-08 |
 
 The end-to-end runs index the default branch HEAD at run time through the API. Those clones can differ by a
