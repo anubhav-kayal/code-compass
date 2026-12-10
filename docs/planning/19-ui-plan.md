@@ -59,8 +59,9 @@ flowchart LR
 - **URLs:** `#/<view>/<repo>[?area=…&hops=…]`. Every state worth sharing can be deep-linked; the hash keeps
   the HTML report working from `file://`.
 - **Default view:** *Diff* when the JSON contains a diff, otherwise *Map*.
-- **Header:** repository, the refs being shown (a range for Diff and PR comment, a snapshot for the others),
-  the palette, and the theme.
+- **Chrome:** the sidebar holds the repository switcher, "Find a module ⌘K", the views and the theme; the
+  breadcrumb header shows the refs (a range for Diff and PR comment, a snapshot for the others) and
+  "Copy link".
 
 ## 4. Screens
 
@@ -70,7 +71,7 @@ flowchart LR
 
 | Element | Specification |
 |---|---|
-| Verdict | One serif sentence generated from the findings, most severe first ("source/errors now depends on source/utils, which already depends on it."). If there are no findings: "No structural changes." |
+| Verdict | One sentence, set as the page title, generated from the findings, most severe first ("source/errors now depends on source/utils, which already depends on it."). If there are no findings: "No structural changes." |
 | Stats line | Changed source files, modules, internal imports, **new unresolved** (always shown; an accuracy signal), analysis time |
 | Findings | Two groups. **Needs a decision**: reversals, new cycles, rule violations. **Worth knowing**: cycle-cluster extensions, new or removed area edges. Each row is a button: glyph (⇄ + − ↻) **and** text label (never colour alone), edge, one-line reason |
 | Evidence panel | Importer `file:line`, target, how it resolved, runtime or type-only, the import statement; for reversals, the **existing imports the other way** (8 in ky) |
@@ -99,10 +100,10 @@ flowchart LR
 - **Routes:** weight is the number of imports. Routes inside an area cycle are ochre; routes added by the
   change are dashed, labelled "new", and listed in the legend. Ports are spread along each side so parallel
   routes never share an endpoint.
-- **Labels:** area names use the italic serif, the cartographic convention for regions. This is the one
-  expressive typographic choice in the UI.
+- **Nodes:** rounded cards on a dotted canvas, with the area name, its module count, and "in a cycle"
+  when it belongs to one. The selected node gets the accent outline and fill.
 - **Text alternative:** the same data appears as a sortable table under the map. Each area is a focusable
-  button with `aria-expanded` and a label that states its module count and cycle membership.
+  button with `aria-expanded`; its visible text (name, module count, cycle membership) is its accessible name.
 - **Lesson from the prototype:** nest's packages form a five-package loop. Drawn as a map, that is dense
   even at 10 nodes. **For cyclic package graphs, the Matrix is the better default.** The viewer picks the
   Matrix when the largest area cycle has more than four members.
@@ -122,7 +123,7 @@ flowchart LR
 
 ### 4.5 Impact
 
-![Impact view, nest, dark theme](ui/screenshots/proto-05-impact-nest-dark.png)
+![Impact view, nest, light theme](ui/screenshots/proto-05-impact-nest-light.png)
 
 - **Columns are steps away** from the selected module (nest `is-thenable.ts`: 3, 15, 59, 294), with test
   counts separated.
@@ -137,33 +138,46 @@ flowchart LR
   after confirmation.
 - The same screen will show baseline entries (accepted violations) with their age.
 
-### 4.7 ⌘K palette
+### 4.7 ⌘K command menu
 
-- Fuzzy search over modules and areas; arrow keys and Enter; it opens the Map with that area selected.
+![Command menu](ui/screenshots/proto-07-command-menu.png)
+
+- Search over modules and areas; arrow keys and Enter; it opens the Map with that area selected. A footer
+  shows the keys.
 - A native `<dialog>` (focus trap and Escape for free); `role="combobox"` with `aria-activedescendant`.
 - Empty state: "No module matches “…”. Try part of a folder name."
 
 ## 5. Visual system
 
-| Token | Light | Dark | Use |
+**Direction (your choice, 2026-12-10): the dense, dark-first style of today's best-known developer tools
+(Linear-like).** Only the design language is borrowed: no logos, names or exact brand colours. An earlier
+"survey plan" draft (vellum paper, serif headings) read as a printed report rather than a tool, and was
+replaced; it remains in git history.
+
+| Token | Dark (default) | Light | Use |
 |---|---|---|---|
-| paper / surface | `#eef1ec` / `#f8faf6` | `#16202a` / `#1c2833` | Page / panels (vellum, not white) |
-| ink | `#22303a` (11.9:1) | `#e3e9e4` (12.2:1) | Text |
-| ink-2 | `#4b5961` (6.4:1) | `#a9b6b8` (7.2:1) | Secondary text |
-| route | `#1d5c8c` (6.2:1) | `#84bde6` (7.4:1) | Dependencies, focus, links |
-| reversal | `#8a5300` (5.6:1) | `#e5b25a` (7.7:1) | Cycles and reversals: the only "alarm" colour |
-| added / removed | `#1b7340` (5.2:1) / `#a8322a` (5.8:1) | `#6ccb8f` (7.6:1) / `#f2958a` (6.7:1) | Diff marks (always paired with + / − glyphs) |
+| app / panel | `#08090a` / `#111214` | `#f3f3f5` / `#ffffff` | Window frame / the inset content panel |
+| raised / hover / selected | `#17181b` / `#1d1e22` / `#222434` | `#fafafb` / `#f1f1f4` / `#e6e6f9` | Cards, group headers / row hover / selected row |
+| text | `#ececef` (14.1:1) | `#18191c` (15.6:1) | Primary text |
+| text-2 / text-3 | `#a3a5ad` (6.8:1) / `#8a8d96` (5.0:1) | `#5c5e66` (5.7:1) / `#6c6e77` (4.5:1) | Secondary text / quiet labels, normal routes |
+| accent | `#8b8ff8` (5.9:1), solid `#5e62e6` | `#4c50d6` (5.4:1), solid `#5459e0` | Selection, focus, links, switches. The only brand colour |
+| amber | `#f0b44c` (9.0:1) | `#985a00` (4.9:1) | Reversals and cycles: the only "alarm" colour |
+| green / red | `#4ec88f` (7.9:1) / `#f47f86` (6.5:1) | `#177a4b` (4.8:1) / `#c22f45` (4.9:1) | Added / removed marks (always with an icon and a label) |
 
-Contrast ratios are the minimum against paper or surface, computed with the WCAG formula. All pass AA for
-body text; the old `text-fade` token was 3.5:1.
+Contrast ratios are the minimum against app, panel, raised and hover backgrounds, computed with the WCAG
+formula. All pass AA for body text; the old client's `text-fade` token was 3.5:1.
 
-- **Type:** a Charter-family serif for verdicts, area labels and big numbers; the platform sans for UI text;
-  monospace **only** for paths and import statements (content, not decoration). All are system fonts, so the
-  HTML report needs no font downloads and works offline.
-- **Shape:** 8 px radius for panels and 4 px for controls. Lists use dividers, not cards. Motion only
-  answers a user action (expand or select) and respects `prefers-reduced-motion`.
-- **Design choices deliberately avoided:** the current client's near-black with neon gradient, a card per
-  item, and all-caps labels.
+- **Type:** Inter where installed, otherwise the platform UI font (SF Pro, Segoe UI), at a 13–14 px base with
+  tight semibold titles. Monospace **only** for paths and import statements. No web fonts are downloaded,
+  so the HTML report works offline.
+- **Layout:** a sidebar (repository switcher, "Find a module ⌘K", views grouped into *This change* and
+  *Codebase*, with a count of open decisions) next to an inset panel with a breadcrumb header and the ref
+  being shown. Content uses grouped lists with header rows, property pills, and a right-hand inspector.
+- **Labels:** findings carry a coloured icon plus a neutral pill with a coloured dot, so meaning never
+  depends on colour or on coloured text.
+- **Shape and motion:** 10–12 px radius for panels, 6–7 px for rows and controls; hairline borders instead
+  of shadows (shadows only on the command menu and the toast). Motion only answers a user action (menu
+  open, switch, toast) and respects `prefers-reduced-motion`.
 
 ## 6. Rendering technology and budgets
 
@@ -181,17 +195,19 @@ nodes, which is why the visible-node cap exists.
 
 ## 7. Accessibility checklist (release gate)
 
-- [x] axe-core: **0 violations** across 6 views × 2 repos × 2 themes plus the palette (25 runs) on the
-      prototype. The two moderate issues found on the first run (landmark, heading order) are fixed.
-- [x] Contrast: every token pair ≥ 5.2:1 (§5).
+- [x] axe-core: **0 violations** across 6 views × 2 repos × 2 themes plus the command menu in each theme
+      (26 runs) on the redesigned prototype. The issues found during the redesign (map node names not
+      matching visible text; icon-only buttons on mobile without names) are fixed.
+- [x] Contrast: every text token ≥ 4.5:1 (§5).
 - [x] Every graph has a table equivalent. Areas are focusable buttons with `aria-expanded`. The DSM is a
       real table with row and column headers.
 - [x] Colour is never the only signal: glyphs (⇄ + − ↻), dashed routes, and text labels.
 - [x] Keyboard: rail links, areas (Enter or Space), findings, palette (⌘K or Ctrl+K, arrows, Enter, Esc). A
       visible focus ring on everything focusable.
-- [x] `prefers-color-scheme` honoured; manual toggle with `aria-pressed`; `prefers-reduced-motion`
-      respected.
-- [x] Responsive to 390 px: the rail becomes a horizontal tab strip and the evidence panel stacks.
+- [x] Dark by default with a light theme toggle (`aria-pressed`, constant label). The product adds a
+      "match system" setting that follows `prefers-color-scheme`. `prefers-reduced-motion` respected.
+- [x] Responsive to 390 px: the sidebar becomes a top bar with view tabs, icon-only buttons keep their
+      names, and the inspector stacks under the list.
 - [ ] Screen-reader pass with VoiceOver and NVDA (manual, before v0.1).
 - [ ] Automated axe in CI with Playwright (13 §6).
 
