@@ -57,7 +57,7 @@ Each has a direct fix (§3).
 | O2 | **Do not materialise the AST** unless the file needs it. Use oxc's module record (`staticImports`, `staticExports`, `dynamicImports` spans); only walk for `require(` when the source contains that substring | Removes most of the per-snapshot overhead seen in §2 | Parse-only 2.9 s vs ≈ 20 s per snapshot |
 | O3 | **Line index**: precomputed newline offsets plus binary search | O(n log n) instead of O(n²) | — |
 | O4 | **Worker pool** (`worker_threads`, `os.availableParallelism() − 1`) for read+parse; resolution stays on the main thread (shared caches) | Near-linear on cold runs; oxc docs recommend `parseSync` in workers over the async API | — |
-| O5 | **git object reads** via one `git cat-file --batch` process instead of a worktree checkout, for the base snapshot | Avoids writing 246 MB to disk per base | VS Code checkout dominated wall time in setup |
+| O5 | **git object reads** via one `git cat-file --batch` process instead of a worktree checkout, for the base snapshot | Avoids writing 246 MB to disk per base | — |
 | O6 | **Skip rules**: generated/vendored globs (`**/*.min.js`, `dist/`, `vendor/`, lockfiles), files over 1 MB (configurable), binary (NUL byte), `._*` | Bounded worst case | 01 I-7…I-9 |
 | O7 | **Memory**: drop source strings after extraction; store facts compactly (interned paths, numeric IDs, typed arrays for adjacency) | Target: VS Code under 600 MB | 1.38 GB peak holding all sources |
 | O8 | **Incremental resolution** (later): re-resolve only importers whose specifiers could be affected by added/removed files or config changes | Warm diff on 50k files ≤ 2 s | — |
