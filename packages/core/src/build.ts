@@ -1,4 +1,5 @@
-import type { FileFacts, ImportKind, LanguagePlugin, Span } from "./ir.js";
+import { createBarrelTracer } from "./barrels.js";
+import type { FileFacts, ImportFact, ImportKind, LanguagePlugin, Resolution, Span } from "./ir.js";
 import type { Snapshot } from "./snapshot.js";
 
 /** An import between two analysed modules. One edge per (from, to) pair; the first statement is the evidence. */
@@ -68,21 +69,44 @@ export function buildModuleGraph(snapshot: Snapshot, plugins: LanguagePlugin[]):
   for (const file of modules) {
     const source = snapshot.read(file);
     if (source === null) continue;
-    const plugin = owner.get(file)!;
-    const f = plugin.extract(file, source);
+    const f = owner.get(file)!.extract(file, source);
     facts.set(file, f);
     if (f.parseErrors.length) parseErrors.push({ file, messages: f.parseErrors });
-    const resolve = resolvers.get(plugin)!;
+  }
+
+  const cache = new Map<string, Resolution>();
+  const resolve = (file: string, specifier: string): Resolution => {
+    const key = `${file}\0${specifier}`;
+    let r = cache.get(key);
+    if (!r) cache.set(key, (r = resolvers.get(owner.get(file)!)!(file, specifier)));
+    return r;
+  };
+  const trace = createBarrelTracer(facts, (file, spec) => {
+    const r = resolve(file, spec);
+    return r.kind === "internal" ? r.path : null;
+  });
+
+  for (const [file, f] of facts) {
     const byTarget = new Map<string, ModuleEdge>();
+    const add = (to: string, imp: ImportFact, via: string[]) => {
+      if (to === file) return;
+      const seen = byTarget.get(to);
+      if (seen) seen.typeOnly &&= imp.typeOnly;
+      else byTarget.set(to, { from: file, to, kind: imp.kind, specifier: imp.specifier, typeOnly: imp.typeOnly, span: imp.span, ...(via.length ? { via } : {}) });
+    };
     for (const imp of f.imports) {
       imports++;
       const r = resolve(file, imp.specifier);
       if (r.kind === "external") externals.push({ from: file, name: r.name, span: imp.span });
       else if (r.kind === "unresolved") unresolved.push({ from: file, specifier: imp.specifier, reason: r.reason, span: imp.span });
-      else if (r.kind === "internal" && r.path !== file) {
-        const seen = byTarget.get(r.path);
-        if (seen) seen.typeOnly &&= imp.typeOnly;
-        else byTarget.set(r.path, { from: file, to: r.path, kind: imp.kind, specifier: imp.specifier, typeOnly: imp.typeOnly, span: imp.span });
+      else if (r.kind === "internal") {
+        // Named imports from a barrel are attributed to the declaring modules; everything else stays put.
+        const barrel = imp.kind === "static" && Array.isArray(imp.names) && (facts.get(r.path)?.reexports.length ?? 0) > 0;
+        if (!barrel) add(r.path, imp, []);
+        else for (const name of imp.names as string[]) {
+          const a = trace(r.path, name);
+          add(a?.module ?? r.path, imp, a?.via ?? []);
+        }
       }
     }
     edges.push(...[...byTarget.values()].sort((a, b) => (a.to < b.to ? -1 : 1)));
