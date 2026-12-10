@@ -37,6 +37,7 @@ code, .path { font-family: var(--mono); font-size: 0.86em; }
 
 /* ---------- Shell ---------- */
 .app { display: grid; grid-template-columns: 200px 1fr; grid-template-rows: auto 1fr; min-height: 100%; }
+.masthead { display: contents; }
 .brand { grid-row: 1; padding: 14px 18px; display: flex; align-items: center; gap: 10px; border-right: 1px solid var(--rule); }
 .brand svg { flex: none; }
 .brand b { font: 600 17px/1 var(--serif); letter-spacing: 0.01em; }
@@ -60,6 +61,7 @@ nav.rail .hint { color: var(--ink-2); font-size: 12px; font-weight: 400; }
 .rail-foot { margin-top: 24px; padding: 0 10px; color: var(--ink-2); font-size: 12.5px; line-height: 1.45; }
 main { grid-row: 2; min-width: 0; padding: 24px 28px 48px; }
 main > section[hidden] { display: none; }
+main:focus { outline: none; }
 h1.verdict { font: 500 clamp(24px, 2.6vw, 32px)/1.2 var(--serif); margin: 0 0 6px; max-width: 34ch; }
 .lede { color: var(--ink-2); margin: 0 0 22px; max-width: 72ch; }
 h2 { font: 600 16px/1.3 var(--sans); margin: 28px 0 10px; }
@@ -70,9 +72,12 @@ h2 { font: 600 16px/1.3 var(--sans); margin: 28px 0 10px; }
 @media (max-width: 860px) {
   .app { grid-template-columns: 1fr; }
   .brand { border-right: 0; }
+  .topbar { grid-row: auto; }
+  main { grid-row: auto; }
   nav.rail { grid-row: auto; border-right: 0; border-bottom: 1px solid var(--rule); padding: 6px; }
   nav.rail ul { grid-auto-flow: column; overflow-x: auto; }
   nav.rail .hint, .rail-foot { display: none; }
+  nav.rail a { white-space: nowrap; }
   main { padding: 18px 16px 40px; }
 }
 
@@ -106,7 +111,7 @@ pre.code { margin: 10px 0 0; padding: 10px 12px; background: var(--sunk); border
 .comment { max-width: 780px; border: 1px solid var(--rule); border-radius: var(--r-panel); background: var(--surface); margin: 0 0 22px; }
 .comment header { padding: 10px 16px; border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: 13px; }
 .comment .body { padding: 14px 18px; }
-.comment h3 { font: 600 17px/1.35 var(--sans); margin: 0 0 10px; }
+.comment h2.title { font: 600 17px/1.35 var(--sans); margin: 0 0 10px; }
 .comment table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
 .comment th, .comment td { text-align: left; border: 1px solid var(--rule); padding: 6px 8px; vertical-align: top; }
 .comment details { margin: 10px 0 0; } .comment summary { cursor: pointer; color: var(--route); }
@@ -143,15 +148,52 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
 .tag { display: inline-block; padding: 0 6px; border-radius: var(--r-chip); font-size: 12px; }
 .tag.rev { background: var(--reversal-soft); color: var(--reversal); } .tag.cyc { background: var(--route-soft); color: var(--ink); }
 @media (max-width: 1100px) { .map-wrap { grid-template-columns: 1fr; } }
+
+/* ---------- Impact ---------- */
+.hops { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 14px; overflow-x: auto; padding-bottom: 6px; }
+.hop { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-panel); padding: 12px 14px; }
+.hop h2 { margin: 0 0 2px; font: 600 15px var(--sans); }
+.hop .big { font: 500 30px/1.1 var(--serif); font-variant-numeric: tabular-nums; }
+.hop ul { list-style: none; margin: 8px 0 0; padding: 0; font: 12px/1.6 var(--mono); }
+.hop.origin { border-color: var(--route); box-shadow: inset 0 3px 0 var(--route); }
+.range { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }
+.range input { width: 220px; accent-color: var(--route); }
+/* ---------- Matrix ---------- */
+.dsm { border-collapse: collapse; font-size: 13px; }
+.dsm th, .dsm td { border: 1px solid var(--rule); width: 46px; height: 34px; text-align: center; font-variant-numeric: tabular-nums; }
+.dsm th[scope="row"] { text-align: left; width: auto; padding: 0 10px; font: 13px var(--mono); white-space: nowrap; }
+.dsm td.self { background: var(--sunk); }
+.dsm td.down { background: var(--route-soft); }
+.dsm td.up { background: var(--reversal-soft); color: var(--reversal); font-weight: 700; box-shadow: inset 0 0 0 2px var(--reversal); }
+.clusters { list-style: none; margin: 0; padding: 0; max-width: 760px; }
+.clusters li { padding: 8px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 70px 1fr; gap: 10px; }
+.clusters .n { font: 500 22px/1 var(--serif); }
+/* ---------- Rules ---------- */
+.layers { list-style: none; margin: 0; padding: 0; max-width: 640px; counter-reset: layer; }
+.layers li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.layers li::before { counter-increment: layer; content: counter(layer); font: 500 20px var(--serif); color: var(--ink-2); width: 1.4em; }
+.toggles { display: grid; gap: 8px; margin: 12px 0; }
+.toggles label { display: flex; gap: 10px; align-items: center; }
+.rules-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); gap: 28px; align-items: start; }
+@media (max-width: 1100px) { .rules-grid { grid-template-columns: 1fr; } }
+/* ---------- Palette ---------- */
+dialog.palette { width: min(560px, 92vw); padding: 0; border: 1px solid var(--rule); border-radius: var(--r-panel); background: var(--surface); color: var(--ink); }
+dialog.palette::backdrop { background: rgb(20 30 38 / 0.35); }
+dialog.palette input { width: 100%; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: 14px 16px; font-size: 16px; }
+dialog.palette ul { list-style: none; margin: 0; padding: 6px; max-height: 50vh; overflow: auto; }
+dialog.palette li { padding: 8px 10px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; }
+dialog.palette li[aria-selected="true"] { background: var(--route-soft); }
+dialog.palette li .repo { color: var(--ink-2); font-size: 12.5px; }
 </style>
 </head>
 <body>
 <div class="app">
+  <header class="masthead">
   <div class="brand">
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 4.5 14.2 12 12 19.5 9.8 12Z" fill="currentColor"/></svg>
     <b>Code Compass</b>
   </div>
-  <header class="topbar">
+  <div class="topbar">
     <div class="refs">
       <label for="repo">Repository</label>
       <select id="repo" aria-describedby="refnote">
@@ -163,6 +205,7 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
     <span class="spacer"></span>
     <button class="btn" id="open-palette" aria-haspopup="dialog">Find a module <span class="kbd" aria-hidden="true">⌘K</span></button>
     <button class="btn" id="theme" aria-pressed="false">Dark theme</button>
+  </div>
   </header>
   <nav class="rail" aria-label="Views">
     <ul>
@@ -184,6 +227,10 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
     <section id="view-rules" aria-labelledby="rules-title" hidden></section>
   </main>
 </div>
+<dialog class="palette" id="palette" aria-label="Find a module">
+  <input type="search" id="palette-q" placeholder="Type a file or folder name" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list">
+  <ul id="palette-list" role="listbox" aria-label="Matches"></ul>
+</dialog>
 <div id="live" class="visually-hidden" aria-live="polite"></div>
 
 <script src="prototype-data.js"></script>
@@ -193,7 +240,7 @@ const D = window.CC_DATA;
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const short = (p) => p.replace(/^packages\//, "");
-const plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? "" : "s"}`;
+const plural = (n, w) => `${n.toLocaleString()} ${n === 1 ? w : w.endsWith("y") && !/[aeiou]y$/.test(w) ? w.slice(0, -1) + "ies" : w + "s"}`;
 const state = { repo: "ky", view: "diff", expanded: new Set(), hops: 2 };
 const views = {};          // view name -> render(state) returning HTML string, filled in below
 
@@ -215,7 +262,8 @@ function parseHash() {
 }
 function render() {
   $("#repo").value = state.repo;
-  const ref = state.repo === "ky" ? `${D.diffs.ky.base} → ${D.diffs.ky.head}` : `${D.diffs.nest.base} → ${D.diffs.nest.head}`;
+  const d = D.diffs[state.repo], snap = D[state.repo].ref;    // diff views compare two commits; the others show one snapshot
+  const ref = state.view === "diff" || state.view === "comment" ? `${d.base} → ${d.head}` : `at ${snap}`;
   $("#refnote").textContent = ref;
   for (const a of document.querySelectorAll("nav.rail a")) {
     a.href = `#/${a.dataset.view}/${state.repo}`;
@@ -319,13 +367,13 @@ views.comment = (st) => {
     <p class="lede">One comment per pull request, updated in place on every push. When nothing changes between areas, only a passing check is posted.</p>
     <article class="comment" aria-label="Pull request comment for ${esc(d.head)}">
       <header>code-compass commented on commit <span class="path">${esc(d.head)}</span></header>
-      <div class="body"><h3>${esc(verdict(st.repo))}</h3>
+      <div class="body"><h2 class="title">${esc(verdict(st.repo))}</h2>
         <table><thead><tr><th scope="col">Finding</th><th scope="col">Edge</th><th scope="col">Evidence</th></tr></thead>
         <tbody>${decide.map(row).join("")}</tbody></table>
-        <details${decide.length ? "" : " open"}><summary>${plural(know.length, "other change")}</summary>
-          <table><tbody>${know.map(row).join("")}</tbody></table></details>
+        ${know.length ? `<details${decide.length ? "" : " open"}><summary>${plural(know.length, "other change")}</summary>
+          <table><tbody>${know.map(row).join("")}</tbody></table></details>` : ""}
         <details><summary>${d.affectedTestsWithin2Hops} likely affected tests</summary><p class="note">${d.affectedTestsSample.map(esc).join(", ")}</p></details>
-        <p class="foot">${d.edges.toLocaleString()} imports resolved, ${d.unresolvedNew} unresolved. To accept, add the finding to <code>.code-compass/baseline.json</code>.</p></div>
+        <p class="foot">${d.edges.toLocaleString()} internal imports analysed, ${d.unresolvedNew} new unresolved. To accept, add the finding to <code>.code-compass/baseline.json</code>.</p></div>
     </article>
     <h2>When there is nothing to report</h2>
     <div class="check" role="group" aria-label="Check run"><span class="ok" aria-hidden="true">✓</span>
@@ -449,6 +497,95 @@ function toggleArea(id) {
 }
 document.addEventListener("click", (e) => { const g = e.target.closest("[data-area]"); if (g) toggleArea(g.dataset.area); });
 document.addEventListener("keydown", (e) => { const g = e.target.closest && e.target.closest("[data-area]"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleArea(g.dataset.area); } });
+</script>
+<script>
+/* ---------- Impact view ---------- */
+function impactLayers(repo) {
+  if (repo === "nest") return { target: D.nest.impact.target, hops: D.nest.impact.hops, testsKnown: true };
+  const target = "source/utils/is.ts", rev = new Map();
+  D.ky.edges.forEach((e) => (rev.get(e.to) || rev.set(e.to, []).get(e.to)).push(e.from));
+  const seen = new Set([target]), hops = []; let frontier = [target];
+  while (frontier.length && hops.length < 6) {
+    const next = []; frontier.forEach((n) => (rev.get(n) || []).forEach((m) => { if (!seen.has(m)) { seen.add(m); next.push(m); } }));
+    if (next.length) hops.push({ count: next.length, sample: next.sort().slice(0, 12) }); frontier = next;
+  }
+  return { target, hops, testsKnown: false };
+}
+views.impact = (st) => {
+  const I = impactLayers(st.repo), shown = I.hops.slice(0, st.hops), total = shown.reduce((n, h) => n + h.count, 0);
+  return `<h1 class="verdict" id="impact-title">${plural(total, "module")} ${st.hops === 1 ? "import" : "reach"} <span class="path">${esc(I.target.split("/").pop())}</span> within ${plural(st.hops, "step")}.</h1>
+    <p class="lede">Everything that would be affected if <span class="path">${esc(I.target)}</span> changed, grouped by how many imports away it is.${I.testsKnown ? " Test files are counted separately." : " ky's tests import only the public entry point, so they all sit behind source/index.ts."}</p>
+    <div class="range"><label for="hops">Steps shown</label><input type="range" id="hops" min="1" max="${I.hops.length}" value="${st.hops}" aria-valuetext="${plural(st.hops, "step")}"><output for="hops">${st.hops} of ${I.hops.length}</output></div>
+    <div class="hops"><section class="hop origin" aria-label="Changed module"><h2>Changed</h2><div class="big">1</div><ul><li class="path">${esc(short(I.target))}</li></ul></section>
+    ${shown.map((h, i) => `<section class="hop" aria-label="${plural(i + 1, "step")} away"><h2>${plural(i + 1, "step")} away</h2><div class="big">${h.count.toLocaleString()}</div>
+      ${I.testsKnown ? `<p class="note" style="margin:2px 0 0">${h.tests} of them tests</p>` : ""}
+      <ul>${h.sample.slice(0, 8).map((f) => `<li class="path">${esc(short(f))}</li>`).join("")}${h.count > 8 ? `<li>and ${(h.count - 8).toLocaleString()} more</li>` : ""}</ul></section>`).join("")}</div>
+    <p class="note">The PR comment lists tests up to two steps away. Beyond that, nearly everything in a hub-heavy codebase is "affected", which is not useful for review.</p>`;
+};
+document.addEventListener("input", (e) => { if (e.target.id === "hops") { state.hops = Number(e.target.value); render(); $("#hops").focus(); } });
+
+/* ---------- Matrix (DSM) view ---------- */
+views.dsm = (st) => {
+  const g = areaGraph(st.repo), L = layoutAreas(g, new Set());
+  const order = g.nodes.slice().sort((a, b) => L.pos[b.id].layer - L.pos[a.id].layer || L.pos[a.id].x - L.pos[b.id].x).map((n) => n.id); // providers first
+  const cnt = Object.fromEntries(g.edges.map((e) => [`${e.from}>${e.to}`, e.n]));
+  const ups = [];
+  const rows = order.map((r, i) => `<tr><th scope="row">${i + 1}. ${esc(short(r))}</th>${order.map((c, j) => {
+    if (i === j) return `<td class="self"><span class="visually-hidden">same area</span></td>`;
+    const n = cnt[`${r}>${c}`]; if (!n) return "<td></td>";
+    if (j > i) ups.push(`${short(r)} → ${short(c)}`);
+    return `<td class="${j > i ? "up" : "down"}" title="${esc(short(r))} imports ${esc(short(c))}: ${n}">${n}</td>`; }).join("")}</tr>`).join("");
+  const cl = st.repo === "nest" ? D.nest.clusters.slice(0, 6) : [];
+  return `<h1 class="verdict" id="dsm-title">${ups.length ? `${ups.length} ${ups.length === 1 ? "dependency points" : "dependencies point"} against the layering.` : "Every dependency follows the layering."}</h1>
+    <p class="lede">Read across a row to see what that ${st.repo === "ky" ? "area" : "package"} imports. Areas that others build on come first, so expected imports fall below the diagonal. Marked cells above it go the other way and are what keeps the loop closed.</p>
+    <div style="overflow-x:auto"><table class="dsm"><caption class="visually-hidden">Dependency structure matrix: rows import columns</caption>
+      <thead><tr><td></td>${order.map((c, j) => `<th scope="col" title="${esc(short(c))}">${j + 1}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
+    ${ups.length ? `<h2>Against the layering</h2><ul class="cycle-path">${ups.map((u) => `<li class="path">${esc(u)}</li>`).join("")}</ul>` : ""}
+    ${cl.length ? `<h2>Largest file-level import cycles</h2><ul class="clusters">${cl.map((c) => `<li><span class="n">${c.size}</span><span>modules, mostly in <span class="path">${c.folders.slice(0, 3).map((f) => esc(short(f))).join(", ")}</span></span></li>`).join("")}</ul>` : ""}`;
+};
+
+/* ---------- Rules view ---------- */
+views.rules = (st) => {
+  const g = areaGraph(st.repo), L = layoutAreas(g, new Set());
+  const layers = []; g.nodes.forEach((n) => { if (!L.isolated.includes(n)) (layers[L.pos[n.id].layer] ||= []).push(n.id); });
+  const f = st.failOn || (st.failOn = { reversal: true, newCycle: true, newArea: false });
+  const cfg = { layers: layers.filter(Boolean), failOn: [f.reversal && "reversal", f.newCycle && "cycle:new", f.newArea && "area:new"].filter(Boolean), baseline: ".code-compass/baseline.json" };
+  return `<h1 class="verdict" id="rules-title">${plural(cfg.layers.length, "layer")} inferred from how ${st.repo} is built today.</h1>
+    <p class="lede">These layers come from the folder graph of this snapshot; in a pull request they are taken from the merge-base. Nothing is configured yet; <code>code-compass init</code> saves them as rules you can edit. Areas in the same layer depend on each other and are kept together.</p>
+    <div class="rules-grid"><div>
+      <ol class="layers">${cfg.layers.map((l) => `<li><span class="path">${l.map((x) => esc(short(x))).join(", ")}</span></li>`).join("")}</ol>
+      <h2>Fail the check when a change</h2>
+      <div class="toggles">
+        <label><input type="checkbox" data-fail="reversal" ${f.reversal ? "checked" : ""}> reverses an existing dependency between areas</label>
+        <label><input type="checkbox" data-fail="newCycle" ${f.newCycle ? "checked" : ""}> creates a new import cycle</label>
+        <label><input type="checkbox" data-fail="newArea" ${f.newArea ? "checked" : ""}> adds any new dependency between areas</label></div>
+    </div><div><h2 style="margin-top:0">compass.json</h2><pre class="code" aria-live="polite">${esc(JSON.stringify(cfg, null, 2))}</pre></div></div>`;
+};
+document.addEventListener("change", (e) => { const k = e.target.dataset && e.target.dataset.fail; if (k) { state.failOn[k] = e.target.checked; render(); document.querySelector(`[data-fail="${k}"]`).focus(); } });
+
+/* ---------- ⌘K palette ---------- */
+const pal = $("#palette"), q = $("#palette-q"), list = $("#palette-list");
+const entries = [...D.ky.files.map((f) => ({ label: f.id, repo: "ky", area: f.folder })),
+  ...D.nest.folders.nodes.filter((n) => n.id.startsWith("packages/")).map((n) => ({ label: n.id, repo: "nest", area: n.id })),
+  ...D.nest.core.nodes.map((n) => ({ label: n.id, repo: "nest", area: "packages/core" }))];
+let matches = [], active = 0;
+function drawPalette() {
+  const t = q.value.toLowerCase(); matches = entries.filter((e) => e.label.toLowerCase().includes(t)).slice(0, 40); active = Math.min(active, Math.max(0, matches.length - 1));
+  list.innerHTML = matches.length ? matches.map((m, i) => `<li role="option" id="opt-${i}" aria-selected="${i === active}" data-pick="${i}"><span class="path">${esc(m.label)}</span><span class="repo">${m.repo}</span></li>`).join("")
+    : `<li role="option" aria-disabled="true">No module matches “${esc(q.value)}”. Try part of a folder name.</li>`;
+  q.setAttribute("aria-activedescendant", matches.length ? `opt-${active}` : "");
+}
+function pick(i) { const m = matches[i]; if (!m) return; pal.close(); state.selArea = m.area; if (m.repo !== state.repo) state.expanded.clear(); location.hash = `#/map/${m.repo}`; if (state.view === "map" && m.repo === state.repo) render(); }
+function openPalette() { q.value = ""; active = 0; drawPalette(); pal.showModal(); q.focus(); }
+$("#open-palette").addEventListener("click", openPalette);
+document.addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); } });
+q.addEventListener("input", () => { active = 0; drawPalette(); });
+q.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown") { active = Math.min(active + 1, matches.length - 1); drawPalette(); e.preventDefault(); }
+  if (e.key === "ArrowUp") { active = Math.max(active - 1, 0); drawPalette(); e.preventDefault(); }
+  if (e.key === "Enter") { pick(active); e.preventDefault(); }
+});
+list.addEventListener("click", (e) => { const li = e.target.closest("[data-pick]"); if (li) pick(Number(li.dataset.pick)); });
 </script>
 <!-- VIEWS -->
 <script>
