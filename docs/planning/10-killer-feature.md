@@ -152,7 +152,7 @@ accuracy**. No single tool above has all four (03 §10). This is a **[Judgement]
 | Commits with any production edge added or removed | 8 (13%) | 8 (13%) |
 | **Quiet rate** (nothing to comment) | **87%** | **87%** |
 | New cycles (not part of an existing cluster) | 0 | 0 |
-| Cycles extending an existing cluster | 1 (cluster of 59 modules) | 0 |
+| Cycles extending an existing cluster | 1 (cluster of 59 modules in the spike; 53 in the shipped engine, which attributes barrel imports) | 0 |
 | Layering reversals | 0 | **1 (verified real, §1)** |
 | Unresolved imports introduced | 0 | 0 |
 | Time for both snapshots, median / max | 1,336 / 2,039 ms | 196 / 303 ms |
@@ -166,7 +166,7 @@ accuracy**. No single tool above has all four (03 §10). This is a **[Judgement]
 2. **A fan-in warning on every touched module would fire on most commits.** In the first run, 55 of 60 nest
    commits touched a module with more than 100 transitive dependents. Fan-in is now reported only for
    **added edges into** high *direct* fan-in modules.
-3. **Cycles must be classified.** nest has 20 cycle clusters, the largest of 59–66 modules. Calling a
+3. **Cycles must be classified.** nest has 20 cycle clusters, the largest of 53 modules in the shipped engine (59–66 in the spike, before barrel attribution). Calling a
    cluster extension a "new cycle" would be alarming and wrong.
 4. **Tests are excluded from layering, and folders are the file's directory.** The first run produced 15
    noisy "layering" hits on ky from new test files.

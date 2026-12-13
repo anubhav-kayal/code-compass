@@ -1,0 +1,3274 @@
+{
+  "fixture": "nest",
+  "sha": "b60a70f089f6b783205f6ffd3a0e6e82c2de1ef3",
+  "modules": 2389,
+  "engineEdges": 6866,
+  "parseErrors": 0,
+  "listCap": 200,
+  "ms": {
+    "engine": 427,
+    "tsOracle": 1829,
+    "esbuildOracle": 2930
+  },
+  "ts": {
+    "raw": {
+      "edges": 5929,
+      "precision": 0.863530439848529,
+      "recall": 1,
+      "engineOnlyCount": 937,
+      "oracleOnlyCount": 0
+    },
+    "comparable": {
+      "precision": 1,
+      "recall": 1,
+      "excludedEngineOnly": {
+        "workspace-or-self-reference": 937
+      },
+      "excludedOracleOnly": {},
+      "excluded": {
+        "engine-only:workspace-or-self-reference": [
+          {
+            "edge": "integration/cors/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/cors/e2e/middleware.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/graceful-shutdown/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/exceptions.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/exclude-middleware-fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/exclude-middleware-versioning-mediatype.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/exclude-middleware-versioning.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/exclude-middleware.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/fastify-adapter.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/fastify-listen-socket-path.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/fastify-middleware-before-init.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/fastify-redirect.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-dollar-path.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-global-prefix-exclude.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-global-prefix-neutral-version.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-global-prefix-split-routes.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-optional-tail-controller.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-overlapping-routes.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-with-versioning.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/overriding-route-params.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/repro-11802.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/injector/e2e/request-scoped-factory-provider.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/get-url/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/get-url/e2e/node.spec.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/nest-application/listen/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/listen/e2e/node.spec.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/nest-application/listen/src/fastify-fd-main.js>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/observable-response/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/observable-response/e2e/node.spec.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/nest-application/raw-body/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/raw-body/e2e/node.spec.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/nest-application/raw-body/src/node.controller.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/nest-application/sse/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/sse/e2e/late-headers.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/sse/e2e/late-headers.spec.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/nest-application/sse/e2e/node.spec.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/nest-application/use-body-parser/e2e/express.spec.ts>packages/platform-express/index.ts",
+            "specifier": "@nestjs/platform-express"
+          },
+          {
+            "edge": "integration/nest-application/use-body-parser/e2e/express.spec.ts>packages/testing/index.ts",
+            "specifier": "@nestjs/testing"
+          },
+          {
+            "edge": "integration/nest-application/use-body-parser/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/use-body-parser/e2e/fastify.spec.ts>packages/testing/index.ts",
+            "specifier": "@nestjs/testing"
+          },
+          {
+            "edge": "integration/nest-application/use-body-parser/e2e/node.spec.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/nest-application/use-body-parser/e2e/node.spec.ts>packages/testing/index.ts",
+            "specifier": "@nestjs/testing"
+          },
+          {
+            "edge": "integration/nest-application/use-body-parser/src/app.controller.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/nest-application/use-body-parser/src/app.module.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/scopes/e2e/transient-middleware.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/send-files/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/versioning/e2e/all-method-versioning.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/versioning/e2e/custom-versioning-fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/versioning/e2e/default-versioning.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/versioning/e2e/header-versioning-fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/versioning/e2e/media-type-versioning-fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/versioning/e2e/uri-versioning-fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "packages/core/adapters/http-adapter.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/adapters/http-adapter.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/application-config.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/application-config.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/constants.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/discovery/discoverable-meta-host-collection.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/discovery/discovery-module.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/discovery/discovery-service.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/errors/exception-handler.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/errors/exceptions-zone.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/errors/exceptions/invalid-class-scope.exception.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/errors/exceptions/invalid-class-scope.exception.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/errors/exceptions/undefined-forwardref.exception.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/errors/exceptions/unknown-request-mapping.exception.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/errors/messages.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/errors/messages.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/exceptions/base-exception-filter-context.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/exceptions/base-exception-filter-context.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/exceptions/base-exception-filter.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/exceptions/base-exception-filter.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/exceptions/exceptions-handler.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/exceptions/exceptions-handler.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/exceptions/external-exception-filter-context.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/exceptions/external-exception-filter.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/exceptions/external-exceptions-handler.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/exceptions/external-exceptions-handler.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/guards/guards-consumer.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/guards/guards-consumer.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/guards/guards-context-creator.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/guards/guards-context-creator.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/helpers/assert-enhancer.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/helpers/assert-enhancer.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/helpers/context-creator.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/helpers/context-id-factory.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/helpers/context-utils.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/helpers/context-utils.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/helpers/context-utils.ts>packages/common/pipes/validation.pipe.ts",
+            "specifier": "@nestjs/common/pipes/validation.pipe.js"
+          },
+          {
+            "edge": "packages/core/helpers/cookies/request-cookies.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/helpers/cookies/serialize-cookie.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/helpers/destroy-unsent-body.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/helpers/destroy-unsent-body.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/helpers/execution-context-host.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/helpers/execution-context-host.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/helpers/external-context-creator.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/helpers/external-context-creator.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/helpers/external-proxy.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/helpers/get-class-scope.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/helpers/get-class-scope.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/helpers/handler-metadata-storage.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/helpers/interfaces/params-metadata.interface.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/helpers/is-durable.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/helpers/is-durable.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/helpers/load-adapter.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/helpers/messages.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/helpers/messages.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/helpers/router-method-factory.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/helpers/safe-instance-decorator.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/hooks/before-app-shutdown.hook.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/hooks/before-app-shutdown.hook.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/hooks/on-app-bootstrap.hook.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/hooks/on-app-bootstrap.hook.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/hooks/on-app-shutdown.hook.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/hooks/on-app-shutdown.hook.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/hooks/on-module-destroy.hook.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/hooks/on-module-destroy.hook.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/hooks/on-module-init.hook.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/hooks/on-module-init.hook.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/hooks/utils/get-instances-grouped-by-hierarchy-level.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/abstract-instance-resolver.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/abstract-instance-resolver.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/injector/compiler.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/container.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/container.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/injector/helpers/provider-classifier.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/helpers/provider-classifier.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/injector/helpers/silent-logger.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/injector.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/injector.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/injector/inquirer/inquirer-providers.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/instance-links-host.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/instance-links-host.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/injector/instance-loader.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/instance-loader.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/injector/instance-wrapper.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/instance-wrapper.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/injector/internal-core-module/internal-core-module-factory.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/internal-core-module/internal-core-module.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/lazy-module-loader/lazy-module-loader.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/module-ref.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/module-ref.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/injector/module.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/module.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/injector/opaque-key-factory/by-reference-module-opaque-key-factory.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/opaque-key-factory/by-reference-module-opaque-key-factory.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/injector/opaque-key-factory/deep-hashed-module-opaque-key-factory.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/injector/opaque-key-factory/deep-hashed-module-opaque-key-factory.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/injector/opaque-key-factory/interfaces/module-opaque-key-factory.interface.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/inspector/initialize-on-preview.allowlist.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/inspector/interfaces/edge.interface.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/inspector/interfaces/enhancer-metadata-cache-entry.interface.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/inspector/interfaces/enhancer-metadata-cache-entry.interface.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/inspector/interfaces/entrypoint.interface.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/inspector/interfaces/entrypoint.interface.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/inspector/interfaces/extras.interface.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/inspector/interfaces/node.interface.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/inspector/interfaces/node.interface.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/inspector/serialized-graph.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/inspector/uuid-factory.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/interceptors/interceptors-consumer.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/interceptors/interceptors-consumer.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/interceptors/interceptors-context-creator.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/interceptors/interceptors-context-creator.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/interfaces/module-definition.interface.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/metadata-scanner.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/middleware/builder.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/middleware/builder.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/middleware/container.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/middleware/container.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/middleware/middleware-module.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/middleware/middleware-module.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/middleware/resolver.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/middleware/route-info-path-extractor.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/middleware/route-info-path-extractor.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/middleware/routes-mapper.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/middleware/routes-mapper.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/middleware/utils.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/middleware/utils.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/nest-application-context.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/nest-application-context.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/nest-application.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/nest-application.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/nest-application.ts>packages/microservices/index.ts",
+            "specifier": "@nestjs/microservices"
+          },
+          {
+            "edge": "packages/core/nest-application.ts>packages/microservices/microservices-module.ts",
+            "specifier": "@nestjs/microservices/microservices-module.js"
+          },
+          {
+            "edge": "packages/core/nest-application.ts>packages/websockets/socket-module.ts",
+            "specifier": "@nestjs/websockets/socket-module.js"
+          },
+          {
+            "edge": "packages/core/nest-factory.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/nest-factory.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/nest-factory.ts>packages/microservices/index.ts",
+            "specifier": "@nestjs/microservices"
+          },
+          {
+            "edge": "packages/core/nest-factory.ts>packages/platform-express/index.ts",
+            "specifier": "@nestjs/platform-express"
+          },
+          {
+            "edge": "packages/core/pipes/params-token-factory.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/pipes/params-token-factory.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/pipes/pipes-consumer.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/pipes/pipes-consumer.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/pipes/pipes-context-creator.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/pipes/pipes-context-creator.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/repl/native-functions/debug-repl-fn.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/repl/native-functions/debug-repl-fn.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/repl/native-functions/get-repl-fn.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          }
+        ]
+      },
+      "unexplainedEngineOnly": 0,
+      "unexplainedOracleOnly": 0
+    },
+    "unexplained": {
+      "engineOnly": [],
+      "oracleOnly": []
+    }
+  },
+  "esbuild": {
+    "raw": {
+      "edges": 4647,
+      "precision": 0.6768132828429945,
+      "recall": 1,
+      "engineOnlyCount": 2219,
+      "oracleOnlyCount": 0
+    },
+    "comparable": {
+      "precision": 1,
+      "recall": 1,
+      "excludedEngineOnly": {
+        "workspace-or-self-reference": 1088,
+        "erased-unused-or-type-used": 897,
+        "erased-type-only": 234
+      },
+      "excludedOracleOnly": {},
+      "excluded": {
+        "engine-only:workspace-or-self-reference": [
+          {
+            "edge": "integration/_support/listen-on-loopback.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/cookies/e2e/cookies.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/cookies/src/app.controller.ts>packages/core/index.ts",
+            "specifier": "@nestjs/core"
+          },
+          {
+            "edge": "integration/cookies/src/session-cookie.middleware.ts>packages/core/index.ts",
+            "specifier": "@nestjs/core"
+          },
+          {
+            "edge": "integration/cors/e2e/express.spec.ts>packages/platform-express/index.ts",
+            "specifier": "@nestjs/platform-express"
+          },
+          {
+            "edge": "integration/cors/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/cors/e2e/middleware.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/discovery/src/webhooks.explorer.ts>packages/core/index.ts",
+            "specifier": "@nestjs/core"
+          },
+          {
+            "edge": "integration/file-upload/e2e/parity.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/file-upload/e2e/utils.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/file-upload/src/upload-api.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/graceful-shutdown/e2e/express.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/graceful-shutdown/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/graphql-code-first/e2e/code-first.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/graphql-code-first/e2e/guards-filters.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/graphql-schema-first/e2e/graphql-async-class.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/graphql-schema-first/e2e/graphql-async-existing.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/graphql-schema-first/e2e/graphql-async.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/graphql-schema-first/e2e/graphql-request-scoped.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/graphql-schema-first/e2e/graphql.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/hello-world/e2e/exceptions.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/exclude-middleware-fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/exclude-middleware-versioning-mediatype.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/exclude-middleware-versioning.spec.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "integration/hello-world/e2e/exclude-middleware-versioning.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/exclude-middleware.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/express-instance.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/hello-world/e2e/express-multiple.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/hello-world/e2e/fastify-adapter.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/fastify-listen-socket-path.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/fastify-middleware-before-init.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/fastify-redirect.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/hello-world.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/hello-world/e2e/local-pipes.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-dollar-path.spec.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-dollar-path.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-global-prefix-exclude.spec.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-global-prefix-exclude.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-global-prefix-neutral-version.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-global-prefix-split-routes.spec.ts>packages/common/interfaces/index.ts",
+            "specifier": "@nestjs/common/interfaces/index.js"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-global-prefix-split-routes.spec.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-global-prefix-split-routes.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-optional-tail-controller.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-overlapping-routes.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-with-versioning.spec.ts>packages/common/interfaces/index.ts",
+            "specifier": "@nestjs/common/interfaces/index.js"
+          },
+          {
+            "edge": "integration/hello-world/e2e/middleware-with-versioning.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/node-adapter.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/hello-world/e2e/node-instance.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/hello-world/e2e/node-multiple.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/hello-world/e2e/overriding-route-params.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/hello-world/e2e/repro-11802.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/body-parsers.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/inject.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/mount-paths.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/node-specifics.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/request-options.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/request-options.spec.ts>packages/platform-express/index.ts",
+            "specifier": "@nestjs/platform-express"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/request-route.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/reserved-characters.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/responses.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/streaming.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/trailing-slash-routes.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/transfer-encoding.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/views.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/views.spec.ts>packages/platform-express/index.ts",
+            "specifier": "@nestjs/platform-express"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/views.spec.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/wildcard-routes.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/http-adapters/e2e/wrapped-send.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/http-adapters/src/adapters.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/http-adapters/src/response-param/response-param.module.ts>packages/core/index.ts",
+            "specifier": "@nestjs/core"
+          },
+          {
+            "edge": "integration/injector/e2e/request-scoped-factory-provider.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/injector/src/circular-structure-dynamic-module/circular.module.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/inspector/src/common/guards/roles.guard.ts>packages/core/index.ts",
+            "specifier": "@nestjs/core"
+          },
+          {
+            "edge": "integration/inspector/src/durable/durable-context-id.strategy.ts>packages/core/index.ts",
+            "specifier": "@nestjs/core"
+          },
+          {
+            "edge": "integration/lazy-modules/e2e/lazy-import-global-modules.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/lazy-modules/e2e/lazy-import-request-providers.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/lazy-modules/e2e/lazy-import-transient-providers.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/lazy-modules/src/app.module.ts>packages/core/index.ts",
+            "specifier": "@nestjs/core"
+          },
+          {
+            "edge": "integration/lazy-modules/src/lazy.controller.ts>packages/core/index.ts",
+            "specifier": "@nestjs/core"
+          },
+          {
+            "edge": "integration/microservices/e2e/async-map-grpc.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/binary-redis.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/broadcast-mqtt.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/broadcast-nats.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/broadcast-redis.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/disconnected-client.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/edge-cases-grpc.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/fanout-exchange-rmq.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/hybrid-shutdown-hooks.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/math-grpc.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/mqtt-record-builder.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/orders-grpc.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/sum-kafka.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/sum-mqtt.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/sum-nats.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/sum-redis.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/sum-rmq.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/sum-rpc-tls.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/sum-rpc.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/microservices/e2e/topic-exchange-rmq.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/mongoose/e2e/async-class-options.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/mongoose/e2e/async-existing-options.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/mongoose/e2e/async-options.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/mongoose/e2e/mongoose.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/nest-application/app-locals/e2e/express.spec.ts>packages/platform-express/index.ts",
+            "specifier": "@nestjs/platform-express"
+          },
+          {
+            "edge": "integration/nest-application/get-url/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/get-url/e2e/node.spec.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/nest-application/listen/e2e/express.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/nest-application/listen/e2e/fastify.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/nest-application/listen/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/listen/e2e/node.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/nest-application/listen/e2e/node.spec.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/nest-application/listen/src/fastify-fd-main.js>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/observable-response/e2e/express.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/nest-application/observable-response/e2e/fastify.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/nest-application/observable-response/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/observable-response/e2e/node.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/nest-application/observable-response/e2e/node.spec.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/nest-application/observable-response/src/app.controller.ts>packages/core/index.ts",
+            "specifier": "@nestjs/core"
+          },
+          {
+            "edge": "integration/nest-application/raw-body/e2e/express.spec.ts>packages/platform-express/index.ts",
+            "specifier": "@nestjs/platform-express"
+          },
+          {
+            "edge": "integration/nest-application/raw-body/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/raw-body/e2e/node.spec.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/nest-application/raw-body/src/node.controller.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/nest-application/sse/e2e/express.spec.ts>packages/platform-express/index.ts",
+            "specifier": "@nestjs/platform-express"
+          },
+          {
+            "edge": "integration/nest-application/sse/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/sse/e2e/late-headers.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/nest-application/sse/e2e/late-headers.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/sse/e2e/late-headers.spec.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/nest-application/sse/e2e/node.spec.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/nest-application/use-body-parser/e2e/express.spec.ts>packages/platform-express/index.ts",
+            "specifier": "@nestjs/platform-express"
+          },
+          {
+            "edge": "integration/nest-application/use-body-parser/e2e/express.spec.ts>packages/testing/index.ts",
+            "specifier": "@nestjs/testing"
+          },
+          {
+            "edge": "integration/nest-application/use-body-parser/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/nest-application/use-body-parser/e2e/fastify.spec.ts>packages/testing/index.ts",
+            "specifier": "@nestjs/testing"
+          },
+          {
+            "edge": "integration/nest-application/use-body-parser/e2e/node.spec.ts>packages/platform-node/index.ts",
+            "specifier": "@nestjs/platform-node"
+          },
+          {
+            "edge": "integration/nest-application/use-body-parser/e2e/node.spec.ts>packages/testing/index.ts",
+            "specifier": "@nestjs/testing"
+          },
+          {
+            "edge": "integration/nest-application/use-body-parser/src/app.controller.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/nest-application/use-body-parser/src/app.module.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/query-method/src/query-method.controller.ts>packages/core/index.ts",
+            "specifier": "@nestjs/core"
+          },
+          {
+            "edge": "integration/repl/e2e/repl.spec.ts>packages/core/repl/repl-context.ts",
+            "specifier": "@nestjs/core/repl/repl-context.js"
+          },
+          {
+            "edge": "integration/route-conflict/e2e/conflict-policy-fastify.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/route-conflict/e2e/conflict-policy-node.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/route-conflict/e2e/conflict-policy.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/route-conflict/e2e/path-syntax.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/route-conflict/e2e/resolution-strategy-node.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/route-conflict/e2e/resolution-strategy.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/route-conflict/e2e/wildcard-conflict-policy.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/route-conflict/e2e/wildcard-resolution-strategy-node.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/route-conflict/e2e/wildcard-resolution-strategy.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/scopes/e2e/durable-cross-module-forward-ref.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/scopes/e2e/durable-forward-ref.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/scopes/e2e/durable-providers.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/scopes/e2e/msvc-request-scope.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/scopes/e2e/request-modules-scope.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/scopes/e2e/request-scope.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/scopes/e2e/resolve-scoped.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/scopes/e2e/transient-middleware.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/scopes/src/durable/durable-context-id.strategy.ts>packages/core/index.ts",
+            "specifier": "@nestjs/core"
+          },
+          {
+            "edge": "integration/scopes/src/resolve-scoped/logger.provider.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/security/e2e/security-headers.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/send-files/e2e/fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/send-files/e2e/utils.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/testing-module-override/e2e/modules-override.spec.ts>packages/core/index.ts",
+            "specifier": "@nestjs/core"
+          },
+          {
+            "edge": "integration/typeorm/e2e/typeorm-async-class.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/typeorm/e2e/typeorm-async-existing.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/typeorm/e2e/typeorm-async-options.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/typeorm/e2e/typeorm-async.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/typeorm/e2e/typeorm.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/versioning/e2e/all-method-versioning.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/versioning/e2e/custom-versioning-fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/versioning/e2e/default-versioning.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/versioning/e2e/default-versioning.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/versioning/e2e/header-versioning-fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/versioning/e2e/media-type-versioning-fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/versioning/e2e/uri-versioning-fastify.spec.ts>packages/platform-fastify/index.ts",
+            "specifier": "@nestjs/platform-fastify"
+          },
+          {
+            "edge": "integration/websockets/e2e/binary-message.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/websockets/e2e/connection-hook-error.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/websockets/e2e/disconnect-in-disconnect-hook.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/websockets/e2e/error-gateway.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/websockets/e2e/gateway-ack.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/websockets/e2e/gateway.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/websockets/e2e/request-scope-gateway.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/websockets/e2e/shared-server-options.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/websockets/e2e/ws-error-gateway.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "integration/websockets/e2e/ws-gateway.spec.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/common/test/pipes/file/max-file-size.validator.spec.ts>packages/common/pipes/file/interfaces/index.ts",
+            "specifier": "@nestjs/common/pipes/file/interfaces/index.js"
+          },
+          {
+            "edge": "packages/core/adapters/http-adapter.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/adapters/http-adapter.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/application-config.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/application-config.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/constants.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/discovery/discoverable-meta-host-collection.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/discovery/discovery-module.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/discovery/discovery-service.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/errors/exception-handler.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/errors/exceptions-zone.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/errors/exceptions/invalid-class-scope.exception.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/errors/exceptions/invalid-class-scope.exception.ts>packages/common/internal.ts",
+            "specifier": "@nestjs/common/internal"
+          },
+          {
+            "edge": "packages/core/errors/exceptions/undefined-forwardref.exception.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/errors/exceptions/unknown-request-mapping.exception.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          },
+          {
+            "edge": "packages/core/errors/messages.ts>packages/common/index.ts",
+            "specifier": "@nestjs/common"
+          }
+        ],
+        "engine-only:erased-unused-or-type-used": [
+          {
+            "edge": "integration/auto-mock/src/bar.service.ts>integration/auto-mock/src/foo.service.ts",
+            "specifier": "./foo.service.js"
+          },
+          {
+            "edge": "integration/graphql-code-first/src/recipes/recipes.resolver.ts>integration/graphql-code-first/src/recipes/dto/new-recipe.input.ts",
+            "specifier": "./dto/new-recipe.input.js"
+          },
+          {
+            "edge": "integration/graphql-code-first/src/recipes/recipes.resolver.ts>integration/graphql-code-first/src/recipes/dto/recipes.args.ts",
+            "specifier": "./dto/recipes.args.js"
+          },
+          {
+            "edge": "integration/graphql-code-first/src/recipes/recipes.resolver.ts>integration/graphql-code-first/src/recipes/recipes.service.ts",
+            "specifier": "./recipes.service.js"
+          },
+          {
+            "edge": "integration/graphql-code-first/src/recipes/recipes.service.ts>integration/graphql-code-first/src/recipes/dto/new-recipe.input.ts",
+            "specifier": "./dto/new-recipe.input.js"
+          },
+          {
+            "edge": "integration/graphql-code-first/src/recipes/recipes.service.ts>integration/graphql-code-first/src/recipes/dto/recipes.args.ts",
+            "specifier": "./dto/recipes.args.js"
+          },
+          {
+            "edge": "integration/graphql-code-first/src/recipes/recipes.service.ts>integration/graphql-code-first/src/recipes/models/recipe.ts",
+            "specifier": "./models/recipe.js"
+          },
+          {
+            "edge": "integration/graphql-schema-first/src/cats/cats-request-scoped.service.ts>integration/graphql-schema-first/src/cats/interfaces/cat.interface.ts",
+            "specifier": "./interfaces/cat.interface.js"
+          },
+          {
+            "edge": "integration/graphql-schema-first/src/cats/cats.resolvers.ts>integration/graphql-schema-first/src/cats/cats.service.ts",
+            "specifier": "./cats.service.js"
+          },
+          {
+            "edge": "integration/graphql-schema-first/src/cats/cats.resolvers.ts>integration/graphql-schema-first/src/cats/interfaces/cat.interface.ts",
+            "specifier": "./interfaces/cat.interface.js"
+          },
+          {
+            "edge": "integration/graphql-schema-first/src/cats/cats.service.ts>integration/graphql-schema-first/src/cats/interfaces/cat.interface.ts",
+            "specifier": "./interfaces/cat.interface.js"
+          },
+          {
+            "edge": "integration/hello-world/src/hello/hello.controller.ts>integration/hello-world/src/hello/hello.service.ts",
+            "specifier": "./hello.service.js"
+          },
+          {
+            "edge": "integration/hello-world/src/hello/users/user-by-id.pipe.ts>integration/hello-world/src/hello/users/users.service.ts",
+            "specifier": "./users.service.js"
+          },
+          {
+            "edge": "integration/hello-world/src/host-array/host-array.controller.ts>integration/hello-world/src/host-array/host-array.service.ts",
+            "specifier": "./host-array.service.js"
+          },
+          {
+            "edge": "integration/hello-world/src/host-array/users/user-by-id.pipe.ts>integration/hello-world/src/host-array/users/users.service.ts",
+            "specifier": "./users.service.js"
+          },
+          {
+            "edge": "integration/hello-world/src/host/host.controller.ts>integration/hello-world/src/host/host.service.ts",
+            "specifier": "./host.service.js"
+          },
+          {
+            "edge": "integration/hello-world/src/host/users/user-by-id.pipe.ts>integration/hello-world/src/host/users/users.service.ts",
+            "specifier": "./users.service.js"
+          },
+          {
+            "edge": "integration/injector/src/inject/inject.service.ts>integration/injector/src/inject/core.service.ts",
+            "specifier": "./core.service.js"
+          },
+          {
+            "edge": "integration/injector/src/properties/properties.service.ts>integration/injector/src/properties/dependency.service.ts",
+            "specifier": "./dependency.service.js"
+          },
+          {
+            "edge": "integration/injector/src/scoped/transient.service.ts>integration/injector/src/scoped/transient2.service.ts",
+            "specifier": "./transient2.service.js"
+          },
+          {
+            "edge": "integration/injector/src/scoped/transient3.service.ts>integration/injector/src/scoped/transient.service.ts",
+            "specifier": "./transient.service.js"
+          },
+          {
+            "edge": "integration/inspector/src/app.module.ts>integration/inspector/src/circular-hello/hello.service.ts",
+            "specifier": "./circular-hello/hello.service.js"
+          },
+          {
+            "edge": "integration/inspector/src/cats/cats.controller.ts>integration/inspector/src/cats/cats.service.ts",
+            "specifier": "./cats.service.js"
+          },
+          {
+            "edge": "integration/inspector/src/cats/cats.controller.ts>integration/inspector/src/cats/dto/create-cat.dto.ts",
+            "specifier": "./dto/create-cat.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/cats/cats.controller.ts>integration/inspector/src/cats/interfaces/cat.interface.ts",
+            "specifier": "./interfaces/cat.interface.js"
+          },
+          {
+            "edge": "integration/inspector/src/cats/cats.service.ts>integration/inspector/src/cats/interfaces/cat.interface.ts",
+            "specifier": "./interfaces/cat.interface.js"
+          },
+          {
+            "edge": "integration/inspector/src/chat/chat.gateway.ts>integration/inspector/src/chat/chat.service.ts",
+            "specifier": "./chat.service.js"
+          },
+          {
+            "edge": "integration/inspector/src/chat/chat.gateway.ts>integration/inspector/src/chat/dto/create-chat.dto.ts",
+            "specifier": "./dto/create-chat.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/chat/chat.gateway.ts>integration/inspector/src/chat/dto/update-chat.dto.ts",
+            "specifier": "./dto/update-chat.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/chat/chat.service.ts>integration/inspector/src/chat/dto/create-chat.dto.ts",
+            "specifier": "./dto/create-chat.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/chat/chat.service.ts>integration/inspector/src/chat/dto/update-chat.dto.ts",
+            "specifier": "./dto/update-chat.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/circular-hello/hello.controller.ts>integration/inspector/src/circular-hello/hello.service.ts",
+            "specifier": "./hello.service.js"
+          },
+          {
+            "edge": "integration/inspector/src/circular-hello/hello.controller.ts>integration/inspector/src/circular-hello/users/users.service.ts",
+            "specifier": "./users/users.service.js"
+          },
+          {
+            "edge": "integration/inspector/src/circular-hello/users/user-by-id.pipe.ts>integration/inspector/src/circular-hello/users/users.service.ts",
+            "specifier": "./users.service.js"
+          },
+          {
+            "edge": "integration/inspector/src/database/database.controller.ts>integration/inspector/src/database/database.service.ts",
+            "specifier": "./database.service.js"
+          },
+          {
+            "edge": "integration/inspector/src/database/database.controller.ts>integration/inspector/src/database/dto/create-database.dto.ts",
+            "specifier": "./dto/create-database.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/database/database.controller.ts>integration/inspector/src/database/dto/update-database.dto.ts",
+            "specifier": "./dto/update-database.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/database/database.service.ts>integration/inspector/src/database/dto/create-database.dto.ts",
+            "specifier": "./dto/create-database.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/database/database.service.ts>integration/inspector/src/database/dto/update-database.dto.ts",
+            "specifier": "./dto/update-database.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/dogs/dogs.controller.ts>integration/inspector/src/dogs/dogs.service.ts",
+            "specifier": "./dogs.service.js"
+          },
+          {
+            "edge": "integration/inspector/src/dogs/dogs.controller.ts>integration/inspector/src/dogs/dto/create-dog.dto.ts",
+            "specifier": "./dto/create-dog.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/dogs/dogs.controller.ts>integration/inspector/src/dogs/dto/update-dog.dto.ts",
+            "specifier": "./dto/update-dog.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/dogs/dogs.service.ts>integration/inspector/src/dogs/dto/create-dog.dto.ts",
+            "specifier": "./dto/create-dog.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/dogs/dogs.service.ts>integration/inspector/src/dogs/dto/update-dog.dto.ts",
+            "specifier": "./dto/update-dog.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/durable/durable.controller.ts>integration/inspector/src/durable/durable.service.ts",
+            "specifier": "./durable.service.js"
+          },
+          {
+            "edge": "integration/inspector/src/external-svc/external-svc.controller.ts>integration/inspector/src/external-svc/dto/create-external-svc.dto.ts",
+            "specifier": "./dto/create-external-svc.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/external-svc/external-svc.controller.ts>integration/inspector/src/external-svc/dto/update-external-svc.dto.ts",
+            "specifier": "./dto/update-external-svc.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/external-svc/external-svc.controller.ts>integration/inspector/src/external-svc/external-svc.service.ts",
+            "specifier": "./external-svc.service.js"
+          },
+          {
+            "edge": "integration/inspector/src/external-svc/external-svc.service.ts>integration/inspector/src/external-svc/dto/create-external-svc.dto.ts",
+            "specifier": "./dto/create-external-svc.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/external-svc/external-svc.service.ts>integration/inspector/src/external-svc/dto/update-external-svc.dto.ts",
+            "specifier": "./dto/update-external-svc.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/properties/properties.service.ts>integration/inspector/src/properties/dependency.service.ts",
+            "specifier": "./dependency.service.js"
+          },
+          {
+            "edge": "integration/inspector/src/request-chain/interceptors/logging.interceptor.ts>integration/inspector/src/request-chain/helper/helper.service.ts",
+            "specifier": "../helper/helper.service.js"
+          },
+          {
+            "edge": "integration/inspector/src/request-chain/request-chain.controller.ts>integration/inspector/src/request-chain/request-chain.service.ts",
+            "specifier": "./request-chain.service.js"
+          },
+          {
+            "edge": "integration/inspector/src/request-chain/request-chain.service.ts>integration/inspector/src/request-chain/helper/helper.service.ts",
+            "specifier": "./helper/helper.service.js"
+          },
+          {
+            "edge": "integration/inspector/src/users/users.controller.ts>integration/inspector/src/users/dto/create-user.dto.ts",
+            "specifier": "./dto/create-user.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/users/users.controller.ts>integration/inspector/src/users/dto/update-user.dto.ts",
+            "specifier": "./dto/update-user.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/users/users.controller.ts>integration/inspector/src/users/users.service.ts",
+            "specifier": "./users.service.js"
+          },
+          {
+            "edge": "integration/inspector/src/users/users.service.ts>integration/inspector/src/users/dto/create-user.dto.ts",
+            "specifier": "./dto/create-user.dto.js"
+          },
+          {
+            "edge": "integration/inspector/src/users/users.service.ts>integration/inspector/src/users/dto/update-user.dto.ts",
+            "specifier": "./dto/update-user.dto.js"
+          },
+          {
+            "edge": "integration/lazy-modules/src/eager.module.ts>integration/lazy-modules/src/global.module.ts",
+            "specifier": "./global.module.js"
+          },
+          {
+            "edge": "integration/lazy-modules/src/lazy.module.ts>integration/lazy-modules/src/global.module.ts",
+            "specifier": "./global.module.js"
+          },
+          {
+            "edge": "integration/lazy-modules/src/request.service.ts>integration/lazy-modules/src/eager.module.ts",
+            "specifier": "./eager.module.js"
+          },
+          {
+            "edge": "integration/lazy-modules/src/transient.service.ts>integration/lazy-modules/src/eager.module.ts",
+            "specifier": "./eager.module.js"
+          },
+          {
+            "edge": "integration/microservices/e2e/sum-kafka.spec.ts>integration/microservices/src/kafka/dtos/business.dto.ts",
+            "specifier": "../src/kafka/dtos/business.dto.js"
+          },
+          {
+            "edge": "integration/microservices/e2e/sum-kafka.spec.ts>integration/microservices/src/kafka/dtos/user.dto.ts",
+            "specifier": "../src/kafka/dtos/user.dto.js"
+          },
+          {
+            "edge": "integration/microservices/src/kafka-concurrent/kafka-concurrent.controller.ts>integration/microservices/src/kafka-concurrent/dto/sum.dto.ts",
+            "specifier": "./dto/sum.dto.js"
+          },
+          {
+            "edge": "integration/microservices/src/kafka/dtos/business.dto.ts>integration/microservices/src/kafka/entities/user.entity.ts",
+            "specifier": "../entities/user.entity.js"
+          },
+          {
+            "edge": "integration/microservices/src/kafka/entities/business.entity.ts>integration/microservices/src/kafka/dtos/business.dto.ts",
+            "specifier": "../dtos/business.dto.js"
+          },
+          {
+            "edge": "integration/microservices/src/kafka/entities/business.entity.ts>integration/microservices/src/kafka/entities/user.entity.ts",
+            "specifier": "./user.entity.js"
+          },
+          {
+            "edge": "integration/microservices/src/kafka/entities/user.entity.ts>integration/microservices/src/kafka/dtos/user.dto.ts",
+            "specifier": "../dtos/user.dto.js"
+          },
+          {
+            "edge": "integration/microservices/src/kafka/kafka.controller.ts>integration/microservices/src/kafka/dtos/business.dto.ts",
+            "specifier": "./dtos/business.dto.js"
+          },
+          {
+            "edge": "integration/microservices/src/kafka/kafka.controller.ts>integration/microservices/src/kafka/dtos/user.dto.ts",
+            "specifier": "./dtos/user.dto.js"
+          },
+          {
+            "edge": "integration/microservices/src/kafka/kafka.messages.controller.ts>integration/microservices/src/kafka/dtos/business.dto.ts",
+            "specifier": "./dtos/business.dto.js"
+          },
+          {
+            "edge": "integration/microservices/src/kafka/kafka.messages.controller.ts>integration/microservices/src/kafka/dtos/user.dto.ts",
+            "specifier": "./dtos/user.dto.js"
+          },
+          {
+            "edge": "integration/microservices/src/nats/nats.controller.ts>integration/microservices/src/nats/nats.service.ts",
+            "specifier": "./nats.service.js"
+          },
+          {
+            "edge": "integration/module-utils/src/integration.module-definition.ts>integration/module-utils/src/interfaces/integration-module-options.interface.ts",
+            "specifier": "./interfaces/integration-module-options.interface.js"
+          },
+          {
+            "edge": "integration/module-utils/src/integration.module.ts>integration/module-utils/src/interfaces/integration-module-options.interface.ts",
+            "specifier": "./interfaces/integration-module-options.interface.js"
+          },
+          {
+            "edge": "integration/mongoose/src/cats/cats.controller.ts>integration/mongoose/src/cats/cats.service.ts",
+            "specifier": "./cats.service.js"
+          },
+          {
+            "edge": "integration/mongoose/src/cats/cats.controller.ts>integration/mongoose/src/cats/dto/create-cat.dto.ts",
+            "specifier": "./dto/create-cat.dto.js"
+          },
+          {
+            "edge": "integration/mongoose/src/cats/cats.controller.ts>integration/mongoose/src/cats/interfaces/cat.interface.ts",
+            "specifier": "./interfaces/cat.interface.js"
+          },
+          {
+            "edge": "integration/mongoose/src/cats/cats.service.ts>integration/mongoose/src/cats/dto/create-cat.dto.ts",
+            "specifier": "./dto/create-cat.dto.js"
+          },
+          {
+            "edge": "integration/mongoose/src/cats/cats.service.ts>integration/mongoose/src/cats/interfaces/cat.interface.ts",
+            "specifier": "./interfaces/cat.interface.js"
+          },
+          {
+            "edge": "integration/nest-application/get-url/src/app.controller.ts>integration/nest-application/get-url/src/app.service.ts",
+            "specifier": "./app.service.js"
+          },
+          {
+            "edge": "integration/nest-application/listen/src/app.controller.ts>integration/nest-application/listen/src/app.service.ts",
+            "specifier": "./app.service.js"
+          },
+          {
+            "edge": "integration/repl/src/users/users.controller.ts>integration/repl/src/users/dto/create-user.dto.ts",
+            "specifier": "./dto/create-user.dto.js"
+          },
+          {
+            "edge": "integration/repl/src/users/users.controller.ts>integration/repl/src/users/dto/update-user.dto.ts",
+            "specifier": "./dto/update-user.dto.js"
+          },
+          {
+            "edge": "integration/repl/src/users/users.controller.ts>integration/repl/src/users/users.service.ts",
+            "specifier": "./users.service.js"
+          },
+          {
+            "edge": "integration/repl/src/users/users.service.ts>integration/repl/src/users/dto/create-user.dto.ts",
+            "specifier": "./dto/create-user.dto.js"
+          },
+          {
+            "edge": "integration/repl/src/users/users.service.ts>integration/repl/src/users/dto/update-user.dto.ts",
+            "specifier": "./dto/update-user.dto.js"
+          },
+          {
+            "edge": "integration/repl/src/users/users.service.ts>integration/repl/src/users/users.repository.ts",
+            "specifier": "./users.repository.js"
+          },
+          {
+            "edge": "integration/scopes/src/circular-hello/hello.controller.ts>integration/scopes/src/circular-hello/hello.service.ts",
+            "specifier": "./hello.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/circular-hello/hello.controller.ts>integration/scopes/src/circular-hello/users/users.service.ts",
+            "specifier": "./users/users.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/circular-hello/users/user-by-id.pipe.ts>integration/scopes/src/circular-hello/users/users.service.ts",
+            "specifier": "./users.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/circular-transient/hello.controller.ts>integration/scopes/src/circular-transient/hello.service.ts",
+            "specifier": "./hello.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/circular-transient/hello.controller.ts>integration/scopes/src/circular-transient/users/users.service.ts",
+            "specifier": "./users/users.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/durable/durable-forward-ref.services.ts>integration/scopes/src/durable/durable-context-id.strategy.ts",
+            "specifier": "./durable-context-id.strategy.js"
+          },
+          {
+            "edge": "integration/scopes/src/durable/durable-tenant-connection.provider.ts>integration/scopes/src/durable/durable-context-id.strategy.ts",
+            "specifier": "./durable-context-id.strategy.js"
+          },
+          {
+            "edge": "integration/scopes/src/durable/durable-zoo.service.ts>integration/scopes/src/durable/durable-elephants.service.ts",
+            "specifier": "./durable-elephants.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/durable/durable.controller.ts>integration/scopes/src/durable/durable-forward-ref.services.ts",
+            "specifier": "./durable-forward-ref.services.js"
+          },
+          {
+            "edge": "integration/scopes/src/durable/durable.controller.ts>integration/scopes/src/durable/durable-zoo.service.ts",
+            "specifier": "./durable-zoo.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/durable/durable.controller.ts>integration/scopes/src/durable/durable.service.ts",
+            "specifier": "./durable.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/durable/durable.controller.ts>integration/scopes/src/durable/non-durable.service.ts",
+            "specifier": "./non-durable.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/durable/durable.filter.ts>integration/scopes/src/durable/durable-context-id.strategy.ts",
+            "specifier": "./durable-context-id.strategy.js"
+          },
+          {
+            "edge": "integration/scopes/src/durable/durable.guard.ts>integration/scopes/src/durable/durable.service.ts",
+            "specifier": "./durable.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/durable/durable.service.ts>integration/scopes/src/durable/durable-context-id.strategy.ts",
+            "specifier": "./durable-context-id.strategy.js"
+          },
+          {
+            "edge": "integration/scopes/src/durable/non-durable.service.ts>integration/scopes/src/durable/durable-context-id.strategy.ts",
+            "specifier": "./durable-context-id.strategy.js"
+          },
+          {
+            "edge": "integration/scopes/src/hello/hello.controller.ts>integration/scopes/src/hello/hello.service.ts",
+            "specifier": "./hello.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/hello/hello.controller.ts>integration/scopes/src/hello/users/users.service.ts",
+            "specifier": "./users/users.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/hello/users/user-by-id.pipe.ts>integration/scopes/src/hello/users/users.service.ts",
+            "specifier": "./users.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/inject-inquirer/hello-request/hello-request.service.ts>integration/scopes/src/inject-inquirer/hello-request/request-logger.service.ts",
+            "specifier": "./request-logger.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/inject-inquirer/hello-transient/hello-transient.service.ts>integration/scopes/src/inject-inquirer/hello-transient/transient-logger.service.ts",
+            "specifier": "./transient-logger.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/inject-inquirer/hello.controller.ts>integration/scopes/src/inject-inquirer/hello-request/hello-request.service.ts",
+            "specifier": "./hello-request/hello-request.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/inject-inquirer/hello.controller.ts>integration/scopes/src/inject-inquirer/hello-transient/hello-transient.service.ts",
+            "specifier": "./hello-transient/hello-transient.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/msvc/hello.controller.ts>integration/scopes/src/msvc/hello.service.ts",
+            "specifier": "./hello.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/msvc/hello.controller.ts>integration/scopes/src/msvc/users/users.service.ts",
+            "specifier": "./users/users.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/nested-transient/first-request.service.ts>integration/scopes/src/nested-transient/transient-logger.service.ts",
+            "specifier": "./transient-logger.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/nested-transient/nested-transient.controller.ts>integration/scopes/src/nested-transient/first-request.service.ts",
+            "specifier": "./first-request.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/nested-transient/nested-transient.controller.ts>integration/scopes/src/nested-transient/second-request.service.ts",
+            "specifier": "./second-request.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/nested-transient/second-request.service.ts>integration/scopes/src/nested-transient/transient-logger.service.ts",
+            "specifier": "./transient-logger.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/nested-transient/transient-logger.service.ts>integration/scopes/src/nested-transient/nested-transient.service.ts",
+            "specifier": "./nested-transient.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/request-chain/interceptors/logging.interceptor.ts>integration/scopes/src/request-chain/helper/helper.service.ts",
+            "specifier": "../helper/helper.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/request-chain/request-chain.controller.ts>integration/scopes/src/request-chain/request-chain.service.ts",
+            "specifier": "./request-chain.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/request-chain/request-chain.service.ts>integration/scopes/src/request-chain/helper/helper.service.ts",
+            "specifier": "./helper/helper.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/resolve-scoped/request-logger.service.ts>integration/scopes/src/resolve-scoped/logger.service.ts",
+            "specifier": "./logger.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/transient/hello.controller.ts>integration/scopes/src/transient/hello.service.ts",
+            "specifier": "./hello.service.js"
+          },
+          {
+            "edge": "integration/scopes/src/transient/hello.controller.ts>integration/scopes/src/transient/users/users.service.ts",
+            "specifier": "./users/users.service.js"
+          },
+          {
+            "edge": "integration/send-files/src/app.controller.ts>integration/send-files/src/app.service.ts",
+            "specifier": "./app.service.js"
+          },
+          {
+            "edge": "integration/send-files/src/app.controller.ts>integration/send-files/src/non-file.ts",
+            "specifier": "./non-file.js"
+          },
+          {
+            "edge": "integration/typeorm/src/photo/photo.controller.ts>integration/typeorm/src/photo/photo.entity.ts",
+            "specifier": "./photo.entity.js"
+          },
+          {
+            "edge": "integration/typeorm/src/photo/photo.controller.ts>integration/typeorm/src/photo/photo.service.ts",
+            "specifier": "./photo.service.js"
+          },
+          {
+            "edge": "packages/common/decorators/core/catch.decorator.ts>packages/common/interfaces/index.ts",
+            "specifier": "../../interfaces/index.js"
+          },
+          {
+            "edge": "packages/common/decorators/core/controller.decorator.ts>packages/common/interfaces/index.ts",
+            "specifier": "../../interfaces/index.js"
+          },
+          {
+            "edge": "packages/common/decorators/core/exception-filters.decorator.ts>packages/common/index.ts",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "packages/common/decorators/core/inject.decorator.ts>packages/common/interfaces/index.ts",
+            "specifier": "../../interfaces/index.js"
+          },
+          {
+            "edge": "packages/common/decorators/core/injectable.decorator.ts>packages/common/interfaces/scope-options.interface.ts",
+            "specifier": "../../interfaces/scope-options.interface.js"
+          },
+          {
+            "edge": "packages/common/decorators/core/injectable.decorator.ts>packages/common/interfaces/type.interface.ts",
+            "specifier": "../../interfaces/type.interface.js"
+          },
+          {
+            "edge": "packages/common/decorators/core/use-guards.decorator.ts>packages/common/interfaces/index.ts",
+            "specifier": "../../interfaces/index.js"
+          },
+          {
+            "edge": "packages/common/decorators/core/use-interceptors.decorator.ts>packages/common/interfaces/index.ts",
+            "specifier": "../../interfaces/index.js"
+          },
+          {
+            "edge": "packages/common/decorators/core/use-pipes.decorator.ts>packages/common/interfaces/index.ts",
+            "specifier": "../../interfaces/index.js"
+          },
+          {
+            "edge": "packages/common/decorators/core/version.decorator.ts>packages/common/interfaces/version-options.interface.ts",
+            "specifier": "../../interfaces/version-options.interface.js"
+          },
+          {
+            "edge": "packages/common/decorators/http/create-route-param-metadata.decorator.ts>packages/common/decorators/http/route-params.decorator.ts",
+            "specifier": "./route-params.decorator.js"
+          },
+          {
+            "edge": "packages/common/decorators/http/create-route-param-metadata.decorator.ts>packages/common/index.ts",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "packages/common/decorators/http/create-route-param-metadata.decorator.ts>packages/common/interfaces/features/custom-route-param-factory.interface.ts",
+            "specifier": "../../interfaces/features/custom-route-param-factory.interface.js"
+          },
+          {
+            "edge": "packages/common/decorators/http/create-route-param-metadata.decorator.ts>packages/common/interfaces/index.ts",
+            "specifier": "../../interfaces/index.js"
+          },
+          {
+            "edge": "packages/common/decorators/http/route-params.decorator.ts>packages/common/index.ts",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "packages/common/decorators/http/route-params.decorator.ts>packages/common/interfaces/index.ts",
+            "specifier": "../../interfaces/index.js"
+          },
+          {
+            "edge": "packages/common/decorators/http/sse-signal.decorator.ts>packages/common/interfaces/index.ts",
+            "specifier": "../../interfaces/index.js"
+          },
+          {
+            "edge": "packages/common/decorators/modules/module.decorator.ts>packages/common/interfaces/modules/module-metadata.interface.ts",
+            "specifier": "../../interfaces/modules/module-metadata.interface.js"
+          },
+          {
+            "edge": "packages/common/exceptions/http.exception.ts>packages/common/interfaces/http/http-exception-body.interface.ts",
+            "specifier": "../interfaces/http/http-exception-body.interface.js"
+          },
+          {
+            "edge": "packages/common/file-stream/streamable-file.ts>packages/common/file-stream/interfaces/index.ts",
+            "specifier": "./interfaces/index.js"
+          },
+          {
+            "edge": "packages/common/interfaces/exceptions/exception-filter-metadata.interface.ts>packages/common/interfaces/exceptions/exception-filter.interface.ts",
+            "specifier": "./exception-filter.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/exceptions/exception-filter-metadata.interface.ts>packages/common/interfaces/type.interface.ts",
+            "specifier": "../type.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/exceptions/exception-filter.interface.ts>packages/common/interfaces/features/arguments-host.interface.ts",
+            "specifier": "../features/arguments-host.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/exceptions/rpc-exception-filter-metadata.interface.ts>packages/common/interfaces/exceptions/rpc-exception-filter.interface.ts",
+            "specifier": "./rpc-exception-filter.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/exceptions/rpc-exception-filter-metadata.interface.ts>packages/common/interfaces/type.interface.ts",
+            "specifier": "../type.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/exceptions/rpc-exception-filter.interface.ts>packages/common/interfaces/features/arguments-host.interface.ts",
+            "specifier": "../features/arguments-host.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/exceptions/ws-exception-filter.interface.ts>packages/common/interfaces/features/arguments-host.interface.ts",
+            "specifier": "../features/arguments-host.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/external/transformer-package.interface.ts>packages/common/interfaces/external/class-transform-options.interface.ts",
+            "specifier": "./class-transform-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/external/transformer-package.interface.ts>packages/common/interfaces/type.interface.ts",
+            "specifier": "../type.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/external/validator-package.interface.ts>packages/common/interfaces/external/validation-error.interface.ts",
+            "specifier": "./validation-error.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/external/validator-package.interface.ts>packages/common/interfaces/external/validator-options.interface.ts",
+            "specifier": "./validator-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/features/can-activate.interface.ts>packages/common/interfaces/features/execution-context.interface.ts",
+            "specifier": "./execution-context.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/features/custom-route-param-factory.interface.ts>packages/common/interfaces/features/execution-context.interface.ts",
+            "specifier": "./execution-context.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/features/execution-context.interface.ts>packages/common/interfaces/features/arguments-host.interface.ts",
+            "specifier": "./arguments-host.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/features/execution-context.interface.ts>packages/common/interfaces/index.ts",
+            "specifier": "../index.js"
+          },
+          {
+            "edge": "packages/common/interfaces/features/nest-interceptor.interface.ts>packages/common/interfaces/features/execution-context.interface.ts",
+            "specifier": "./execution-context.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/features/pipe-transform.interface.ts>packages/common/interfaces/features/paramtype.interface.ts",
+            "specifier": "./paramtype.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/features/pipe-transform.interface.ts>packages/common/interfaces/type.interface.ts",
+            "specifier": "../type.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/global-prefix-options.interface.ts>packages/common/interfaces/middleware/index.ts",
+            "specifier": "./middleware/index.js"
+          },
+          {
+            "edge": "packages/common/interfaces/http/http-redirect-response.interface.ts>packages/common/enums/index.ts",
+            "specifier": "../../enums/index.js"
+          },
+          {
+            "edge": "packages/common/interfaces/http/http-server.interface.ts>packages/common/enums/index.ts",
+            "specifier": "../../enums/index.js"
+          },
+          {
+            "edge": "packages/common/interfaces/http/http-server.interface.ts>packages/common/interfaces/http/cookie-options.interface.ts",
+            "specifier": "./cookie-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/http/http-server.interface.ts>packages/common/interfaces/middleware/middleware-configuration.interface.ts",
+            "specifier": "../middleware/middleware-configuration.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/http/http-server.interface.ts>packages/common/interfaces/nest-application-options.interface.ts",
+            "specifier": "../../interfaces/nest-application-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/http/http-server.interface.ts>packages/common/interfaces/version-options.interface.ts",
+            "specifier": "../version-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/microservices/nest-microservice-options.interface.ts>packages/common/interfaces/nest-application-context-options.interface.ts",
+            "specifier": "../nest-application-context-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/microservices/pre-request-hook.interface.ts>packages/common/interfaces/features/execution-context.interface.ts",
+            "specifier": "../features/execution-context.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/middleware/middleware-config-proxy.interface.ts>packages/common/interfaces/middleware/middleware-configuration.interface.ts",
+            "specifier": "./middleware-configuration.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/middleware/middleware-config-proxy.interface.ts>packages/common/interfaces/middleware/middleware-consumer.interface.ts",
+            "specifier": "./middleware-consumer.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/middleware/middleware-config-proxy.interface.ts>packages/common/interfaces/type.interface.ts",
+            "specifier": "../type.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/middleware/middleware-configuration.interface.ts>packages/common/enums/index.ts",
+            "specifier": "../../enums/index.js"
+          },
+          {
+            "edge": "packages/common/interfaces/middleware/middleware-configuration.interface.ts>packages/common/interfaces/type.interface.ts",
+            "specifier": "../type.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/middleware/middleware-configuration.interface.ts>packages/common/interfaces/version-options.interface.ts",
+            "specifier": "../version-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/middleware/middleware-consumer.interface.ts>packages/common/interfaces/middleware/middleware-config-proxy.interface.ts",
+            "specifier": "./middleware-config-proxy.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/middleware/middleware-consumer.interface.ts>packages/common/interfaces/type.interface.ts",
+            "specifier": "../type.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/dynamic-module.interface.ts>packages/common/interfaces/modules/module-metadata.interface.ts",
+            "specifier": "./module-metadata.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/dynamic-module.interface.ts>packages/common/interfaces/type.interface.ts",
+            "specifier": "../type.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/injection-token.interface.ts>packages/common/interfaces/abstract.interface.ts",
+            "specifier": "../abstract.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/injection-token.interface.ts>packages/common/interfaces/type.interface.ts",
+            "specifier": "../type.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/introspection-result.interface.ts>packages/common/interfaces/scope-options.interface.ts",
+            "specifier": "../scope-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/module-metadata.interface.ts>packages/common/interfaces/abstract.interface.ts",
+            "specifier": "../abstract.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/module-metadata.interface.ts>packages/common/interfaces/modules/dynamic-module.interface.ts",
+            "specifier": "./dynamic-module.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/module-metadata.interface.ts>packages/common/interfaces/modules/forward-reference.interface.ts",
+            "specifier": "./forward-reference.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/module-metadata.interface.ts>packages/common/interfaces/modules/provider.interface.ts",
+            "specifier": "./provider.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/module-metadata.interface.ts>packages/common/interfaces/type.interface.ts",
+            "specifier": "../type.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/nest-module.interface.ts>packages/common/interfaces/middleware/middleware-consumer.interface.ts",
+            "specifier": "../middleware/middleware-consumer.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/optional-factory-dependency.interface.ts>packages/common/interfaces/modules/injection-token.interface.ts",
+            "specifier": "./injection-token.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/provider.interface.ts>packages/common/interfaces/modules/injection-token.interface.ts",
+            "specifier": "./injection-token.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/provider.interface.ts>packages/common/interfaces/modules/optional-factory-dependency.interface.ts",
+            "specifier": "./optional-factory-dependency.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/provider.interface.ts>packages/common/interfaces/scope-options.interface.ts",
+            "specifier": "../scope-options.interface.js"
+          }
+        ],
+        "engine-only:erased-type-only": [
+          {
+            "edge": "integration/file-upload/src/upload.module.ts>integration/file-upload/src/upload-api.ts",
+            "specifier": "./upload-api.js"
+          },
+          {
+            "edge": "packages/common/file-stream/interfaces/index.ts>packages/common/file-stream/interfaces/streamable-handler-response.interface.ts",
+            "specifier": "./streamable-handler-response.interface.js"
+          },
+          {
+            "edge": "packages/common/file-stream/interfaces/index.ts>packages/common/file-stream/interfaces/streamable-options.interface.ts",
+            "specifier": "./streamable-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/controllers/index.ts>packages/common/interfaces/controllers/controller-metadata.interface.ts",
+            "specifier": "./controller-metadata.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/controllers/index.ts>packages/common/interfaces/controllers/controller.interface.ts",
+            "specifier": "./controller.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/exceptions/index.ts>packages/common/interfaces/exceptions/exception-filter-metadata.interface.ts",
+            "specifier": "./exception-filter-metadata.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/exceptions/index.ts>packages/common/interfaces/exceptions/exception-filter.interface.ts",
+            "specifier": "./exception-filter.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/exceptions/index.ts>packages/common/interfaces/exceptions/rpc-exception-filter-metadata.interface.ts",
+            "specifier": "./rpc-exception-filter-metadata.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/exceptions/index.ts>packages/common/interfaces/exceptions/rpc-exception-filter.interface.ts",
+            "specifier": "./rpc-exception-filter.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/exceptions/index.ts>packages/common/interfaces/exceptions/ws-exception-filter.interface.ts",
+            "specifier": "./ws-exception-filter.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/hooks/index.ts>packages/common/interfaces/hooks/before-application-shutdown.interface.ts",
+            "specifier": "./before-application-shutdown.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/hooks/index.ts>packages/common/interfaces/hooks/on-application-bootstrap.interface.ts",
+            "specifier": "./on-application-bootstrap.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/hooks/index.ts>packages/common/interfaces/hooks/on-application-shutdown.interface.ts",
+            "specifier": "./on-application-shutdown.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/hooks/index.ts>packages/common/interfaces/hooks/on-destroy.interface.ts",
+            "specifier": "./on-destroy.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/hooks/index.ts>packages/common/interfaces/hooks/on-init.interface.ts",
+            "specifier": "./on-init.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/http/csrf-protection-options.interface.ts>packages/common/interfaces/middleware/middleware-configuration.interface.ts",
+            "specifier": "../middleware/middleware-configuration.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/http/index.ts>packages/common/interfaces/http/cookie-options.interface.ts",
+            "specifier": "./cookie-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/http/index.ts>packages/common/interfaces/http/csrf-protection-options.interface.ts",
+            "specifier": "./csrf-protection-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/http/index.ts>packages/common/interfaces/http/http-exception-body.interface.ts",
+            "specifier": "./http-exception-body.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/http/index.ts>packages/common/interfaces/http/http-redirect-response.interface.ts",
+            "specifier": "./http-redirect-response.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/http/index.ts>packages/common/interfaces/http/http-server.interface.ts",
+            "specifier": "./http-server.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/http/index.ts>packages/common/interfaces/http/message-event.interface.ts",
+            "specifier": "./message-event.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/http/index.ts>packages/common/interfaces/http/raw-body-request.interface.ts",
+            "specifier": "./raw-body-request.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/http/index.ts>packages/common/interfaces/http/security-headers-options.interface.ts",
+            "specifier": "./security-headers-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/abstract.interface.ts",
+            "specifier": "./abstract.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/controllers/controller-metadata.interface.ts",
+            "specifier": "./controllers/controller-metadata.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/controllers/controller.interface.ts",
+            "specifier": "./controllers/controller.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/exceptions/exception-filter.interface.ts",
+            "specifier": "./exceptions/exception-filter.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/exceptions/rpc-exception-filter.interface.ts",
+            "specifier": "./exceptions/rpc-exception-filter.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/exceptions/ws-exception-filter.interface.ts",
+            "specifier": "./exceptions/ws-exception-filter.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/external/cors-options.interface.ts",
+            "specifier": "./external/cors-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/external/https-options.interface.ts",
+            "specifier": "./external/https-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/external/validation-error.interface.ts",
+            "specifier": "./external/validation-error.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/features/arguments-host.interface.ts",
+            "specifier": "./features/arguments-host.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/features/can-activate.interface.ts",
+            "specifier": "./features/can-activate.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/features/custom-route-param-factory.interface.ts",
+            "specifier": "./features/custom-route-param-factory.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/features/execution-context.interface.ts",
+            "specifier": "./features/execution-context.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/features/nest-interceptor.interface.ts",
+            "specifier": "./features/nest-interceptor.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/features/paramtype.interface.ts",
+            "specifier": "./features/paramtype.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/features/pipe-transform.interface.ts",
+            "specifier": "./features/pipe-transform.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/global-prefix-options.interface.ts",
+            "specifier": "./global-prefix-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/hooks/index.ts",
+            "specifier": "./hooks/index.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/http/index.ts",
+            "specifier": "./http/index.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/injectable.interface.ts",
+            "specifier": "./injectable.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/microservices/nest-hybrid-application-options.interface.ts",
+            "specifier": "./microservices/nest-hybrid-application-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/microservices/pre-request-hook.interface.ts",
+            "specifier": "./microservices/pre-request-hook.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/microservices/transport-server.interface.ts",
+            "specifier": "./microservices/transport-server.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/middleware/index.ts",
+            "specifier": "./middleware/index.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/modules/index.ts",
+            "specifier": "./modules/index.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/nest-application-context.interface.ts",
+            "specifier": "./nest-application-context.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/nest-application-options.interface.ts",
+            "specifier": "./nest-application-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/nest-application.interface.ts",
+            "specifier": "./nest-application.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/nest-microservice.interface.ts",
+            "specifier": "./nest-microservice.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/router-options.interface.ts",
+            "specifier": "./router-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/shutdown-hooks-options.interface.ts",
+            "specifier": "./shutdown-hooks-options.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/type.interface.ts",
+            "specifier": "./type.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/index.ts>packages/common/interfaces/websockets/web-socket-adapter.interface.ts",
+            "specifier": "./websockets/web-socket-adapter.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/middleware/index.ts>packages/common/interfaces/middleware/middleware-config-proxy.interface.ts",
+            "specifier": "./middleware-config-proxy.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/middleware/index.ts>packages/common/interfaces/middleware/middleware-configuration.interface.ts",
+            "specifier": "./middleware-configuration.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/middleware/index.ts>packages/common/interfaces/middleware/middleware-consumer.interface.ts",
+            "specifier": "./middleware-consumer.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/middleware/index.ts>packages/common/interfaces/middleware/nest-middleware.interface.ts",
+            "specifier": "./nest-middleware.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/index.ts>packages/common/interfaces/modules/dynamic-module.interface.ts",
+            "specifier": "./dynamic-module.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/index.ts>packages/common/interfaces/modules/forward-reference.interface.ts",
+            "specifier": "./forward-reference.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/index.ts>packages/common/interfaces/modules/injection-token.interface.ts",
+            "specifier": "./injection-token.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/index.ts>packages/common/interfaces/modules/introspection-result.interface.ts",
+            "specifier": "./introspection-result.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/index.ts>packages/common/interfaces/modules/module-metadata.interface.ts",
+            "specifier": "./module-metadata.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/index.ts>packages/common/interfaces/modules/nest-module.interface.ts",
+            "specifier": "./nest-module.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/index.ts>packages/common/interfaces/modules/optional-factory-dependency.interface.ts",
+            "specifier": "./optional-factory-dependency.interface.js"
+          },
+          {
+            "edge": "packages/common/interfaces/modules/index.ts>packages/common/interfaces/modules/provider.interface.ts",
+            "specifier": "./provider.interface.js"
+          },
+          {
+            "edge": "packages/common/internal.ts>packages/common/interfaces/exceptions/exception-filter-metadata.interface.ts",
+            "specifier": "./interfaces/exceptions/exception-filter-metadata.interface.js"
+          },
+          {
+            "edge": "packages/common/internal.ts>packages/common/interfaces/exceptions/rpc-exception-filter-metadata.interface.ts",
+            "specifier": "./interfaces/exceptions/rpc-exception-filter-metadata.interface.js"
+          },
+          {
+            "edge": "packages/common/internal.ts>packages/common/interfaces/external/cors-options.interface.ts",
+            "specifier": "./interfaces/external/cors-options.interface.js"
+          },
+          {
+            "edge": "packages/common/internal.ts>packages/common/interfaces/features/arguments-host.interface.ts",
+            "specifier": "./interfaces/features/arguments-host.interface.js"
+          },
+          {
+            "edge": "packages/common/internal.ts>packages/common/interfaces/global-prefix-options.interface.ts",
+            "specifier": "./interfaces/global-prefix-options.interface.js"
+          },
+          {
+            "edge": "packages/common/internal.ts>packages/common/interfaces/http/http-server.interface.ts",
+            "specifier": "./interfaces/http/http-server.interface.js"
+          },
+          {
+            "edge": "packages/common/internal.ts>packages/common/interfaces/index.ts",
+            "specifier": "./interfaces/index.js"
+          },
+          {
+            "edge": "packages/common/internal.ts>packages/common/interfaces/microservices/nest-microservice-options.interface.ts",
+            "specifier": "./interfaces/microservices/nest-microservice-options.interface.js"
+          },
+          {
+            "edge": "packages/common/internal.ts>packages/common/interfaces/middleware/middleware-config-proxy.interface.ts",
+            "specifier": "./interfaces/middleware/middleware-config-proxy.interface.js"
+          },
+          {
+            "edge": "packages/common/internal.ts>packages/common/interfaces/middleware/middleware-configuration.interface.ts",
+            "specifier": "./interfaces/middleware/middleware-configuration.interface.js"
+          },
+          {
+            "edge": "packages/common/internal.ts>packages/common/interfaces/modules/module-metadata.interface.ts",
+            "specifier": "./interfaces/modules/module-metadata.interface.js"
+          },
+          {
+            "edge": "packages/common/internal.ts>packages/common/interfaces/nest-application-context-options.interface.ts",
+            "specifier": "./interfaces/nest-application-context-options.interface.js"
+          },
+          {
+            "edge": "packages/common/internal.ts>packages/common/interfaces/nest-application-context.interface.ts",
+            "specifier": "./interfaces/nest-application-context.interface.js"
+          },
+          {
+            "edge": "packages/common/internal.ts>packages/common/interfaces/shutdown-hooks-options.interface.ts",
+            "specifier": "./interfaces/shutdown-hooks-options.interface.js"
+          },
+          {
+            "edge": "packages/common/internal.ts>packages/common/interfaces/version-options.interface.ts",
+            "specifier": "./interfaces/version-options.interface.js"
+          },
+          {
+            "edge": "packages/common/module-utils/index.ts>packages/common/module-utils/interfaces/index.ts",
+            "specifier": "./interfaces/index.js"
+          },
+          {
+            "edge": "packages/common/module-utils/interfaces/index.ts>packages/common/module-utils/interfaces/configurable-module-async-options.interface.ts",
+            "specifier": "./configurable-module-async-options.interface.js"
+          },
+          {
+            "edge": "packages/common/module-utils/interfaces/index.ts>packages/common/module-utils/interfaces/configurable-module-cls.interface.ts",
+            "specifier": "./configurable-module-cls.interface.js"
+          },
+          {
+            "edge": "packages/common/module-utils/interfaces/index.ts>packages/common/module-utils/interfaces/configurable-module-host.interface.ts",
+            "specifier": "./configurable-module-host.interface.js"
+          },
+          {
+            "edge": "packages/common/pipes/file/index.ts>packages/common/pipes/file/parse-file-options.interface.ts",
+            "specifier": "./parse-file-options.interface.js"
+          },
+          {
+            "edge": "packages/common/pipes/file/interfaces/index.ts>packages/common/pipes/file/interfaces/file.interface.ts",
+            "specifier": "./file.interface.js"
+          },
+          {
+            "edge": "packages/common/pipes/validation.pipe.ts>packages/common/exceptions/http.exception.ts",
+            "specifier": "../exceptions/http.exception.js"
+          },
+          {
+            "edge": "packages/common/serializer/index.ts>packages/common/serializer/class-serializer.interfaces.ts",
+            "specifier": "./class-serializer.interfaces.js"
+          },
+          {
+            "edge": "packages/common/serializer/index.ts>packages/common/serializer/standard-schema-serializer.interfaces.ts",
+            "specifier": "./standard-schema-serializer.interfaces.js"
+          },
+          {
+            "edge": "packages/common/utils/parameter-decorator-options.util.ts>packages/common/decorators/http/route-params.decorator.ts",
+            "specifier": "../decorators/http/route-params.decorator.js"
+          },
+          {
+            "edge": "packages/core/adapters/http-adapter.ts>packages/core/helpers/cookies/cookie-signer.ts",
+            "specifier": "../helpers/cookies/cookie-signer.js"
+          },
+          {
+            "edge": "packages/core/application-config.ts>packages/core/helpers/cookies/cookie-signer.ts",
+            "specifier": "./helpers/cookies/cookie-signer.js"
+          },
+          {
+            "edge": "packages/core/helpers/cookies/request-cookies.ts>packages/core/helpers/cookies/cookie-signer.ts",
+            "specifier": "./cookie-signer.js"
+          },
+          {
+            "edge": "packages/core/helpers/handler-metadata-storage.ts>packages/core/router/streaming-body.ts",
+            "specifier": "../router/streaming-body.js"
+          },
+          {
+            "edge": "packages/core/helpers/interfaces/index.ts>packages/core/helpers/interfaces/external-handler-metadata.interface.ts",
+            "specifier": "./external-handler-metadata.interface.js"
+          },
+          {
+            "edge": "packages/core/helpers/interfaces/index.ts>packages/core/helpers/interfaces/params-metadata.interface.ts",
+            "specifier": "./params-metadata.interface.js"
+          },
+          {
+            "edge": "packages/core/interfaces/index.ts>packages/core/interfaces/module-definition.interface.ts",
+            "specifier": "./module-definition.interface.js"
+          },
+          {
+            "edge": "packages/core/interfaces/index.ts>packages/core/interfaces/module-override.interface.ts",
+            "specifier": "./module-override.interface.js"
+          },
+          {
+            "edge": "packages/core/repl/native-functions/debug-repl-fn.ts>packages/core/repl/repl-context.ts",
+            "specifier": "../repl-context.js"
+          },
+          {
+            "edge": "packages/core/repl/native-functions/debug-repl-fn.ts>packages/core/repl/repl.interfaces.ts",
+            "specifier": "../repl.interfaces.js"
+          },
+          {
+            "edge": "packages/core/repl/native-functions/get-repl-fn.ts>packages/core/repl/repl.interfaces.ts",
+            "specifier": "../repl.interfaces.js"
+          },
+          {
+            "edge": "packages/core/repl/native-functions/help-repl-fn.ts>packages/core/repl/repl.interfaces.ts",
+            "specifier": "../repl.interfaces.js"
+          },
+          {
+            "edge": "packages/core/repl/native-functions/methods-repl-fn.ts>packages/core/repl/repl.interfaces.ts",
+            "specifier": "../repl.interfaces.js"
+          },
+          {
+            "edge": "packages/core/repl/native-functions/resolve-repl-fn.ts>packages/core/repl/repl.interfaces.ts",
+            "specifier": "../repl.interfaces.js"
+          },
+          {
+            "edge": "packages/core/repl/native-functions/select-relp-fn.ts>packages/core/repl/repl.interfaces.ts",
+            "specifier": "../repl.interfaces.js"
+          },
+          {
+            "edge": "packages/core/repl/repl-context.ts>packages/core/repl/repl.interfaces.ts",
+            "specifier": "./repl.interfaces.js"
+          },
+          {
+            "edge": "packages/core/repl/repl-function.ts>packages/core/repl/repl.interfaces.ts",
+            "specifier": "./repl.interfaces.js"
+          },
+          {
+            "edge": "packages/core/repl/repl.interfaces.ts>packages/core/repl/repl-context.ts",
+            "specifier": "./repl-context.js"
+          },
+          {
+            "edge": "packages/core/repl/repl.interfaces.ts>packages/core/repl/repl-function.ts",
+            "specifier": "./repl-function.js"
+          },
+          {
+            "edge": "packages/core/router/index.ts>packages/core/router/interfaces/index.ts",
+            "specifier": "./interfaces/index.js"
+          },
+          {
+            "edge": "packages/core/router/interfaces/index.ts>packages/core/router/interfaces/resolved-route.interface.ts",
+            "specifier": "./resolved-route.interface.js"
+          },
+          {
+            "edge": "packages/core/router/interfaces/index.ts>packages/core/router/interfaces/route-conflict.interface.ts",
+            "specifier": "./route-conflict.interface.js"
+          },
+          {
+            "edge": "packages/core/router/interfaces/index.ts>packages/core/router/interfaces/route-resolution-options.interface.ts",
+            "specifier": "./route-resolution-options.interface.js"
+          },
+          {
+            "edge": "packages/core/router/interfaces/index.ts>packages/core/router/interfaces/routes.interface.ts",
+            "specifier": "./routes.interface.js"
+          },
+          {
+            "edge": "packages/core/router/route-params-factory.ts>packages/core/application-config.ts",
+            "specifier": "../application-config.js"
+          },
+          {
+            "edge": "packages/core/router/router-response-controller.ts>packages/core/adapters/http-adapter.ts",
+            "specifier": "../adapters/http-adapter.js"
+          },
+          {
+            "edge": "packages/core/security/cross-origin-protection.ts>packages/core/middleware/route-info-path-extractor.ts",
+            "specifier": "../middleware/route-info-path-extractor.js"
+          },
+          {
+            "edge": "packages/core/security/cross-origin-protection.ts>packages/core/router/interfaces/exclude-route-metadata.interface.ts",
+            "specifier": "../router/interfaces/exclude-route-metadata.interface.js"
+          },
+          {
+            "edge": "packages/core/security/http-security-hook.ts>packages/core/application-config.ts",
+            "specifier": "../application-config.js"
+          },
+          {
+            "edge": "packages/core/security/http-security-hook.ts>packages/core/security/cross-origin-protection.ts",
+            "specifier": "./cross-origin-protection.js"
+          },
+          {
+            "edge": "packages/core/security/http-security-hook.ts>packages/core/security/security-headers.ts",
+            "specifier": "./security-headers.js"
+          },
+          {
+            "edge": "packages/core/test/nest-factory.spec.ts>packages/core/adapters/http-adapter.ts",
+            "specifier": "../adapters/http-adapter.js"
+          },
+          {
+            "edge": "packages/core/test/nest-factory.spec.ts>packages/core/test/utils/noop-adapter.ts",
+            "specifier": "./utils/noop-adapter.js"
+          },
+          {
+            "edge": "packages/microservices/index.ts>packages/microservices/interfaces/index.ts",
+            "specifier": "./interfaces/index.js"
+          },
+          {
+            "edge": "packages/microservices/interfaces/index.ts>packages/microservices/interfaces/client-grpc.interface.ts",
+            "specifier": "./client-grpc.interface.js"
+          },
+          {
+            "edge": "packages/microservices/interfaces/index.ts>packages/microservices/interfaces/client-kafka-proxy.interface.ts",
+            "specifier": "./client-kafka-proxy.interface.js"
+          },
+          {
+            "edge": "packages/microservices/interfaces/index.ts>packages/microservices/interfaces/client-metadata.interface.ts",
+            "specifier": "./client-metadata.interface.js"
+          },
+          {
+            "edge": "packages/microservices/interfaces/index.ts>packages/microservices/interfaces/custom-transport-strategy.interface.ts",
+            "specifier": "./custom-transport-strategy.interface.js"
+          },
+          {
+            "edge": "packages/microservices/interfaces/index.ts>packages/microservices/interfaces/deserializer.interface.ts",
+            "specifier": "./deserializer.interface.js"
+          },
+          {
+            "edge": "packages/microservices/interfaces/index.ts>packages/microservices/interfaces/message-handler.interface.ts",
+            "specifier": "./message-handler.interface.js"
+          },
+          {
+            "edge": "packages/microservices/interfaces/index.ts>packages/microservices/interfaces/microservice-configuration.interface.ts",
+            "specifier": "./microservice-configuration.interface.js"
+          },
+          {
+            "edge": "packages/microservices/interfaces/index.ts>packages/microservices/interfaces/packet.interface.ts",
+            "specifier": "./packet.interface.js"
+          },
+          {
+            "edge": "packages/microservices/interfaces/index.ts>packages/microservices/interfaces/pattern-metadata.interface.ts",
+            "specifier": "./pattern-metadata.interface.js"
+          },
+          {
+            "edge": "packages/microservices/interfaces/index.ts>packages/microservices/interfaces/pattern.interface.ts",
+            "specifier": "./pattern.interface.js"
+          },
+          {
+            "edge": "packages/microservices/interfaces/index.ts>packages/microservices/interfaces/request-context.interface.ts",
+            "specifier": "./request-context.interface.js"
+          },
+          {
+            "edge": "packages/microservices/interfaces/index.ts>packages/microservices/interfaces/serializer.interface.ts",
+            "specifier": "./serializer.interface.js"
+          },
+          {
+            "edge": "packages/microservices/module/index.ts>packages/microservices/module/interfaces/index.ts",
+            "specifier": "./interfaces/index.js"
+          },
+          {
+            "edge": "packages/microservices/module/interfaces/index.ts>packages/microservices/module/interfaces/clients-module.interface.ts",
+            "specifier": "./clients-module.interface.js"
+          },
+          {
+            "edge": "packages/platform-express/adapters/express-adapter.ts>packages/platform-express/interfaces/nest-express-application.interface.ts",
+            "specifier": "../interfaces/nest-express-application.interface.js"
+          },
+          {
+            "edge": "packages/platform-express/adapters/utils/get-body-parser-options.util.ts>packages/platform-express/interfaces/index.ts",
+            "specifier": "../../interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-express/interfaces/index.ts>packages/platform-express/interfaces/nest-express-application.interface.ts",
+            "specifier": "./nest-express-application.interface.js"
+          },
+          {
+            "edge": "packages/platform-express/interfaces/index.ts>packages/platform-express/interfaces/nest-express-body-parser.interface.ts",
+            "specifier": "./nest-express-body-parser.interface.js"
+          },
+          {
+            "edge": "packages/platform-express/multer/index.ts>packages/platform-express/multer/interfaces/index.ts",
+            "specifier": "./interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-express/multer/interfaces/index.ts>packages/platform-express/multer/interfaces/files-upload-module.interface.ts",
+            "specifier": "./files-upload-module.interface.js"
+          },
+          {
+            "edge": "packages/platform-fastify/index.ts>packages/platform-fastify/interfaces/index.ts",
+            "specifier": "./interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-fastify/interfaces/external/index.ts>packages/platform-fastify/interfaces/external/fastify-multipart-options.interface.ts",
+            "specifier": "./fastify-multipart-options.interface.js"
+          },
+          {
+            "edge": "packages/platform-fastify/interfaces/external/index.ts>packages/platform-fastify/interfaces/external/fastify-static-options.interface.ts",
+            "specifier": "./fastify-static-options.interface.js"
+          },
+          {
+            "edge": "packages/platform-fastify/interfaces/external/index.ts>packages/platform-fastify/interfaces/external/fastify-view-options.interface.ts",
+            "specifier": "./fastify-view-options.interface.js"
+          },
+          {
+            "edge": "packages/platform-fastify/interfaces/index.ts>packages/platform-fastify/interfaces/nest-fastify-application.interface.ts",
+            "specifier": "./nest-fastify-application.interface.js"
+          },
+          {
+            "edge": "packages/platform-fastify/interfaces/index.ts>packages/platform-fastify/interfaces/nest-fastify-body-parser-options.interface.ts",
+            "specifier": "./nest-fastify-body-parser-options.interface.js"
+          },
+          {
+            "edge": "packages/platform-fastify/interfaces/index.ts>packages/platform-fastify/interfaces/nest-fastify-listen-options.interface.ts",
+            "specifier": "./nest-fastify-listen-options.interface.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/index.ts>packages/platform-fastify/multipart/interfaces/index.ts",
+            "specifier": "./interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/interceptors/any-files.interceptor.ts>packages/platform-fastify/multipart/interfaces/index.ts",
+            "specifier": "../interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/interceptors/file-fields.interceptor.ts>packages/platform-fastify/multipart/interfaces/index.ts",
+            "specifier": "../interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/interceptors/file-stream.interceptor.ts>packages/platform-fastify/multipart/interfaces/index.ts",
+            "specifier": "../interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/interceptors/file.interceptor.ts>packages/platform-fastify/multipart/interfaces/index.ts",
+            "specifier": "../interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/interceptors/files.interceptor.ts>packages/platform-fastify/multipart/interfaces/index.ts",
+            "specifier": "../interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/interceptors/no-files.interceptor.ts>packages/platform-fastify/multipart/interfaces/index.ts",
+            "specifier": "../interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/interfaces/files-upload-module.interface.ts>packages/platform-fastify/multipart/interfaces/multipart-options.interface.ts",
+            "specifier": "./multipart-options.interface.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/interfaces/index.ts>packages/platform-fastify/multipart/interfaces/files-upload-module.interface.ts",
+            "specifier": "./files-upload-module.interface.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/interfaces/index.ts>packages/platform-fastify/multipart/interfaces/multipart-file.interface.ts",
+            "specifier": "./multipart-file.interface.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/interfaces/index.ts>packages/platform-fastify/multipart/interfaces/multipart-options.interface.ts",
+            "specifier": "./multipart-options.interface.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/interfaces/multipart-options.interface.ts>packages/platform-fastify/multipart/interfaces/multipart-file.interface.ts",
+            "specifier": "./multipart-file.interface.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/multipart.module.ts>packages/platform-fastify/multipart/interfaces/files-upload-module.interface.ts",
+            "specifier": "./interfaces/files-upload-module.interface.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/multipart/multipart-interceptor.factory.ts>packages/platform-fastify/adapters/fastify-adapter.ts",
+            "specifier": "../../adapters/fastify-adapter.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/multipart/multipart-interceptor.factory.ts>packages/platform-fastify/multipart/interfaces/index.ts",
+            "specifier": "../interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/multipart/multipart.parser.ts>packages/platform-fastify/multipart/interfaces/index.ts",
+            "specifier": "../interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/multipart/multipart.utils.ts>packages/platform-fastify/multipart/interfaces/index.ts",
+            "specifier": "../interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/storage/disk.storage.ts>packages/platform-fastify/multipart/interfaces/index.ts",
+            "specifier": "../interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-fastify/multipart/storage/memory.storage.ts>packages/platform-fastify/multipart/interfaces/index.ts",
+            "specifier": "../interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-node/adapters/configured-request.ts>packages/platform-node/interfaces/node-adapter-options.interface.ts",
+            "specifier": "../interfaces/node-adapter-options.interface.js"
+          },
+          {
+            "edge": "packages/platform-node/adapters/node-adapter.ts>packages/platform-node/interfaces/nest-node-application.interface.ts",
+            "specifier": "../interfaces/nest-node-application.interface.js"
+          },
+          {
+            "edge": "packages/platform-node/adapters/node-adapter.ts>packages/platform-node/interfaces/nest-node-body-parser.interface.ts",
+            "specifier": "../interfaces/nest-node-body-parser.interface.js"
+          },
+          {
+            "edge": "packages/platform-node/adapters/node-adapter.ts>packages/platform-node/interfaces/node-adapter-options.interface.ts",
+            "specifier": "../interfaces/node-adapter-options.interface.js"
+          },
+          {
+            "edge": "packages/platform-node/adapters/node-adapter.ts>packages/platform-node/interfaces/serve-static-options.interface.ts",
+            "specifier": "../interfaces/serve-static-options.interface.js"
+          },
+          {
+            "edge": "packages/platform-node/adapters/utils/set-text-content-type.util.ts>packages/platform-node/adapters/node-request.ts",
+            "specifier": "../node-request.js"
+          },
+          {
+            "edge": "packages/platform-node/index.ts>packages/platform-node/interfaces/index.ts",
+            "specifier": "./interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-node/index.ts>packages/platform-node/views/view-renderer.ts",
+            "specifier": "./views/view-renderer.js"
+          },
+          {
+            "edge": "packages/platform-node/interfaces/index.ts>packages/platform-node/interfaces/nest-node-application.interface.ts",
+            "specifier": "./nest-node-application.interface.js"
+          },
+          {
+            "edge": "packages/platform-node/interfaces/index.ts>packages/platform-node/interfaces/nest-node-body-parser.interface.ts",
+            "specifier": "./nest-node-body-parser.interface.js"
+          },
+          {
+            "edge": "packages/platform-node/interfaces/index.ts>packages/platform-node/interfaces/node-adapter-options.interface.ts",
+            "specifier": "./node-adapter-options.interface.js"
+          },
+          {
+            "edge": "packages/platform-node/interfaces/index.ts>packages/platform-node/interfaces/serve-static-options.interface.ts",
+            "specifier": "./serve-static-options.interface.js"
+          },
+          {
+            "edge": "packages/platform-node/interfaces/nest-node-application.interface.ts>packages/platform-node/adapters/node-request.ts",
+            "specifier": "../adapters/node-request.js"
+          },
+          {
+            "edge": "packages/platform-node/interfaces/nest-node-application.interface.ts>packages/platform-node/interfaces/nest-node-body-parser.interface.ts",
+            "specifier": "./nest-node-body-parser.interface.js"
+          },
+          {
+            "edge": "packages/platform-node/interfaces/nest-node-application.interface.ts>packages/platform-node/interfaces/serve-static-options.interface.ts",
+            "specifier": "./serve-static-options.interface.js"
+          },
+          {
+            "edge": "packages/platform-node/interfaces/nest-node-application.interface.ts>packages/platform-node/router/node-router.ts",
+            "specifier": "../router/node-router.js"
+          },
+          {
+            "edge": "packages/platform-node/interfaces/nest-node-application.interface.ts>packages/platform-node/views/view-renderer.ts",
+            "specifier": "../views/view-renderer.js"
+          },
+          {
+            "edge": "packages/platform-node/interfaces/nest-node-body-parser.interface.ts>packages/platform-node/body-parser/body-parser.ts",
+            "specifier": "../body-parser/body-parser.js"
+          },
+          {
+            "edge": "packages/platform-node/multer/index.ts>packages/platform-node/multer/interfaces/index.ts",
+            "specifier": "./interfaces/index.js"
+          },
+          {
+            "edge": "packages/platform-node/multer/interfaces/index.ts>packages/platform-node/multer/interfaces/files-upload-module.interface.ts",
+            "specifier": "./files-upload-module.interface.js"
+          },
+          {
+            "edge": "packages/platform-node/test/adapters/configured-request.spec.ts>packages/platform-node/interfaces/node-adapter-options.interface.ts",
+            "specifier": "../../interfaces/node-adapter-options.interface.js"
+          },
+          {
+            "edge": "packages/testing/index.ts>packages/testing/interfaces/index.ts",
+            "specifier": "./interfaces/index.js"
+          },
+          {
+            "edge": "packages/testing/interfaces/index.ts>packages/testing/interfaces/mock-factory.ts",
+            "specifier": "./mock-factory.js"
+          },
+          {
+            "edge": "packages/testing/interfaces/index.ts>packages/testing/interfaces/override-by-factory-options.interface.ts",
+            "specifier": "./override-by-factory-options.interface.js"
+          },
+          {
+            "edge": "packages/testing/interfaces/index.ts>packages/testing/interfaces/override-by.interface.ts",
+            "specifier": "./override-by.interface.js"
+          },
+          {
+            "edge": "packages/websockets/index.ts>packages/websockets/interfaces/index.ts",
+            "specifier": "./interfaces/index.js"
+          }
+        ]
+      },
+      "unexplainedEngineOnly": 0,
+      "unexplainedOracleOnly": 0
+    },
+    "unexplained": {
+      "engineOnly": [],
+      "oracleOnly": []
+    },
+    "buildErrors": 55
+  }
+}

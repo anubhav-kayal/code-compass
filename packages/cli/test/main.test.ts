@@ -53,6 +53,14 @@ describe("code-compass diff", () => {
     expect(out).toContain(`(https://github.com/o/r/blob/${sha}/src/errors/F.ts#L1)`);
   });
 
+  it("does not fail --fail-on new-package for packages used only by tests", () => {
+    const { dir } = makeRepo({ "src/a.ts": "export {};\n" });
+    writeFiles(dir, { "test/a.test.ts": `import "vitest";\n` });
+    expect(cli(dir, "diff", "--base", "main", "--fail-on", "new-package").code).toBe(0);
+    writeFiles(dir, { "src/b.ts": `import "zod";\n` });
+    expect(cli(dir, "diff", "--base", "main", "--fail-on", "new-package").code).toBe(1);
+  });
+
   it("exits 2 with a hint for an unknown ref", () => {
     const { dir } = makeRepo({ "a.ts": "" });
     const r = cli(dir, "diff", "--base", "nope");

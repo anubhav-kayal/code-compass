@@ -21,6 +21,11 @@ export function renderDiffTerminal(r: DiffReport, opts: TerminalOptions): string
 
   if (!r.structural) out.push(c.green("No structural changes."), "");
 
+  if (r.moved.length) {
+    const shown = r.moved.slice(0, 3).map((m) => `${m.from} → ${m.to}`).join(", ");
+    out.push(`${plural(r.moved.length, "file")} moved (edges compared after the move): ${shown}${r.moved.length > 3 ? ", …" : ""}`, "");
+  }
+
   for (const x of r.reversals) {
     out.push(
       `${c.red("⚠ Layering reversal")}  ${c.bold(`${x.fromFolder} → ${x.toFolder}`)}`,
@@ -37,7 +42,7 @@ export function renderDiffTerminal(r: DiffReport, opts: TerminalOptions): string
   }
 
   const lines: string[] = [];
-  for (const x of r.externals.added) lines.push(`${c.cyan("+ New package")}  ${x.name} ${c.dim(`(${plural(x.uses, "import")}, first in ${at(x.first.from, x.first.span)})`)}`);
+  for (const x of r.externals.added) lines.push(`${c.cyan("+ New package")}  ${x.name} ${c.dim(`(${plural(x.uses, "import")}, first in ${at(x.first.from, x.first.span)})`)}${x.testOnly ? " (tests/stories only)" : ""}`);
   if (r.externals.removed.length) lines.push(`${c.dim("- No longer imported")}  ${r.externals.removed.join(", ")}`);
   for (const h of r.hubEdges) lines.push(`${c.cyan("◆ Into a widely used module")}  ${h.edge.from} → ${h.edge.to} ${c.dim(`(${h.fanIn} importers)`)}`);
   for (const u of r.unresolved) lines.push(`${c.yellow("? Unresolved")}  ${u.specifier} in ${at(u.from, u.span)} (${u.reason})`);

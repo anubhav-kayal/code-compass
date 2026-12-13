@@ -36,6 +36,16 @@ describe("runDiff", () => {
     expect(runDiff({ cwd: dir, base: "main", plugins }).structural).toBe(false);
   });
 
+  it("treats a committed move as a move, not as removed and added edges", () => {
+    const { dir, first } = makeRepo({ "a.src": "import ./b", "b.src": "", "c.src": "import ./b" });
+    git(dir, "mv", "b.src", "d.src");
+    commit(dir, { "a.src": "import ./d", "c.src": "import ./d" });
+    const r = runDiff({ cwd: dir, base: first, head: "HEAD", plugins });
+    expect(r.moved).toEqual([{ from: "b.src", to: "d.src" }]);
+    expect(r.added).toEqual([]);
+    expect(r.removed).toEqual([]);
+  });
+
   it("fails clearly when the base ref does not exist", () => {
     const { dir } = makeRepo({ "a.src": "" });
     expect(() => runDiff({ cwd: dir, base: "nope", plugins })).toThrow(/Unknown git ref "nope"/);

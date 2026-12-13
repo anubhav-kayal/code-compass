@@ -106,6 +106,14 @@ PRs, mining reviewers' own structural comments, and a labelled set of 100 PRs (n
 | D-2 | **Retire v0 from main.** There are no users | The v0 safety patch (CC-007) is dropped |
 | D-12 | **No interviews** | Demand evidence comes from public behaviour, a replay of merged PRs, dogfooding and alpha reactions (18 §4) |
 
+## Decisions (2026-12-13)
+
+| | Decision | Consequence |
+|---|---|---|
+| D-13 | **VS Code extension** as a first-class surface, right after the GitHub Action and before Python | New Phase 2 work (15, CC-120…CC-129); LSP server + thin client; Marketplace and Open VSX (12 §9) |
+| D-14 | **GitHub-native UI**: simple, classic, clean | 19 §5 rewritten; the prototype restyled; the editor's theme inside VS Code |
+| — | **Engine hardening first** (Phase 1b) | A re-read of the engine found 12 issues the TypeScript oracle cannot reveal (CC-100…CC-115) |
+
 ## Housekeeping notes
 
 - The repo lives on an exFAT volume, so macOS creates `._*` AppleDouble files everywhere, including in

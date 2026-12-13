@@ -28,6 +28,21 @@ describe("buildModuleGraph", () => {
     expect(g.unresolved).toEqual([{ from: "a.src", specifier: "./missing", reason: "no such file", span: { line: 2, column: 1, text: "import ./missing" } }]);
   });
 
+  it("sums computed dynamic imports into the stats", () => {
+    const withComputed: typeof fakePlugin = { ...fakePlugin, extract: (f, s) => ({ ...fakePlugin.extract(f, s), computedImports: 2 }) };
+    expect(buildModuleGraph(snap({ "a.src": "", "b.src": "" }), [withComputed]).stats.computed).toBe(4);
+    expect(buildModuleGraph(snap({ "a.src": "" }), [fakePlugin]).stats.computed).toBe(0);
+  });
+
+  it("resolves per file, so files in one directory may resolve the same specifier differently", () => {
+    const perFile: typeof fakePlugin = {
+      ...fakePlugin,
+      createResolver: () => (from) => ({ kind: "internal", path: from === "d/a.src" ? "x.src" : "y.src" }),
+    };
+    const g = buildModuleGraph(snap({ "d/a.src": "import ./q", "d/b.src": "import ./q", "x.src": "", "y.src": "" }), [perFile]);
+    expect(g.edges.map((e) => `${e.from}>${e.to}`)).toEqual(["d/a.src>x.src", "d/b.src>y.src"]);
+  });
+
   it("analyses only files a plugin matches, in sorted order, and records parse errors", () => {
     const g = buildModuleGraph(snap({ "z.src": "!!", "a.src": "import ./z", "README.md": "import ./a" }), [fakePlugin]);
     expect(g.modules).toEqual(["a.src", "z.src"]);

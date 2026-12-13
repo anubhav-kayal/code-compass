@@ -9,7 +9,7 @@
 ```console
 $ npx code-compass check
 ✔ 2,389 files · 6,866 import edges (6,866 resolved · 0 ambiguous · 0 unresolved) · 1.4 s
-  Structure: 14 top-level areas · 20 cycle clusters (largest: 59 modules in packages/core)
+  Structure: 14 top-level areas · 20 cycle clusters (largest: 55 modules in packages/core)
   Inferred layers (from folder graph):  common → core → {platform-*, microservices, websockets} → testing
   No rules configured. Run `code-compass init` to save these layers as rules.
 
@@ -118,6 +118,7 @@ jobs:
 
 | Channel | When | Notes |
 |---|---|---|
+| VS Code extension (Marketplace and Open VSX) | v0.1 | Platform-specific VSIX packages (`vsce package --target`) because oxc ships native N-API binaries; Open VSX covers Cursor, VSCodium and Windsurf (§9) |
 | npm (`code-compass`, `npx`) | v0.1 | oxc and tree-sitter ship prebuilt or WASM, so **no node-gyp**. Check the name is available before launch (17) |
 | GitHub Action (`code-compass/action`) | v0.1 | Node 20/22 action runtime, bundled with `ncc`/`esbuild` |
 | `pipx` / `uvx` shim (`code-compass` on PyPI) | v0.2 | For Python-only teams. A thin wrapper that runs the bundled Node binary, or tells the user to install Node |
@@ -157,3 +158,30 @@ jobs:
 | `npm run lint` fails (no config) | Add a flat config, or remove the script |
 | No lockfile committed | Commit `package-lock.json` |
 | Five services needed | Superseded by the local CLI |
+
+## 9. Editor experience: VS Code (added 2026-12-13)
+
+**Goal:** the same findings as the PR comment, but while the change is being written, before review.
+Built right after the GitHub Action (15, CC-120…CC-128).
+
+**Install to first value:** install the extension → open a trusted git repository → within one cold
+`check` time the status bar shows the summary against the merge-base with the default branch. No
+configuration, no account, no network.
+
+| Surface | Behaviour |
+|---|---|
+| Status bar | "Compass: 1 reversal · 2 new packages", or "No structural changes". Click opens the tree |
+| Problems panel | A diagnostic on the import line: reversals and new cycles as warnings, unresolved imports as info. Related information points at the base evidence (the reverse edges). Quick fixes: *Show why*, *Add to baseline* |
+| "Structural changes" tree | The sections and order of the PR comment; each entry opens its `file:line` |
+| Hover on an import | Resolved target, the barrel chain (`via`), the target's fan-in |
+| Commands | *Compare with ref…*, *Check cycles*, *Show importers of this file*, *Copy PR comment* |
+| Settings | `codeCompass.baseRef`, `codeCompass.depth`, `codeCompass.severity.*`; `compass.json` wins when present |
+| Later (Phase 4) | A webview with the shared viewer (Map, Diff, Impact, Matrix), themed by `--vscode-*` variables |
+
+**Rules for the extension:**
+- Native UI first (Problems, tree views, hovers, status bar); a webview only where a picture is needed.
+- Runs only in trusted workspaces (it runs git and reads repository config); no virtual workspaces.
+- All analysis runs in the language server process; the extension host never parses.
+- Updates on save (debounced), not on every keystroke; unsaved buffers are a later option.
+- Budgets on nest: warm update after a save ≤ 300 ms; server memory ≤ 300 MB.
+

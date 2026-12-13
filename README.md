@@ -6,8 +6,8 @@ in CI, sends no code anywhere, and uses no AI in the analysis: every finding com
 of the import that caused it.
 
 > **Status: pre-alpha.** The engine and the `diff` and `check` commands work for JavaScript and
-> TypeScript. Nothing is published to npm yet, so run it from a clone (below). Python, the GitHub Action
-> and a cache come next. The plan and the measurements behind it are in
+> TypeScript. Nothing is published to npm yet, so run it from a clone (below). Next: engine hardening,
+> the GitHub Action, a VS Code extension, then Python. The plan and the measurements behind it are in
 > [`docs/planning/`](docs/planning/00-index.md).
 
 ## What it does

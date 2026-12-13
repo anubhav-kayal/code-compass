@@ -4,13 +4,13 @@ export const edge = (from: string, to: string, line = 1, text = `import x from '
   from, to, kind: "static", specifier: to, typeOnly: false, span: { line, column: 1, text },
 });
 
-const stats = { modules: 99, imports: 318, internal: 254, external: 125, unresolved: 0, ms: 40 };
+const stats = { modules: 99, imports: 318, internal: 254, external: 125, unresolved: 0, computed: 0, ms: 40 };
 
 /** An empty diff report; pass the sections a test needs. */
 export function report(parts: Partial<DiffReport> = {}): DiffReport {
   return {
     depth: 2, added: [], addedInTests: 0, removed: [], cycles: [], reversals: [], areaEdges: [], removedAreas: [],
-    externals: { added: [], removed: [] }, hubEdges: [], affectedTests: [], unresolved: [], structural: false,
+    externals: { added: [], removed: [] }, hubEdges: [], affectedTests: [], unresolved: [], moved: [], structural: false,
     base: { ref: "main", commit: "1111111111111111111111111111111111111111" },
     head: { ref: "feature", commit: "7f0137d000000000000000000000000000000000" },
     changedFiles: [], stats: { base: stats, head: stats }, ms: 215,

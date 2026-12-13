@@ -1,0 +1,58 @@
+{
+  "fixture": "express",
+  "sha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "modules": 142,
+  "engineEdges": 154,
+  "parseErrors": 0,
+  "listCap": 200,
+  "ms": {
+    "engine": 85,
+    "tsOracle": 61,
+    "esbuildOracle": 130
+  },
+  "ts": {
+    "raw": {
+      "edges": 154,
+      "precision": 1,
+      "recall": 1,
+      "engineOnlyCount": 0,
+      "oracleOnlyCount": 0
+    },
+    "comparable": {
+      "precision": 1,
+      "recall": 1,
+      "excludedEngineOnly": {},
+      "excludedOracleOnly": {},
+      "excluded": {},
+      "unexplainedEngineOnly": 0,
+      "unexplainedOracleOnly": 0
+    },
+    "unexplained": {
+      "engineOnly": [],
+      "oracleOnly": []
+    }
+  },
+  "esbuild": {
+    "raw": {
+      "edges": 154,
+      "precision": 1,
+      "recall": 1,
+      "engineOnlyCount": 0,
+      "oracleOnlyCount": 0
+    },
+    "comparable": {
+      "precision": 1,
+      "recall": 1,
+      "excludedEngineOnly": {},
+      "excludedOracleOnly": {},
+      "excluded": {},
+      "unexplainedEngineOnly": 0,
+      "unexplainedOracleOnly": 0
+    },
+    "unexplained": {
+      "engineOnly": [],
+      "oracleOnly": []
+    },
+    "buildErrors": 0
+  }
+}

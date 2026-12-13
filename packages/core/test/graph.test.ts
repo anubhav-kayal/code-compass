@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { folderOf, reverseReach, shortestPath, stronglyConnected } from "@code-compass/core";
+import { folderOf, pathFinder, reverseReach, shortestPath, stronglyConnected } from "@code-compass/core";
 
 const e = (from: string, to: string, typeOnly = false) => ({ from, to, typeOnly });
 
@@ -65,5 +65,17 @@ describe("folderOf", () => {
 
   it("uses '.' for files at the repository root", () => {
     expect(folderOf("index.ts", 2)).toBe(".");
+  });
+});
+
+describe("pathFinder", () => {
+  it("answers many queries from one adjacency, matching shortestPath", () => {
+    const edges = [e("a", "b"), e("b", "c"), e("a", "c"), e("c", "d"), e("d", "a", true), e("x", "a")];
+    const find = pathFinder(edges);
+    for (const [from, to] of [["a", "d"], ["a", "c"], ["d", "a"], ["x", "d"], ["d", "x"], ["a", "a"]] as const) {
+      expect(find(from, to)).toEqual(shortestPath(edges, from, to));
+    }
+    expect(find("a", "d")).toEqual(["a", "c", "d"]);
+    expect(find("d", "a")).toBeNull();
   });
 });

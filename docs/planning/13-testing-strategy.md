@@ -42,7 +42,8 @@ written by hand. Cases come from the defects measured in 01 and from the competi
 
 | Language | Ground truth | Notes |
 |---|---|---|
-| JS/TS | TypeScript compiler API: `ts.preProcessFile` / AST plus `ts.resolveModuleName` with the repo's tsconfig | Already implemented in `evidence/scripts/parser-accuracy.ts`. Matched 1.0/1.0 against the oxc spike |
+| JS/TS | TypeScript compiler API: `ts.preProcessFile` / AST plus `ts.resolveModuleName` with the repo's tsconfig | Implemented in `scripts/accuracy.ts`. The shipped engine matches it 1.000/1.000 on ky, express and nest |
+| JS/TS runtime (added 2026-12-13) | A runtime resolution oracle for JS fixtures, beside the TypeScript one | The TypeScript resolver shares two blind spots with the engine: it prefers `foo.d.ts` over `foo.js`, and it is case-insensitive on macOS. Disagreements between the two oracles are triaged by hand (CC-113) |
 | Python | `ast` plus an independent resolver (`evidence/scripts/truth_python.py`). **Cross-checked** against a mature graph builder (candidate: grimp, the engine behind import-linter: **[Hypothesis]** that it fits as an oracle; verify licence and behaviour in Phase 1) | Two oracles; disagreements are triaged by hand into the synthetic suite |
 | Go (v2) | `go list -json -deps` | Exact |
 | Precise symbols (later) | SCIP indexers (scip-typescript, scip-python) on fixtures that build | Only for `inferred` symbol-edge precision |
@@ -64,6 +65,8 @@ written by hand. Cases come from the defects measured in 01 and from the competi
 | nest | TS monorepo, workspaces, barrels, 20 cycle clusters |
 | A Vite + React app with `@/` aliases | tsconfig `paths` |
 | A pnpm workspace monorepo | Workspaces and `exports` |
+| A Next.js app | App router, aliases, server/client split |
+| A CommonJS library with sibling `.d.ts` files | Runtime file vs declaration file (CC-106) |
 | flask | Python src layout (crashed v0) |
 | A Django project | Apps, relative imports, settings modules |
 | A FastAPI app | Routers, `Depends` |
@@ -107,6 +110,11 @@ label.
   - `@axe-core/playwright` with zero serious violations;
   - visual snapshots per theme;
   - the report opens offline (no network requests).
+- **Language server and VS Code extension** (CC-121, CC-122):
+  - protocol tests for the server without VS Code (diagnostics, custom requests, incremental updates);
+  - a property test: random edits applied incrementally give the same graph as a cold rebuild;
+  - `@vscode/test-cli` integration tests on a fixture repo on Linux, macOS and Windows;
+  - a smoke test of each platform VSIX before publishing.
 - **MCP:** a contract test that lists tools, calls each one, checks the read-only behaviour and the
   repo-root jail.
 

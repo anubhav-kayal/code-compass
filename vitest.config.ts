@@ -16,5 +16,6 @@ export default defineConfig({
     // macOS writes "._*" AppleDouble files next to every file on exFAT volumes; they are not tests.
     exclude: ["**/node_modules/**", "**/._*"],
     testTimeout: 20_000,
+    setupFiles: ["./vitest.setup.ts"],
   },
 });

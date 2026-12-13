@@ -26,6 +26,30 @@ describe("extractJs imports", () => {
     ]);
   });
 
+  it("records TypeScript import-equals requires, type-only only for `import type`", () => {
+    const facts = imp(`import a = require("./a");\nexport import b = require("./b");\nimport type c = require("./c");`);
+    expect(facts.map((f) => [f.kind, f.specifier, f.names, f.typeOnly])).toEqual([
+      ["require", "./a", null, false],
+      ["require", "./b", null, false],
+      ["require", "./c", null, true],
+    ]);
+  });
+
+  it("counts dynamic imports whose argument is not a static string", () => {
+    const facts = extractJs("a.ts", "import(`./locales/${l}.js`);\nimport(name);\nimport('./ok');");
+    expect(facts.computedImports).toBe(2);
+    expect(facts.imports.map((f) => f.specifier)).toEqual(["./ok"]);
+    expect(extractJs("a.ts", "import('./ok');").computedImports).toBeUndefined();
+  });
+
+  it("lists names imported with an inline type modifier", () => {
+    const [mixed, plain, allType] = imp(`import { type A, b } from "./x";\nimport { c } from "./y";\nimport { type D } from "./z";`);
+    expect(mixed!.typeNames).toEqual(["A"]);
+    expect(plain!.typeNames).toBeUndefined();
+    expect(allType!.typeOnly).toBe(true);
+    expect(allType!.typeNames).toBeUndefined();
+  });
+
   it("gives the line and column of each statement, after non-ASCII text, with the statement text", () => {
     const src = `// ünïcødé 🧭\n\nimport {\n  a,\n  b,\n} from "./multi";\n  const z = require('./r');`;
     const [multi, req] = imp(src);

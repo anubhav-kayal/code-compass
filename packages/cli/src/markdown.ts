@@ -38,6 +38,7 @@ export function renderDiffMarkdown(r: DiffReport, opts: MarkdownOptions = {}): s
     r.reversals.length && plural(r.reversals.length, "layering reversal"),
     newCycles.length && plural(newCycles.length, "new cycle"),
     grown.length && `${plural(grown.length, "cycle")} inside existing clusters`,
+    r.moved.length && plural(r.moved.length, "moved file"),
     r.added.length && plural(r.added.length, "new dependency", "new dependencies"),
     r.externals.added.length && plural(r.externals.added.length, "new package"),
     r.unresolved.length && plural(r.unresolved.length, "unresolved import"),
@@ -54,6 +55,11 @@ export function renderDiffMarkdown(r: DiffReport, opts: MarkdownOptions = {}): s
     out.push(...details(`Existing reverse edges (${reverse.length})`, capped(reverse, limit, (e) => `- ${where(e.from, e.span, r.base.commit)} ${code(e.from)} → ${code(e.to)}`)));
   }
 
+  if (r.moved.length) {
+    const shown = r.moved.slice(0, 3).map((m) => `${code(m.from)} → ${code(m.to)}`).join(", ");
+    out.push("", `${plural(r.moved.length, "file")} moved (edges compared after the move): ${shown}${r.moved.length > 3 ? ", …" : ""}`);
+  }
+
   if (r.cycles.length) {
     out.push("");
     for (const c of r.cycles) {
@@ -65,7 +71,7 @@ export function renderDiffMarkdown(r: DiffReport, opts: MarkdownOptions = {}): s
   if (r.externals.added.length || r.externals.removed.length) {
     out.push("");
     if (r.externals.added.length)
-      out.push(`**New packages:** ${r.externals.added.map((x) => `${code(x.name)} (${plural(x.uses, "import")}, first in ${where(x.first.from, x.first.span)})`).join(", ")}`);
+      out.push(`**New packages:** ${r.externals.added.map((x) => `${code(x.name)} (${plural(x.uses, "import")}, first in ${where(x.first.from, x.first.span)})${x.testOnly ? " (tests/stories only)" : ""}`).join(", ")}`);
     if (r.externals.removed.length) out.push(`No longer imported: ${r.externals.removed.map(code).join(", ")}`);
   }
 

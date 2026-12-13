@@ -1,9 +1,9 @@
 import { buildModuleGraph, type ModuleGraph, type UnresolvedImport } from "./build.js";
 import { diffGraphs, type DiffResult } from "./diff.js";
-import { changedFiles, defaultBaseRef, mergeBase, repoRoot, resolveCommit } from "./git.js";
+import { changedFiles, defaultBaseRef, mergeBase, renamedFiles, repoRoot, resolveCommit } from "./git.js";
 import { stronglyConnected } from "./graph.js";
 import type { LanguagePlugin } from "./ir.js";
-import { gitRefSnapshot, workingTreeSnapshot } from "./snapshot.js";
+import { gitRefSnapshot, workingTreeSnapshot, type Snapshot } from "./snapshot.js";
 
 /** The head value that means "the working tree as it is on disk, uncommitted changes included". */
 export const WORKTREE = "WORKTREE";
@@ -36,13 +36,23 @@ export function runDiff(req: DiffRequest): DiffReport {
   resolveCommit(root, baseRef); // a clear error for a mistyped base, before merge-base
   const baseCommit = mergeBase(root, baseRef, headCommit ?? "HEAD");
 
-  const base = buildModuleGraph(gitRefSnapshot(root, baseCommit, "base"), req.plugins);
-  const headSnapshot = headCommit ? gitRefSnapshot(root, headCommit, "head") : workingTreeSnapshot(root);
-  const head = buildModuleGraph(headSnapshot, req.plugins);
+  const snapshots: Snapshot[] = [];
+  let base: ModuleGraph;
+  let head: ModuleGraph;
+  try {
+    const baseSnapshot = gitRefSnapshot(root, baseCommit, "base");
+    snapshots.push(baseSnapshot);
+    base = buildModuleGraph(baseSnapshot, req.plugins);
+    const headSnapshot = headCommit ? gitRefSnapshot(root, headCommit, "head") : workingTreeSnapshot(root);
+    snapshots.push(headSnapshot);
+    head = buildModuleGraph(headSnapshot, req.plugins);
+  } finally {
+    for (const s of snapshots) s.dispose?.();
+  }
   const changed = changedFiles(root, baseCommit, headCommit);
 
   return {
-    ...diffGraphs(base, head, { changed, depth: req.depth }),
+    ...diffGraphs(base, head, { changed, depth: req.depth, renames: renamedFiles(root, baseCommit, headCommit) }),
     base: { ref: baseRef, commit: baseCommit },
     head: { ref: headRef, commit: headCommit },
     changedFiles: changed,
@@ -65,7 +75,12 @@ export function runCheck(req: { cwd: string; ref?: string; plugins: LanguagePlug
   const root = repoRoot(req.cwd);
   const ref = req.ref ?? WORKTREE;
   const snapshot = ref === WORKTREE ? workingTreeSnapshot(root) : gitRefSnapshot(root, resolveCommit(root, ref), "head");
-  const g = buildModuleGraph(snapshot, req.plugins);
+  let g: ModuleGraph;
+  try {
+    g = buildModuleGraph(snapshot, req.plugins);
+  } finally {
+    snapshot.dispose?.();
+  }
   return {
     snapshot: { ref, commit: snapshot.commit },
     stats: g.stats,

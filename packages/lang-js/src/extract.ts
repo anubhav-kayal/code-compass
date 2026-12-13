@@ -40,14 +40,16 @@ export function extractJs(file: string, source: string): FileFacts {
 
   for (const s of result.module.staticImports) {
     const entries = s.entries;
-    const names = entries.some((e) => e.importName.kind === "NamespaceObject")
-      ? "*"
-      : entries.map((e) => (e.importName.kind === "Default" ? "default" : e.importName.name ?? "default"));
+    const nameOf = (e: (typeof entries)[number]) => (e.importName.kind === "Default" ? "default" : e.importName.name ?? "default");
+    const names = entries.some((e) => e.importName.kind === "NamespaceObject") ? "*" : entries.map(nameOf);
+    const typeOnly = entries.length > 0 && entries.every((e) => e.isType);
+    const typeNames = typeOnly ? [] : entries.filter((e) => e.isType).map(nameOf);
     imports.push({
       specifier: s.moduleRequest.value,
       kind: entries.length ? "static" : "side-effect",
       names,
-      typeOnly: entries.length > 0 && entries.every((e) => e.isType),
+      typeOnly,
+      ...(typeNames.length ? { typeNames } : {}),
       span: spanOf(s.start, s.end),
       offset: s.start,
     });
@@ -82,14 +84,21 @@ export function extractJs(file: string, source: string): FileFacts {
     }
   }
 
+  let computedImports = 0;
   for (const d of result.module.dynamicImports) {
     const spec = literal(source.slice(d.moduleRequest.start, d.moduleRequest.end).trim());
     if (spec !== null) imports.push({ specifier: spec, kind: "dynamic", names: null, typeOnly: false, span: spanOf(d.start, d.end), offset: d.start });
+    else computedImports++;
   }
 
   if (/\brequire\s*\(/.test(source)) {
     // Only walk the AST when the text can contain a require call (most ESM files cannot).
     new Visitor({
+      TSImportEqualsDeclaration(node: any) {
+        const expr = node.moduleReference?.type === "TSExternalModuleReference" ? node.moduleReference.expression : null;
+        if (expr?.type === "Literal" && typeof expr.value === "string")
+          imports.push({ specifier: expr.value, kind: "require", names: null, typeOnly: node.importKind === "type", span: spanOf(node.start, node.end), offset: node.start });
+      },
       CallExpression(node: any) {
         const arg = node.arguments?.[0];
         if (node.callee?.type === "Identifier" && node.callee.name === "require" && node.arguments.length === 1 && arg?.type === "Literal" && typeof arg.value === "string")
@@ -104,5 +113,6 @@ export function extractJs(file: string, source: string): FileFacts {
     reexports: reexports.sort((a, b) => a.offset - b.offset).map(strip),
     exports: [...new Set(exports)],
     parseErrors: result.errors.map((e) => e.message),
+    ...(computedImports ? { computedImports } : {}),
   };
 }

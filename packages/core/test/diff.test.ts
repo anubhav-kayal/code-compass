@@ -6,7 +6,7 @@ function g(...facts: string[]): ModuleGraph {
   const modules = new Set<string>();
   const graph: ModuleGraph = {
     snapshot: { label: "t", commit: null }, modules: [], edges: [], externals: [], unresolved: [], parseErrors: [],
-    stats: { modules: 0, imports: 0, internal: 0, external: 0, unresolved: 0, ms: 0 }, facts: new Map(),
+    stats: { modules: 0, imports: 0, internal: 0, external: 0, unresolved: 0, computed: 0, ms: 0 }, facts: new Map(),
   };
   const span = (text: string) => ({ line: 1, column: 1, text });
   for (const f of facts) {
@@ -85,14 +85,30 @@ describe("diffGraphs inferred layering", () => {
 describe("diffGraphs other sections", () => {
   it("lists packages imported only at the head, with their first use, and packages no longer used", () => {
     const d = diffGraphs(g("a.ts!react", "a.ts!lodash"), g("a.ts!react", "b.ts!zod", "c.ts!zod"), { changed: [] });
-    expect(d.externals.added).toEqual([{ name: "zod", uses: 2, first: expect.objectContaining({ from: "b.ts" }) }]);
+    expect(d.externals.added).toEqual([{ name: "zod", uses: 2, testOnly: false, first: expect.objectContaining({ from: "b.ts" }) }]);
     expect(d.externals.removed).toEqual(["lodash"]);
+  });
+
+  it("marks packages used only from test files", () => {
+    const d = diffGraphs(g(), g("test/a.test.ts!vitest", "src/b.ts!zod", "test/b.test.ts!zod", "test/c.test.ts!msw"), { changed: [] });
+    expect(d.externals.added.map((x) => [x.name, x.testOnly])).toEqual([["msw", true], ["vitest", true], ["zod", false]]);
   });
 
   it("reports added edges into modules with high fan-in", () => {
     const hub = Array.from({ length: 30 }, (_, i) => `m${i}.ts>hub.ts`);
     const d = diffGraphs(g(...hub), g(...hub, "new.ts>hub.ts", "new.ts>m1.ts"), { changed: ["new.ts"] });
     expect(d.hubEdges.map((h) => [edge(h.edge), h.fanIn])).toEqual([["new.ts>hub.ts", 31]]);
+  });
+
+  it("treats Storybook files as non-production: no added or hub edges, and never an affected test", () => {
+    const hub = Array.from({ length: 30 }, (_, i) => `m${i}.ts>hub.ts`);
+    const story = "src/button.stories.tsx";
+    const d = diffGraphs(g(...hub), g(...hub, `${story}>hub.ts`, `${story}!@storybook/react`), { changed: [story] });
+    expect(d.added).toEqual([]);
+    expect(d.addedInTests).toBe(1);
+    expect(d.hubEdges).toEqual([]);
+    expect(d.externals.added.map((x) => [x.name, x.testOnly])).toEqual([["@storybook/react", true]]);
+    expect(d.affectedTests).toEqual([]);
   });
 
   it("finds tests within two import hops of changed modules, plus changed tests", () => {
@@ -109,5 +125,28 @@ describe("diffGraphs other sections", () => {
   it("says whether anything structural changed", () => {
     expect(diffGraphs(g("a.ts>b.ts"), g("a.ts>b.ts", "test/t.test.ts>a.ts"), { changed: [] }).structural).toBe(false);
     expect(diffGraphs(g("a.ts>b.ts"), g("b.ts>a.ts"), { changed: [] }).structural).toBe(true);
+  });
+});
+
+describe("diffGraphs renames", () => {
+  it("compares edges after a move, so a pure move changes nothing but `moved`", () => {
+    const base = g("a/x.ts>a/y.ts", "b/z.ts>a/x.ts", "b/z.ts?./gone");
+    const head = g("a/w.ts>a/y.ts", "b/z.ts>a/w.ts", "b/z.ts?./gone");
+    const d = diffGraphs(base, head, { changed: ["a/w.ts"], renames: new Map([["a/x.ts", "a/w.ts"]]) });
+    expect(d.added).toEqual([]);
+    expect(d.removed).toEqual([]);
+    expect(d.unresolved).toEqual([]);
+    expect([...d.reversals, ...d.areaEdges]).toEqual([]);
+    expect(d.moved).toEqual([{ from: "a/x.ts", to: "a/w.ts" }]);
+    expect(d.structural).toBe(true);
+  });
+
+  it("still reports a layering reversal created by moving a file into another area", () => {
+    const base = g("a/x.ts>a/y.ts", "a/q.ts>c/k.ts");
+    const head = g("c/w.ts>a/y.ts", "a/q.ts>c/k.ts");
+    const d = diffGraphs(base, head, { changed: ["c/w.ts"], renames: new Map([["a/x.ts", "c/w.ts"]]) });
+    expect(d.added).toEqual([]);
+    expect(d.reversals.map((r) => `${edge(r.edge)} ${r.fromFolder}>${r.toFolder}`)).toEqual(["c/w.ts>a/y.ts c>a"]);
+    expect(d.areaEdges).toEqual([]);
   });
 });

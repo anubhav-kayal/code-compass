@@ -73,26 +73,33 @@ export function stronglyConnected(nodes: Iterable<string>, edges: Iterable<Graph
   return out.sort((a, b) => b.length - a.length || (a[0]! < b[0]! ? -1 : 1));
 }
 
-/** Shortest runtime import path from `from` to `to` (inclusive), or null. Breadth-first, deterministic. */
-export function shortestPath(edges: Iterable<GraphEdge>, from: string, to: string): string[] | null {
+/** Builds the runtime adjacency once and returns a shortest-path query: breadth-first, deterministic, inclusive of both ends, null when unreachable. */
+export function pathFinder(edges: Iterable<GraphEdge>): (from: string, to: string) => string[] | null {
   const adj = runtimeAdjacency(edges);
-  const prev = new Map<string, string | null>([[from, null]]);
-  const queue = [from];
-  for (let head = 0; head < queue.length; head++) {
-    const n = queue[head]!;
-    if (n === to) {
-      const path = [n];
-      for (let p = prev.get(n); p != null; p = prev.get(p)) path.unshift(p);
-      return path;
-    }
-    for (const m of adj.get(n) ?? []) {
-      if (!prev.has(m)) {
-        prev.set(m, n);
-        queue.push(m);
+  return (from, to) => {
+    const prev = new Map<string, string | null>([[from, null]]);
+    const queue = [from];
+    for (let head = 0; head < queue.length; head++) {
+      const n = queue[head]!;
+      if (n === to) {
+        const path = [n];
+        for (let p = prev.get(n); p != null; p = prev.get(p)) path.unshift(p);
+        return path;
+      }
+      for (const m of adj.get(n) ?? []) {
+        if (!prev.has(m)) {
+          prev.set(m, n);
+          queue.push(m);
+        }
       }
     }
-  }
-  return null;
+    return null;
+  };
+}
+
+/** Shortest runtime import path from `from` to `to` (inclusive), or null. */
+export function shortestPath(edges: Iterable<GraphEdge>, from: string, to: string): string[] | null {
+  return pathFinder(edges)(from, to);
 }
 
 /** Modules that import any of `start`, directly or within `maxHops` steps. The start modules are excluded. */

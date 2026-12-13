@@ -1,0 +1,401 @@
+{
+  "fixture": "bulletproof-react",
+  "sha": "9506629ed003a561c6627735480cce4994244bb4",
+  "modules": 440,
+  "engineEdges": 984,
+  "parseErrors": 0,
+  "listCap": 200,
+  "ms": {
+    "engine": 134,
+    "tsOracle": 143,
+    "esbuildOracle": 699
+  },
+  "ts": {
+    "raw": {
+      "edges": 981,
+      "precision": 0.9969512195121951,
+      "recall": 1,
+      "engineOnlyCount": 3,
+      "oracleOnlyCount": 0
+    },
+    "comparable": {
+      "precision": 0.9969512195121951,
+      "recall": 1,
+      "excludedEngineOnly": {},
+      "excludedOracleOnly": {},
+      "excluded": {},
+      "unexplainedEngineOnly": 3,
+      "unexplainedOracleOnly": 0
+    },
+    "unexplained": {
+      "engineOnly": [
+        {
+          "edge": "apps/nextjs-app/plopfile.cjs>apps/nextjs-app/generators/component/index.cjs",
+          "specifier": "./generators/component/index",
+          "kind": "require",
+          "typeOnly": false
+        },
+        {
+          "edge": "apps/nextjs-pages/plopfile.cjs>apps/nextjs-pages/generators/component/index.cjs",
+          "specifier": "./generators/component/index",
+          "kind": "require",
+          "typeOnly": false
+        },
+        {
+          "edge": "apps/react-vite/plopfile.cjs>apps/react-vite/generators/component/index.cjs",
+          "specifier": "./generators/component/index",
+          "kind": "require",
+          "typeOnly": false
+        }
+      ],
+      "oracleOnly": []
+    }
+  },
+  "esbuild": {
+    "raw": {
+      "edges": 906,
+      "precision": 0.9207317073170732,
+      "recall": 1,
+      "engineOnlyCount": 78,
+      "oracleOnlyCount": 0
+    },
+    "comparable": {
+      "precision": 0.9966996699669967,
+      "recall": 1,
+      "excludedEngineOnly": {
+        "erased-unused-or-type-used": 75
+      },
+      "excludedOracleOnly": {},
+      "excluded": {
+        "engine-only:erased-unused-or-type-used": [
+          {
+            "edge": "apps/nextjs-app/src/components/ui/table/table.tsx>apps/nextjs-app/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/auth/components/register-form.tsx>apps/nextjs-app/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/comments/api/create-comment.ts>apps/nextjs-app/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/comments/api/create-comment.ts>apps/nextjs-app/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/comments/api/delete-comment.ts>apps/nextjs-app/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/comments/api/get-comments.ts>apps/nextjs-app/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/comments/api/get-comments.ts>apps/nextjs-app/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/discussions/api/create-discussion.ts>apps/nextjs-app/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/discussions/api/create-discussion.ts>apps/nextjs-app/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/discussions/api/delete-discussion.ts>apps/nextjs-app/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/discussions/api/get-discussion.ts>apps/nextjs-app/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/discussions/api/get-discussion.ts>apps/nextjs-app/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/discussions/api/get-discussions.ts>apps/nextjs-app/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/discussions/api/get-discussions.ts>apps/nextjs-app/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/discussions/api/update-discussion.ts>apps/nextjs-app/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/discussions/api/update-discussion.ts>apps/nextjs-app/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/teams/api/get-teams.ts>apps/nextjs-app/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/teams/api/get-teams.ts>apps/nextjs-app/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/users/api/delete-user.ts>apps/nextjs-app/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/users/api/get-users.ts>apps/nextjs-app/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/users/api/get-users.ts>apps/nextjs-app/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-app/src/features/users/api/update-profile.ts>apps/nextjs-app/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-app/src/lib/__tests__/authorization.test.tsx>apps/nextjs-app/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-app/src/lib/auth.tsx>apps/nextjs-app/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-app/src/lib/authorization.ts>apps/nextjs-app/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/components/ui/table/table.tsx>apps/nextjs-pages/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/auth/components/register-form.tsx>apps/nextjs-pages/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/comments/api/create-comment.ts>apps/nextjs-pages/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/comments/api/create-comment.ts>apps/nextjs-pages/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/comments/api/delete-comment.ts>apps/nextjs-pages/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/comments/api/get-comments.ts>apps/nextjs-pages/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/comments/api/get-comments.ts>apps/nextjs-pages/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/comments/components/comments-list.tsx>apps/nextjs-pages/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/discussions/api/create-discussion.ts>apps/nextjs-pages/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/discussions/api/create-discussion.ts>apps/nextjs-pages/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/discussions/api/delete-discussion.ts>apps/nextjs-pages/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/discussions/api/get-discussion.ts>apps/nextjs-pages/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/discussions/api/get-discussion.ts>apps/nextjs-pages/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/discussions/api/get-discussions.ts>apps/nextjs-pages/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/discussions/api/get-discussions.ts>apps/nextjs-pages/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/discussions/api/update-discussion.ts>apps/nextjs-pages/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/discussions/api/update-discussion.ts>apps/nextjs-pages/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/teams/api/get-teams.ts>apps/nextjs-pages/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/teams/api/get-teams.ts>apps/nextjs-pages/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/users/api/delete-user.ts>apps/nextjs-pages/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/users/api/get-users.ts>apps/nextjs-pages/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/users/api/get-users.ts>apps/nextjs-pages/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/features/users/api/update-profile.ts>apps/nextjs-pages/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/lib/auth.tsx>apps/nextjs-pages/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/nextjs-pages/src/lib/authorization.tsx>apps/nextjs-pages/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/react-vite/src/components/ui/table/table.tsx>apps/react-vite/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/react-vite/src/features/auth/components/register-form.tsx>apps/react-vite/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/react-vite/src/features/comments/api/create-comment.ts>apps/react-vite/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/react-vite/src/features/comments/api/create-comment.ts>apps/react-vite/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/react-vite/src/features/comments/api/delete-comment.ts>apps/react-vite/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/react-vite/src/features/comments/api/get-comments.ts>apps/react-vite/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/react-vite/src/features/comments/api/get-comments.ts>apps/react-vite/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/react-vite/src/features/comments/components/comments-list.tsx>apps/react-vite/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/react-vite/src/features/discussions/api/create-discussion.ts>apps/react-vite/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/react-vite/src/features/discussions/api/create-discussion.ts>apps/react-vite/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/react-vite/src/features/discussions/api/delete-discussion.ts>apps/react-vite/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/react-vite/src/features/discussions/api/get-discussion.ts>apps/react-vite/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/react-vite/src/features/discussions/api/get-discussion.ts>apps/react-vite/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/react-vite/src/features/discussions/api/get-discussions.ts>apps/react-vite/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/react-vite/src/features/discussions/api/get-discussions.ts>apps/react-vite/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/react-vite/src/features/discussions/api/update-discussion.ts>apps/react-vite/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/react-vite/src/features/discussions/api/update-discussion.ts>apps/react-vite/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/react-vite/src/features/teams/api/get-teams.ts>apps/react-vite/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/react-vite/src/features/teams/api/get-teams.ts>apps/react-vite/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/react-vite/src/features/users/api/delete-user.ts>apps/react-vite/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/react-vite/src/features/users/api/get-users.ts>apps/react-vite/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/react-vite/src/features/users/api/get-users.ts>apps/react-vite/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/react-vite/src/features/users/api/update-profile.ts>apps/react-vite/src/lib/react-query.ts",
+            "specifier": "@/lib/react-query"
+          },
+          {
+            "edge": "apps/react-vite/src/lib/auth.tsx>apps/react-vite/src/types/api.ts",
+            "specifier": "@/types/api"
+          },
+          {
+            "edge": "apps/react-vite/src/lib/authorization.tsx>apps/react-vite/src/types/api.ts",
+            "specifier": "@/types/api"
+          }
+        ]
+      },
+      "unexplainedEngineOnly": 3,
+      "unexplainedOracleOnly": 0
+    },
+    "unexplained": {
+      "engineOnly": [
+        {
+          "edge": "apps/nextjs-app/plopfile.cjs>apps/nextjs-app/generators/component/index.cjs",
+          "specifier": "./generators/component/index",
+          "kind": "require",
+          "typeOnly": false
+        },
+        {
+          "edge": "apps/nextjs-pages/plopfile.cjs>apps/nextjs-pages/generators/component/index.cjs",
+          "specifier": "./generators/component/index",
+          "kind": "require",
+          "typeOnly": false
+        },
+        {
+          "edge": "apps/react-vite/plopfile.cjs>apps/react-vite/generators/component/index.cjs",
+          "specifier": "./generators/component/index",
+          "kind": "require",
+          "typeOnly": false
+        }
+      ],
+      "oracleOnly": []
+    },
+    "buildErrors": 3
+  }
+}

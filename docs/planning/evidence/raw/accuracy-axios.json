@@ -1,0 +1,286 @@
+{
+  "fixture": "axios",
+  "sha": "26fd9fd43a0c8690341a4254abcd60649c27e9c2",
+  "modules": 288,
+  "engineEdges": 408,
+  "parseErrors": 0,
+  "listCap": 200,
+  "ms": {
+    "engine": 66,
+    "tsOracle": 148,
+    "esbuildOracle": 308
+  },
+  "ts": {
+    "raw": {
+      "edges": 353,
+      "precision": 0.8651960784313726,
+      "recall": 1,
+      "engineOnlyCount": 55,
+      "oracleOnlyCount": 0
+    },
+    "comparable": {
+      "precision": 1,
+      "recall": 1,
+      "excludedEngineOnly": {
+        "workspace-or-self-reference": 6,
+        "declaration-sibling": 49
+      },
+      "excludedOracleOnly": {},
+      "excluded": {
+        "engine-only:workspace-or-self-reference": [
+          {
+            "edge": "examples/network_enhanced.js>index.js",
+            "specifier": "axios"
+          },
+          {
+            "edge": "tests/smoke/deno/tests/cancel.smoke.test.ts>index.js",
+            "specifier": "axios"
+          },
+          {
+            "edge": "tests/smoke/deno/tests/error.smoke.test.ts>index.js",
+            "specifier": "axios"
+          },
+          {
+            "edge": "tests/smoke/deno/tests/fetch.smoke.test.ts>index.js",
+            "specifier": "axios"
+          },
+          {
+            "edge": "tests/smoke/deno/tests/headers.smoke.test.ts>index.js",
+            "specifier": "axios"
+          },
+          {
+            "edge": "tests/smoke/deno/tests/import.smoke.test.ts>index.js",
+            "specifier": "axios"
+          }
+        ],
+        "engine-only:declaration-sibling": [
+          {
+            "edge": "sandbox/client.js>index.js",
+            "specifier": "../index.js"
+          },
+          {
+            "edge": "scripts/axios-build-instance.js>index.js",
+            "specifier": "../index.js"
+          },
+          {
+            "edge": "tests/browser/adapter.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/basicAuth.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/cancel.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/defaults.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/errorStack.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/fetchCache.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/fetchHeaders.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/fetchResponseErrors.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/formdata.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/headers.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/instance.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/interceptors.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/options.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/progress.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/promise.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/requestUrl.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/requests.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/responseDuration.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/transform.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/xsrf.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/browser/xsrfCookieStore.browser.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/setup/formBodyLengthCases.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/unit/adapters/basicAuth.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/adapters/bodyLength.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/adapters/cancellationLifecycle.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/adapters/dataURLProtocol.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/adapters/directAgent.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/adapters/errorDetails.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/adapters/fetch.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/adapters/fetchStreamCleanup.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/adapters/http.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/adapters/http2Session.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/adapters/responseDuration.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/adapters/routingConsistency.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/adapters/runtimeConsistency.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/adapters/xhr.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/api.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/unit/axios.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/unit/core/Axios.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/core/dispatchRequest.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/core/mergeConfig.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/core/paramsMerge.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/helpers/proxyFromEnv.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/helpers/requestConsistency.test.js>index.js",
+            "specifier": "../../../index.js"
+          },
+          {
+            "edge": "tests/unit/prototypePollution.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/unit/query.test.js>index.js",
+            "specifier": "../../index.js"
+          },
+          {
+            "edge": "tests/unit/regression.test.js>index.js",
+            "specifier": "../../index.js"
+          }
+        ]
+      },
+      "unexplainedEngineOnly": 0,
+      "unexplainedOracleOnly": 0
+    },
+    "unexplained": {
+      "engineOnly": [],
+      "oracleOnly": []
+    }
+  },
+  "esbuild": {
+    "raw": {
+      "edges": 408,
+      "precision": 1,
+      "recall": 1,
+      "engineOnlyCount": 0,
+      "oracleOnlyCount": 0
+    },
+    "comparable": {
+      "precision": 1,
+      "recall": 1,
+      "excludedEngineOnly": {},
+      "excludedOracleOnly": {},
+      "excluded": {},
+      "unexplainedEngineOnly": 0,
+      "unexplainedOracleOnly": 0
+    },
+    "unexplained": {
+      "engineOnly": [],
+      "oracleOnly": []
+    },
+    "buildErrors": 5
+  }
+}

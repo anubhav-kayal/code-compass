@@ -1,6 +1,9 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { gitCommonDir, repoRoot, resolveCommit, runGit } from "./git.js";
+import { acquireLock } from "./lock.js";
+import { gitCommonDir, repoRoot, resolveCommit, runGit, UsageError } from "./git.js";
 
 /** Files above this size are skipped: they are almost always generated or vendored. */
 export const MAX_FILE_BYTES = 2_000_000;
@@ -18,6 +21,8 @@ export interface Snapshot {
   files: string[];
   /** File content as UTF-8, or null for binary, missing, symlinked or oversized files. */
   read(file: string): string | null;
+  /** Releases what the snapshot holds (the snapshot slot's lock). Safe to call more than once. */
+  dispose?(): void;
 }
 
 function usable(root: string, rel: string): boolean {
@@ -55,21 +60,91 @@ export function workingTreeSnapshot(cwd: string): Snapshot {
   return makeSnapshot("working tree", root, null, lsFiles(root, ["--cached", "--others", "--exclude-standard"]));
 }
 
+/** Per-user cache root: CODE_COMPASS_CACHE, else the platform's conventional cache directory. */
+function cacheRoot(): string {
+  const env = process.env;
+  if (env.CODE_COMPASS_CACHE) return path.resolve(env.CODE_COMPASS_CACHE);
+  if (process.platform === "win32") return path.join(env.LOCALAPPDATA ?? path.join(os.homedir(), "AppData", "Local"), "code-compass");
+  if (process.platform === "darwin") return path.join(os.homedir(), "Library", "Caches", "code-compass");
+  return path.join(env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"), "code-compass");
+}
+
+/** Worktrees earlier versions kept inside the git directory: removed once (the marker is written only when that succeeded). */
+export function removeLegacySnapshots(repo: string, commonDir: string, marker: string, remove: (dir: string) => void = (dir) => fs.rmSync(dir, { recursive: true, force: true })): void {
+  if (fs.existsSync(marker)) return;
+  const legacy = path.join(commonDir, "code-compass", "snapshots");
+  try {
+    let slots: string[] = [];
+    try {
+      slots = fs.readdirSync(legacy);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+    }
+    for (const slot of slots) {
+      try {
+        runGit(repo, ["worktree", "remove", "--force", path.join(legacy, slot)]);
+      } catch {
+        // not a registered worktree any more
+      }
+    }
+    if (slots.length) {
+      try {
+        runGit(repo, ["worktree", "prune"]);
+      } catch {
+        // best effort
+      }
+      remove(path.join(commonDir, "code-compass"));
+    }
+    fs.writeFileSync(marker, "");
+  } catch {
+    // retried on the next run
+  }
+}
+
 /**
- * The files of a commit, checked out into a reusable detached worktree under `.git/code-compass/`, so the
- * user's working tree and `git status` are never touched. `slot` names the worktree (e.g. "base").
+ * The files of a commit, checked out into a reusable detached worktree in the per-user cache (outside the
+ * repository, so tools that look for config in parent directories never see the working tree). The user's
+ * working tree and `git status` are never touched. `slot` names the worktree (e.g. "base").
+ * Git hooks and LFS filters (even a configured but uninstalled one) are disabled for the checkout.
  */
 export function gitRefSnapshot(cwd: string, ref: string, slot: string): Snapshot {
   const root = repoRoot(cwd);
   const commit = resolveCommit(root, ref);
-  const dir = path.join(gitCommonDir(root), "code-compass", "snapshots", slot);
-  if (fs.existsSync(path.join(dir, ".git"))) {
-    runGit(dir, ["checkout", "-q", "--detach", "--force", commit]);
-  } else {
+  const cache = cacheRoot();
+  const commonDir = gitCommonDir(root);
+  const key = crypto.createHash("sha256").update(fs.realpathSync(commonDir)).digest("hex").slice(0, 16);
+  const dir = path.join(cache, "snapshots", key, slot);
+  const noHooks = path.join(cache, "no-hooks");
+  fs.mkdirSync(noHooks, { recursive: true });
+  fs.mkdirSync(path.dirname(dir), { recursive: true });
+  const timeoutMs = process.env.CODE_COMPASS_LOCK_TIMEOUT_MS ? Number(process.env.CODE_COMPASS_LOCK_TIMEOUT_MS) : undefined;
+  const release = acquireLock(`${dir}.lock`, {
+    timeoutMs,
+    onTimeout: () => new UsageError("Another code-compass run is using this repository's snapshot.", "Retry when it finishes."),
+  });
+  try {
+    removeLegacySnapshots(root, commonDir, path.join(cache, `legacy-cleaned-${key}`));
+    return checkoutSlot(root, dir, noHooks, commit, ref, release);
+  } catch (err) {
+    release();
+    throw err;
+  }
+}
+
+function checkoutSlot(root: string, dir: string, noHooks: string, commit: string, ref: string, release: () => void): Snapshot {
+  const git = ["-c", `core.hooksPath=${noHooks}`, "-c", "filter.lfs.smudge=", "-c", "filter.lfs.process=", "-c", "filter.lfs.required=false"];
+  const opts = { env: { GIT_LFS_SKIP_SMUDGE: "1" } };
+  const create = () => {
     fs.rmSync(dir, { recursive: true, force: true });
     runGit(root, ["worktree", "prune"]);
-    fs.mkdirSync(path.dirname(dir), { recursive: true });
-    runGit(root, ["worktree", "add", "-q", "--detach", "--force", dir, commit]);
-  }
-  return makeSnapshot(ref, fs.realpathSync(dir), commit, lsFiles(dir, []));
+    runGit(root, [...git, "worktree", "add", "-q", "--detach", "--force", dir, commit], opts);
+  };
+  if (fs.existsSync(path.join(dir, ".git"))) {
+    try {
+      runGit(dir, [...git, "checkout", "-q", "--detach", "--force", commit], opts);
+    } catch {
+      create(); // the slot's worktree vanished with a deleted or re-cloned repository
+    }
+  } else create();
+  return { ...makeSnapshot(ref, fs.realpathSync(dir), commit, lsFiles(dir, [])), dispose: release };
 }

@@ -16,6 +16,17 @@ describe("renderDiffTerminal", () => {
     expect(out).not.toContain("\u001b[");
   });
 
+  it("notes moved files", () => {
+    const out = renderDiffTerminal(report({ structural: true, moved: [{ from: "old/a.ts", to: "new/a.ts" }] }), plain);
+    expect(out).toContain("1 file moved (edges compared after the move): old/a.ts → new/a.ts");
+  });
+
+  it("marks packages used only by tests", () => {
+    const first = { from: "test/a.test.ts", name: "vitest", span: { line: 1, column: 1, text: "" } };
+    const out = renderDiffTerminal(report({ structural: true, externals: { added: [{ name: "vitest", uses: 1, testOnly: true, first }], removed: [] } }), plain);
+    expect(out).toContain("vitest (1 import, first in test/a.test.ts:1) (tests/stories only)");
+  });
+
   it("says so when nothing structural changed", () => {
     expect(renderDiffTerminal(report(), plain)).toContain("No structural changes.");
   });

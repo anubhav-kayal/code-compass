@@ -1,0 +1,239 @@
+{
+  "fixture": "ky",
+  "sha": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+  "modules": 99,
+  "engineEdges": 185,
+  "parseErrors": 0,
+  "listCap": 200,
+  "ms": {
+    "engine": 30,
+    "tsOracle": 132,
+    "esbuildOracle": 161
+  },
+  "ts": {
+    "raw": {
+      "edges": 185,
+      "precision": 1,
+      "recall": 1,
+      "engineOnlyCount": 0,
+      "oracleOnlyCount": 0
+    },
+    "comparable": {
+      "precision": 1,
+      "recall": 1,
+      "excludedEngineOnly": {},
+      "excludedOracleOnly": {},
+      "excluded": {},
+      "unexplainedEngineOnly": 0,
+      "unexplainedOracleOnly": 0
+    },
+    "unexplained": {
+      "engineOnly": [],
+      "oracleOnly": []
+    }
+  },
+  "esbuild": {
+    "raw": {
+      "edges": 141,
+      "precision": 0.7621621621621621,
+      "recall": 1,
+      "engineOnlyCount": 44,
+      "oracleOnlyCount": 0
+    },
+    "comparable": {
+      "precision": 1,
+      "recall": 1,
+      "excludedEngineOnly": {
+        "erased-type-only": 44
+      },
+      "excludedOracleOnly": {},
+      "excluded": {
+        "engine-only:erased-type-only": [
+          {
+            "edge": "source/core/Ky.ts>source/types/ResponsePromise.ts",
+            "specifier": "../types/ResponsePromise.js"
+          },
+          {
+            "edge": "source/core/Ky.ts>source/types/options.ts",
+            "specifier": "../types/options.js"
+          },
+          {
+            "edge": "source/core/Ky.ts>source/types/standard-schema.ts",
+            "specifier": "../types/standard-schema.js"
+          },
+          {
+            "edge": "source/core/constants.ts>source/types/options.ts",
+            "specifier": "../types/options.js"
+          },
+          {
+            "edge": "source/errors/ForceRetryError.ts>source/core/constants.ts",
+            "specifier": "../core/constants.js"
+          },
+          {
+            "edge": "source/errors/HTTPError.ts>source/types/options.ts",
+            "specifier": "../types/options.js"
+          },
+          {
+            "edge": "source/errors/HTTPError.ts>source/types/request.ts",
+            "specifier": "../types/request.js"
+          },
+          {
+            "edge": "source/errors/HTTPError.ts>source/types/response.ts",
+            "specifier": "../types/response.js"
+          },
+          {
+            "edge": "source/errors/NetworkError.ts>source/types/request.ts",
+            "specifier": "../types/request.js"
+          },
+          {
+            "edge": "source/errors/ResponseSizeError.ts>source/types/request.ts",
+            "specifier": "../types/request.js"
+          },
+          {
+            "edge": "source/errors/SchemaValidationError.ts>source/types/standard-schema.ts",
+            "specifier": "../types/standard-schema.js"
+          },
+          {
+            "edge": "source/errors/TimeoutError.ts>source/types/request.ts",
+            "specifier": "../types/request.js"
+          },
+          {
+            "edge": "source/index.ts>source/types/ResponsePromise.ts",
+            "specifier": "./types/ResponsePromise.js"
+          },
+          {
+            "edge": "source/index.ts>source/types/hooks.ts",
+            "specifier": "./types/hooks.js"
+          },
+          {
+            "edge": "source/index.ts>source/types/ky.ts",
+            "specifier": "./types/ky.js"
+          },
+          {
+            "edge": "source/index.ts>source/types/options.ts",
+            "specifier": "./types/options.js"
+          },
+          {
+            "edge": "source/index.ts>source/types/request.ts",
+            "specifier": "./types/request.js"
+          },
+          {
+            "edge": "source/index.ts>source/types/response.ts",
+            "specifier": "./types/response.js"
+          },
+          {
+            "edge": "source/index.ts>source/types/standard-schema.ts",
+            "specifier": "./types/standard-schema.js"
+          },
+          {
+            "edge": "source/index.ts>source/utils/types.ts",
+            "specifier": "./utils/types.js"
+          },
+          {
+            "edge": "source/types/ResponsePromise.ts>source/types/response.ts",
+            "specifier": "./response.js"
+          },
+          {
+            "edge": "source/types/ResponsePromise.ts>source/types/standard-schema.ts",
+            "specifier": "./standard-schema.js"
+          },
+          {
+            "edge": "source/types/hooks.ts>source/core/constants.ts",
+            "specifier": "../core/constants.js"
+          },
+          {
+            "edge": "source/types/hooks.ts>source/index.ts",
+            "specifier": "../index.js"
+          },
+          {
+            "edge": "source/types/hooks.ts>source/types/options.ts",
+            "specifier": "./options.js"
+          },
+          {
+            "edge": "source/types/ky.ts>source/core/constants.ts",
+            "specifier": "../core/constants.js"
+          },
+          {
+            "edge": "source/types/ky.ts>source/types/ResponsePromise.ts",
+            "specifier": "./ResponsePromise.js"
+          },
+          {
+            "edge": "source/types/ky.ts>source/types/options.ts",
+            "specifier": "./options.js"
+          },
+          {
+            "edge": "source/types/options.ts>source/types/common.ts",
+            "specifier": "./common.js"
+          },
+          {
+            "edge": "source/types/options.ts>source/types/hooks.ts",
+            "specifier": "./hooks.js"
+          },
+          {
+            "edge": "source/types/options.ts>source/types/retry.ts",
+            "specifier": "./retry.js"
+          },
+          {
+            "edge": "source/types/retry.ts>source/types/options.ts",
+            "specifier": "./options.js"
+          },
+          {
+            "edge": "source/utils/body.ts>source/types/options.ts",
+            "specifier": "../types/options.js"
+          },
+          {
+            "edge": "source/utils/delay.ts>source/types/options.ts",
+            "specifier": "../types/options.js"
+          },
+          {
+            "edge": "source/utils/merge.ts>source/types/hooks.ts",
+            "specifier": "../types/hooks.js"
+          },
+          {
+            "edge": "source/utils/merge.ts>source/types/options.ts",
+            "specifier": "../types/options.js"
+          },
+          {
+            "edge": "source/utils/normalize.ts>source/types/options.ts",
+            "specifier": "../types/options.js"
+          },
+          {
+            "edge": "source/utils/normalize.ts>source/types/retry.ts",
+            "specifier": "../types/retry.js"
+          },
+          {
+            "edge": "source/utils/options.ts>source/types/options.ts",
+            "specifier": "../types/options.js"
+          },
+          {
+            "edge": "source/utils/timeout.ts>source/types/options.ts",
+            "specifier": "../types/options.js"
+          },
+          {
+            "edge": "source/utils/type-guards.ts>source/errors/KyError.ts",
+            "specifier": "../errors/KyError.js"
+          },
+          {
+            "edge": "test/browser.ts>source/index.ts",
+            "specifier": "../source/index.js"
+          },
+          {
+            "edge": "test/hooks.ts>source/types/options.ts",
+            "specifier": "../source/types/options.js"
+          },
+          {
+            "edge": "test/http-error.ts>source/utils/types.ts",
+            "specifier": "../source/utils/types.js"
+          }
+        ]
+      },
+      "unexplainedEngineOnly": 0,
+      "unexplainedOracleOnly": 0
+    },
+    "unexplained": {
+      "engineOnly": [],
+      "oracleOnly": []
+    },
+    "buildErrors": 3
+  }
+}

@@ -19,6 +19,9 @@
 | R-10 | **Performance on very large monorepos** (> 50k files) | L | M | Bench on VS Code-class repos | Path filters; worker pool; incremental resolution later (11) |
 | R-11 | **Over-trust:** users treat "likely affected tests" as complete and skip tests | M | M | Bug reports after skipped tests | Label "likely"; publish recall; never suggest skipping CI |
 | R-12 | **Licence compatibility of UI dependencies**: `elkjs` is EPL-2.0 OR GPL-3.0-or-later | M | L | Licence scan in CI | Prefer MIT layout (`@dagrejs/dagre`) for the default layered layout; if ELK is used, ship it unmodified as a separate module and comply with EPL-2.0 notice requirements (legal check before release) |
+| R-14 | **Native modules per platform** in the VS Code extension: oxc ships N-API binaries, so one VSIX per target is needed | M | M | Install failures on a platform | `vsce package --target` per platform in CI; smoke-test each VSIX; WASM builds as a fallback |
+| R-15 | **Two stores to maintain** (Marketplace and Open VSX) and editor API churn | M | L | Failed publishes; deprecation notices | Publish both from one CI job; pin `engines.vscode`; keep the extension thin (logic lives in the LSP server) |
+| R-16 | **Editor performance**: a slow analysis makes the editor feel broken | M | H | Update after save > 300 ms on nest; user reports | Analysis in a separate server process; incremental head graph; debounce on save |
 | R-13 | **No direct user research** (D-12). Evidence from public behaviour misses motivation, buying blockers and private-repo teams | M | M | Alpha reactions disagree with the replay (E2 vs E6) | Six evidence sources (18 §4); measure behaviour, not opinion; revisit if interviews become possible |
 
 ## 2. Assumptions
@@ -28,7 +31,7 @@
 | A-1 | Structural regressions in PRs are common enough to matter | **Partly measured.** 13% of commits in nest and ky change production edges; 1 reversal in 121 commits (10 §8) | Labelled PR set across 5 repos (CC-047) |
 | A-2 | Developers will act on a PR comment about structure | Unvalidated | Retrospective replay later-fixed rate (18 §4 E2); manual review comments (E1); alpha reactions (E6) |
 | A-3 | Mixed JS/TS + Python repos are a meaningful segment | Unvalidated **[Hypothesis]** | Language sample of 1,000 public repos (18 §4 E3); GitHub search counts for repos with both `package.json` and `pyproject.toml` |
-| A-4 | oxc resolution matches compiler truth on modern TS | **Measured** 1.000/1.000 on 7,204 edges (ky, express, nest) | Keep it in CI on more fixtures (aliases, pnpm) |
+| A-4 | oxc resolution matches compiler truth on modern TS | **Measured** 1.000/1.000 on 7,205 edges (ky, express, nest) with the shipped engine. A 2026-12-13 code review found cases the TypeScript oracle cannot reveal (CC-100…CC-111) | Wider fixtures plus a runtime oracle (CC-112, CC-113) |
 | A-5 | Local-first and no telemetry is an adoption advantage | Judgement, consistent with category leaders (03 §7) | Launch feedback; issues |
 | A-6 | Engineering time is not the binding constraint (your instruction) | Given | — |
 | A-7 | No current users depend on the v0 web app | **Confirmed by you** (2026-12-10): no users | — |
@@ -49,6 +52,8 @@
 | D-9 | **No LLM in the analysis path** | Proposed | Determinism, CI gating, trust | After v1.0, an opt-in local summary may be considered (09 #32) |
 | D-10 | **Viewer stack:** React + React Flow (MIT) for the folder map; canvas for the DSM; Sigma.js (MIT) only for very large overviews; layout via dagre (MIT) by default | Proposed | Licences checked on npm 2026-12-10 (React Flow `@xyflow/react` 13.0.3 MIT; sigma 4.0.6 MIT; elkjs 0.12.2 EPL-2.0/GPL-3.0); React Flow docs show sub-flows (`parentId`) and dagre/elk layouts | Layout quality issues → evaluate ELK with legal review (R-12) |
 | D-11 | **Out of scope:** config/env/secrets/infra intelligence; hosted SaaS; accounts | Decided | Sibling product; no demand evidence (05 §5) | — |
+| D-13 | **VS Code extension** as a first-class surface, built right after the GitHub Action and before Python; an LSP server plus a thin client; Marketplace and Open VSX | **Decided** (you, 2026-12-13) | Developers see structural changes while writing, not only at review; LSP keeps other editors open | Extension usage far below Action usage after the alpha |
+| D-14 | **UI style: GitHub-native** (simple, classic, clean): Primer-like tokens, system fonts, underline tabs, boxes and tables; the editor's own theme inside VS Code. Replaces the Linear-style choice of 2026-12-10 | **Decided** (you, 2026-12-13) | The UI should look at home where it is seen: GitHub PRs and VS Code (19 §5) | — |
 | D-12 | **No interviews.** Demand evidence comes from public behaviour, a retrospective replay, dogfooding and alpha reactions (18 §4) | **Decided** (you, 2026-12-10) | Interviews are not available | Interviews become possible |
 
 ## 4. Open questions
