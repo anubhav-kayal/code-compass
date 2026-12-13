@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import os from "node:os";
 import { gitCommonDir, gitRefSnapshot, UsageError, workingTreeSnapshot } from "@code-compass/core";
+import { removeLegacySnapshots } from "../src/snapshot.js";
 import { commit, git, makeRepo, writeFiles } from "./helpers.js";
 
 describe("workingTreeSnapshot", () => {
@@ -133,5 +134,33 @@ describe("gitRefSnapshot", () => {
   it("fails clearly for an unknown ref", () => {
     const { dir } = makeRepo({ "a.ts": "1" });
     expect(() => gitRefSnapshot(dir, "no-such-ref", "base")).toThrow(/Unknown git ref "no-such-ref"/);
+  });
+});
+
+describe("removeLegacySnapshots", () => {
+  const setup = () => {
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "cc-legacy-")));
+    const commonDir = path.join(dir, "git");
+    fs.mkdirSync(path.join(commonDir, "code-compass", "snapshots", "base"), { recursive: true });
+    return { dir, commonDir, marker: path.join(dir, "marker") };
+  };
+
+  it("writes the marker only after the cleanup succeeded", () => {
+    const { dir, commonDir, marker } = setup();
+    expect(() =>
+      removeLegacySnapshots(dir, commonDir, marker, () => {
+        throw new Error("EBUSY");
+      }),
+    ).not.toThrow();
+    expect(fs.existsSync(marker)).toBe(false);
+    removeLegacySnapshots(dir, commonDir, marker);
+    expect(fs.existsSync(marker)).toBe(true);
+    expect(fs.existsSync(path.join(commonDir, "code-compass"))).toBe(false);
+  });
+
+  it("treats a missing legacy directory as done", () => {
+    const { dir, marker } = setup();
+    expect(() => removeLegacySnapshots(dir, path.join(dir, "nowhere"), marker)).not.toThrow();
+    expect(fs.existsSync(marker)).toBe(true);
   });
 });

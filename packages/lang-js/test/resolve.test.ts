@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { buildModuleGraph } from "@code-compass/core";
 import { createJsResolver, externalName, jsPlugin } from "@code-compass/lang-js";
 
@@ -240,6 +240,32 @@ describe("review fixes", () => {
     });
     expect(resolve("a.ts", "@w/q")).toEqual({ kind: "internal", path: "packages/ax/i.ts" });
     expect(resolve("a.ts", "@w/b")).toEqual({ kind: "internal", path: "packages/b/i.ts" });
+  });
+
+  it("does not backtrack across segments in star-heavy workspace patterns", () => {
+    const a = "a".repeat(60);
+    const t0 = performance.now();
+    const resolve = project({
+      "package.json": JSON.stringify({ workspaces: ["*a*a*a*a/*a*a*a*az"] }),
+      [`${a}/${a}/package.json`]: JSON.stringify({ name: "@w/long" }),
+      "a.ts": "",
+    });
+    expect(resolve("a.ts", "@w/long")).toMatchObject({ kind: "unresolved" });
+    expect(performance.now() - t0).toBeLessThan(100);
+  });
+
+  it("skips patterns with more than 8 stars and warns once per pattern", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const files = {
+      "package.json": JSON.stringify({ workspaces: ["*a*a*a*a*/*a*a*a*a", "ok"] }),
+      "ok/package.json": JSON.stringify({ name: "@w/ok", main: "i.ts" }),
+      "ok/i.ts": "",
+      "a.ts": "",
+    };
+    expect(project(files)("a.ts", "@w/ok")).toEqual({ kind: "internal", path: "ok/i.ts" });
+    project(files);
+    expect(warn.mock.calls.filter((c) => String(c[0]).includes("*a*a*a*a*/*a*a*a*a"))).toHaveLength(1);
+    warn.mockRestore();
   });
 
   it("orders exports patterns by specificity and honours null targets", () => {

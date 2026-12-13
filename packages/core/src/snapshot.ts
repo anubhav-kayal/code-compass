@@ -69,25 +69,36 @@ function cacheRoot(): string {
   return path.join(env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"), "code-compass");
 }
 
-/** Worktrees earlier versions kept inside the git directory: removed once. */
-function removeLegacySnapshots(repo: string, commonDir: string, marker: string): void {
+/** Worktrees earlier versions kept inside the git directory: removed once (the marker is written only when that succeeded). */
+export function removeLegacySnapshots(repo: string, commonDir: string, marker: string, remove: (dir: string) => void = (dir) => fs.rmSync(dir, { recursive: true, force: true })): void {
   if (fs.existsSync(marker)) return;
-  fs.writeFileSync(marker, "");
   const legacy = path.join(commonDir, "code-compass", "snapshots");
-  if (!fs.existsSync(legacy)) return;
-  for (const slot of fs.readdirSync(legacy)) {
-    try {
-      runGit(repo, ["worktree", "remove", "--force", path.join(legacy, slot)]);
-    } catch {
-      // not a registered worktree any more
-    }
-  }
   try {
-    runGit(repo, ["worktree", "prune"]);
+    let slots: string[] = [];
+    try {
+      slots = fs.readdirSync(legacy);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+    }
+    for (const slot of slots) {
+      try {
+        runGit(repo, ["worktree", "remove", "--force", path.join(legacy, slot)]);
+      } catch {
+        // not a registered worktree any more
+      }
+    }
+    if (slots.length) {
+      try {
+        runGit(repo, ["worktree", "prune"]);
+      } catch {
+        // best effort
+      }
+      remove(path.join(commonDir, "code-compass"));
+    }
+    fs.writeFileSync(marker, "");
   } catch {
-    // best effort
+    // retried on the next run
   }
-  fs.rmSync(path.join(commonDir, "code-compass"), { recursive: true, force: true });
 }
 
 /**

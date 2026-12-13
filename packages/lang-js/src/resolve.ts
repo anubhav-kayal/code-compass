@@ -19,25 +19,49 @@ const readJson = (file: string): any => {
   }
 };
 
-/** Glob source (no anchors): `**` any segments, `*` and `?` within a segment, `{a,b}` alternation. */
-const globSource = (glob: string): string => {
-  const g = glob.replace(/(\*\*\/)+/g, "**/");
+/** Regex source for one path segment: `*` and `?` stay within it, `{a,b}` is alternation. */
+const segmentSource = (seg: string): string => {
   let out = "";
-  for (let i = 0; i < g.length; i++) {
-    const c = g[i]!;
-    if (g.startsWith("**/", i)) (out += "(?:.*/)?"), (i += 2);
-    else if (g.startsWith("**", i)) (out += ".*"), (i += 1);
-    else if (c === "*") out += "[^/]*";
+  for (let i = 0; i < seg.length; i++) {
+    const c = seg[i]!;
+    if (c === "*") out += "[^/]*";
     else if (c === "?") out += "[^/]";
-    else if (c === "{" && g.indexOf("}", i) > 0) {
-      const end = g.indexOf("}", i);
-      out += `(?:${g.slice(i + 1, end).split(",").map(globSource).join("|")})`;
+    else if (c === "{" && seg.indexOf("}", i) > 0) {
+      const end = seg.indexOf("}", i);
+      out += `(?:${seg.slice(i + 1, end).split(",").map(segmentSource).join("|")})`;
       i = end;
     } else out += c.replace(/[.+^${}()|[\]\\]/g, "\\$&");
   }
   return out;
 };
-const globToRegExp = (glob: string): RegExp => new RegExp(`^${globSource(glob)}$`);
+
+/** A glob as segments: `null` is `**` (zero or more whole segments). Backtracking can never cross a `/`. */
+type Glob = (RegExp | null)[];
+const compileGlob = (glob: string): Glob =>
+  glob.split(/\/(?![^{]*})/).map((seg) => (seg === "**" ? null : new RegExp(`^${segmentSource(seg)}$`)));
+
+function matchGlob(glob: Glob, file: string): boolean {
+  const m = glob.length;
+  const close = (at: boolean[]) => {
+    for (let k = 0; k < m; k++) if (at[k] && glob[k] === null) at[k + 1] = true;
+    return at;
+  };
+  let cur = close([true, ...Array<boolean>(m).fill(false)]);
+  for (const part of file.split("/")) {
+    const next = Array<boolean>(m + 1).fill(false);
+    for (let k = 0; k < m; k++) {
+      if (!cur[k]) continue;
+      const re = glob[k];
+      if (re === null) next[k] = true;
+      else if (re!.test(part)) next[k + 1] = true;
+    }
+    cur = close(next);
+  }
+  return cur[m]!;
+}
+
+const MAX_STARS = 8;
+const warned = new Set<string>();
 
 const normalisePattern = (p: string): string => p.trim().replace(/^\.\//, "").replace(/\/+$/, "");
 
@@ -92,19 +116,27 @@ function workspacePackages(root: string, manifests: readonly string[]): Map<stri
   try {
     patterns.push(...pnpmPatterns(fs.readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8")));
   } catch {}
-  const include: RegExp[] = [];
-  const exclude: RegExp[] = [];
-  const tooComplex = (glob: string) => glob.split("/").some((seg) => seg !== "**" && (seg.match(/\*/g)?.length ?? 0) > 4) || (glob.match(/(^|\/)\*\*(?=\/|$)/g)?.length ?? 0) > 4;
+  const include: Glob[] = [];
+  const exclude: Glob[] = [];
   for (const raw of patterns) {
-    if (typeof raw !== "string" || tooComplex(raw)) continue;
+    if (typeof raw !== "string") continue;
     const negated = raw.startsWith("!");
     const glob = normalisePattern(negated ? raw.slice(1) : raw);
-    if (glob) (negated ? exclude : include).push(globToRegExp(glob));
+    if (!glob) continue;
+    const stars = glob.split("/").reduce((n, seg) => n + (seg === "**" ? 0 : (seg.match(/\*/g)?.length ?? 0)), 0);
+    if (stars > MAX_STARS) {
+      if (!warned.has(raw)) {
+        warned.add(raw);
+        console.warn(`code-compass: skipping workspace pattern "${raw}" (more than ${MAX_STARS} wildcards)`);
+      }
+      continue;
+    }
+    (negated ? exclude : include).push(compileGlob(glob));
   }
   const out = new Map<string, string>();
   for (const file of manifests) {
     const dir = path.posix.dirname(file);
-    if (dir === "." || !include.some((r) => r.test(dir)) || exclude.some((r) => r.test(dir))) continue;
+    if (dir === "." || !include.some((g) => matchGlob(g, dir)) || exclude.some((g) => matchGlob(g, dir))) continue;
     const name = readJson(path.join(root, file))?.name;
     if (typeof name === "string") out.set(name, dir);
   }
