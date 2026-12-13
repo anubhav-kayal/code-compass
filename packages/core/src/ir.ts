@@ -52,6 +52,8 @@ export interface ResolveContext {
   root: string;
   /** Repository-relative files of the snapshot that are analysed. */
   files: ReadonlySet<string>;
+  /** Every repository file of the snapshot (not only analysed ones), sorted, POSIX, relative. */
+  paths?: readonly string[];
 }
 
 /** A language plugin: a pure extractor plus a per-snapshot resolver (08 §7). */

@@ -18,29 +18,82 @@ const readJson = (file: string): any => {
   }
 };
 
-/** Workspace package name → repository-relative directory, from package.json workspaces and pnpm-workspace.yaml. */
-function workspacePackages(root: string): Map<string, string> {
+const globToRegExp = (glob: string): RegExp => {
+  let out = "";
+  for (let i = 0; i < glob.length; i++) {
+    const c = glob[i]!;
+    if (glob.startsWith("**/", i)) (out += "(?:.*/)?"), (i += 2);
+    else if (glob.startsWith("**", i)) (out += ".*"), (i += 1);
+    else if (c === "*") out += "[^/]*";
+    else out += c.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+  }
+  return new RegExp(`^${out}$`);
+};
+
+const normalisePattern = (p: string): string => p.trim().replace(/^\.\//, "").replace(/\/+$/, "");
+
+/** Items of the top-level `packages:` list in pnpm-workspace.yaml. */
+function pnpmPatterns(text: string): string[] {
+  const out: string[] = [];
+  let inPackages = false;
+  for (const line of text.split(/\r?\n/)) {
+    if (/^\s*(#.*)?$/.test(line)) continue;
+    if (/^\S/.test(line)) {
+      inPackages = /^packages\s*:/.test(line);
+      continue;
+    }
+    const m = inPackages && line.match(/^\s*-\s*(?:"([^"]*)"|'([^']*)'|([^#]*?))\s*(?:#.*)?$/);
+    const item = m && (m[1] ?? m[2] ?? m[3]);
+    if (item) out.push(item);
+  }
+  return out;
+}
+
+/** Every package.json in the repository when the snapshot lists none; skips node_modules and dot folders. */
+function scanManifests(root: string): string[] {
+  const out: string[] = [];
+  const walk = (rel: string): void => {
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(path.join(root, rel), { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries.sort((x, y) => (x.name < y.name ? -1 : 1))) {
+      if (e.isDirectory() && e.name !== "node_modules" && !e.name.startsWith(".")) walk(rel ? `${rel}/${e.name}` : e.name);
+      else if (e.isFile() && e.name === "package.json") out.push(rel ? `${rel}/${e.name}` : e.name);
+    }
+  };
+  walk("");
+  return out;
+}
+
+/** Workspace package name → repository-relative directory, matching package.json workspaces and pnpm-workspace.yaml against the manifests. */
+function workspacePackages(root: string, manifests: readonly string[]): Map<string, string> {
   const manifest = readJson(path.join(root, "package.json"));
-  const patterns: string[] = Array.isArray(manifest?.workspaces) ? manifest.workspaces : (manifest?.workspaces?.packages ?? []);
-  const pnpm = path.join(root, "pnpm-workspace.yaml");
-  if (fs.existsSync(pnpm))
-    for (const m of fs.readFileSync(pnpm, "utf8").matchAll(/^\s*-\s*['"]?([^'"#\n]+?)['"]?\s*$/gm)) patterns.push(m[1]!);
-  const dirs = new Set<string>();
-  for (const pattern of patterns) {
-    if (pattern.startsWith("!")) continue;
-    const star = pattern.match(/^(.*?)\/\*{1,2}$/);
-    if (!star) dirs.add(pattern.replace(/\/$/, ""));
-    else
-      for (const entry of fs.readdirSync(path.join(root, star[1]!), { withFileTypes: true }).filter((d) => d.isDirectory()))
-        dirs.add(`${star[1]}/${entry.name}`);
+  const patterns: string[] = [...(Array.isArray(manifest?.workspaces) ? manifest.workspaces : (manifest?.workspaces?.packages ?? []))];
+  try {
+    patterns.push(...pnpmPatterns(fs.readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8")));
+  } catch {}
+  const include: RegExp[] = [];
+  const exclude: RegExp[] = [];
+  for (const raw of patterns) {
+    if (typeof raw !== "string") continue;
+    const negated = raw.startsWith("!");
+    const glob = normalisePattern(negated ? raw.slice(1) : raw);
+    if (glob) (negated ? exclude : include).push(globToRegExp(glob));
   }
   const out = new Map<string, string>();
-  for (const dir of dirs) {
-    const name = readJson(path.join(root, dir, "package.json"))?.name;
+  for (const file of manifests) {
+    const dir = path.posix.dirname(file);
+    if (dir === "." || !include.some((r) => r.test(dir)) || exclude.some((r) => r.test(dir))) continue;
+    const name = readJson(path.join(root, file))?.name;
     if (typeof name === "string") out.set(name, dir);
   }
   return out;
 }
+
+const DEP_FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];
 
 /** A resolver for one snapshot. Never follows imports out of the repository; bare imports become externals. */
 export function createJsResolver(ctx: ResolveContext): (fromFile: string, specifier: string) => Resolution {
@@ -51,12 +104,22 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
     conditionNames: ["import", "require", "node", "default"],
     mainFields: ["module", "main"],
   });
-  const workspaces = workspacePackages(ctx.root);
+  const manifests = (ctx.paths ?? []).filter((f) => (f === "package.json" || f.endsWith("/package.json")) && !f.split("/").includes("node_modules"));
+  const workspaces = workspacePackages(ctx.root, ctx.paths ? manifests : scanManifests(ctx.root));
+  const declared = new Set<string>(workspaces.keys());
+  for (const file of manifests) for (const field of DEP_FIELDS) for (const dep of Object.keys(readJson(path.join(ctx.root, file))?.[field] ?? {})) declared.add(dep);
+  const isKnownPackage = (specifier: string): boolean =>
+    manifests.length === 0 || /^[a-z][a-z0-9+.-]*:/i.test(specifier) || declared.has(externalName(specifier));
+  const unknown = (specifier: string): Resolution => ({ kind: "unresolved", reason: `unknown package or alias "${externalName(specifier)}"` });
 
   const classify = (abs: string, specifier: string, bare: boolean): Resolution => {
     const rel = path.relative(ctx.root, abs).split(path.sep).join("/");
     if (rel.startsWith("../") || path.isAbsolute(rel) || rel.split("/").includes("node_modules"))
-      return bare ? { kind: "external", name: externalName(specifier) } : { kind: "unresolved", reason: "resolves outside the repository" };
+      return !bare
+        ? { kind: "unresolved", reason: "resolves outside the repository" }
+        : isKnownPackage(specifier)
+          ? { kind: "external", name: externalName(specifier) }
+          : unknown(specifier);
     if (ctx.files.has(rel)) return { kind: "internal", path: rel };
     return { kind: "asset", path: rel }; // JSON, CSS, declaration files, or code excluded from analysis
   };
@@ -90,6 +153,7 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
     }
     const res = resolver.resolveFileSync(path.join(ctx.root, fromFile), specifier);
     if (res.path) return classify(res.path, specifier, bare);
-    return bare ? { kind: "external", name: externalName(specifier) } : { kind: "unresolved", reason: res.error ?? "not found" };
+    if (!bare) return { kind: "unresolved", reason: res.error ?? "not found" };
+    return isKnownPackage(specifier) ? { kind: "external", name: externalName(specifier) } : unknown(specifier);
   };
 }

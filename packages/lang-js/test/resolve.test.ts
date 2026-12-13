@@ -11,7 +11,7 @@ function project(files: Record<string, string>) {
     fs.writeFileSync(path.join(root, rel), text);
   }
   const sources = new Set(Object.keys(files).filter((f) => /\.[cm]?[jt]sx?$/.test(f) && !f.endsWith(".d.ts") && !f.includes("node_modules/")));
-  return createJsResolver({ root, files: sources });
+  return createJsResolver({ root, files: sources, paths: Object.keys(files).sort() });
 }
 
 describe("createJsResolver", () => {
@@ -54,10 +54,106 @@ describe("createJsResolver", () => {
     expect(resolve("a.ts", "path")).toEqual({ kind: "external", name: "node:path" });
   });
 
+  it("reports bundler-only aliases as unresolved, not as external packages", () => {
+    const resolve = project({ "package.json": JSON.stringify({ dependencies: { react: "1" } }), "src/a.ts": "" });
+    expect(resolve("src/a.ts", "@/components/x")).toEqual({ kind: "unresolved", reason: 'unknown package or alias "@/components"' });
+    expect(resolve("src/a.ts", "mystery/sub")).toEqual({ kind: "unresolved", reason: 'unknown package or alias "mystery"' });
+  });
+
+  it("treats declared dependencies, URL-scheme specifiers and manifest-less repos as externals", () => {
+    const resolve = project({
+      "package.json": JSON.stringify({ devDependencies: { vitest: "1" } }),
+      "web/package.json": JSON.stringify({ dependencies: { react: "1" }, peerDependencies: { vue: "3" }, optionalDependencies: { fsevents: "2" } }),
+      "src/a.ts": "",
+    });
+    expect(resolve("src/a.ts", "react/jsx-runtime")).toEqual({ kind: "external", name: "react" });
+    expect(resolve("src/a.ts", "vitest")).toEqual({ kind: "external", name: "vitest" });
+    expect(resolve("src/a.ts", "vue")).toEqual({ kind: "external", name: "vue" });
+    expect(resolve("src/a.ts", "fsevents")).toEqual({ kind: "external", name: "fsevents" });
+    expect(resolve("src/a.ts", "virtual:pwa-register")).toEqual({ kind: "external", name: "virtual:pwa-register" });
+    expect(resolve("src/a.ts", "cloudflare:workers")).toEqual({ kind: "external", name: "cloudflare:workers" });
+    const bare = project({ "a.ts": "" });
+    expect(bare("a.ts", "anything/at/all")).toEqual({ kind: "external", name: "anything" });
+  });
+
+  it("does not let an installed node_modules make an undeclared package external", () => {
+    const nm = { "node_modules/hoisted/package.json": "{}", "node_modules/hoisted/index.js": "", "src/a.ts": "" };
+    const undeclared = project({ "package.json": JSON.stringify({ dependencies: { other: "1" } }), ...nm });
+    expect(undeclared("src/a.ts", "hoisted")).toEqual({ kind: "unresolved", reason: 'unknown package or alias "hoisted"' });
+    const declared = project({ "package.json": JSON.stringify({ dependencies: { hoisted: "1" } }), ...nm });
+    expect(declared("src/a.ts", "hoisted")).toEqual({ kind: "external", name: "hoisted" });
+  });
+
+  it("honours jsconfig.json paths", () => {
+    const resolve = project({
+      "jsconfig.json": JSON.stringify({ compilerOptions: { baseUrl: ".", paths: { "@/*": ["src/*"] } } }),
+      "src/a.js": "",
+      "src/b.js": "",
+    });
+    expect(resolve("src/a.js", "@/b")).toEqual({ kind: "internal", path: "src/b.js" });
+  });
+
   it("labels non-code files as assets and reports missing files as unresolved", () => {
     const resolve = project({ "a.ts": "", "data.json": "{}" });
     expect(resolve("a.ts", "./data.json")).toEqual({ kind: "asset", path: "data.json" });
     expect(resolve("a.ts", "./missing")).toMatchObject({ kind: "unresolved" });
+  });
+});
+
+describe("workspace discovery", () => {
+  const manifest = (name: string) => JSON.stringify({ name, main: "index.ts" });
+
+  it("does not throw when a pattern names a missing folder", () => {
+    const resolve = project({
+      "package.json": JSON.stringify({ workspaces: ["missing/*", "packages/*"] }),
+      "packages/x/package.json": manifest("@w/x"),
+      "packages/x/index.ts": "",
+      "a.ts": "",
+    });
+    expect(resolve("a.ts", "@w/x")).toEqual({ kind: "internal", path: "packages/x/index.ts" });
+  });
+
+  it("matches nested globs and ** patterns", () => {
+    const resolve = project({
+      "package.json": JSON.stringify({ workspaces: ["apps/*/packages/*", "libs/**"] }),
+      "apps/web/packages/ui/package.json": manifest("@w/ui"),
+      "apps/web/packages/ui/index.ts": "",
+      "libs/a/b/package.json": manifest("@w/deep"),
+      "libs/a/b/index.ts": "",
+      "a.ts": "",
+    });
+    expect(resolve("a.ts", "@w/ui")).toEqual({ kind: "internal", path: "apps/web/packages/ui/index.ts" });
+    expect(resolve("a.ts", "@w/deep")).toEqual({ kind: "internal", path: "libs/a/b/index.ts" });
+  });
+
+  it("excludes ! patterns and accepts plain paths with ./", () => {
+    const resolve = project({
+      "package.json": JSON.stringify({ workspaces: ["./packages/*", "!packages/legacy", "./tools/cli"] }),
+      "packages/legacy/package.json": manifest("@w/legacy"),
+      "packages/legacy/index.ts": "",
+      "tools/cli/package.json": manifest("@w/cli"),
+      "tools/cli/index.ts": "",
+      "a.ts": "",
+    });
+    expect(resolve("a.ts", "@w/legacy")).toMatchObject({ kind: "unresolved" });
+    expect(resolve("a.ts", "@w/cli")).toEqual({ kind: "internal", path: "tools/cli/index.ts" });
+  });
+
+  it("reads only the packages: list of pnpm-workspace.yaml", () => {
+    const resolve = project({
+      "package.json": JSON.stringify({ name: "root" }),
+      "pnpm-workspace.yaml": "packages:\n  - 'pkgs/*' # main\n  - \"!pkgs/old\"\nonlyBuiltDependencies:\n  - esbuild\n  - other/*\n",
+      "pkgs/a/package.json": manifest("@w/a"),
+      "pkgs/a/index.ts": "",
+      "pkgs/old/package.json": manifest("@w/old"),
+      "pkgs/old/index.ts": "",
+      "other/z/package.json": manifest("@w/z"),
+      "other/z/index.ts": "",
+      "a.ts": "",
+    });
+    expect(resolve("a.ts", "@w/a")).toEqual({ kind: "internal", path: "pkgs/a/index.ts" });
+    expect(resolve("a.ts", "@w/old")).toMatchObject({ kind: "unresolved" });
+    expect(resolve("a.ts", "@w/z")).toMatchObject({ kind: "unresolved" });
   });
 });
 

@@ -62,7 +62,7 @@ export function buildModuleGraph(snapshot: Snapshot, plugins: LanguagePlugin[], 
   }
   const modules = [...owner.keys()].sort();
   const moduleSet = new Set(modules);
-  const resolvers = new Map(plugins.map((p) => [p, p.createResolver({ root: snapshot.root, files: moduleSet })]));
+  const resolvers = new Map(plugins.map((p) => [p, p.createResolver({ root: snapshot.root, files: moduleSet, paths: snapshot.files })]));
 
   const facts = new Map<string, FileFacts>();
   const edges: ModuleEdge[] = [];
