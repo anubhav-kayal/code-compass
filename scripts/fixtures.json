@@ -2,7 +2,13 @@
   "ky": {
     "url": "https://github.com/sindresorhus/ky.git",
     "sha": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
-    "acceptance": [{ "commit": "7f0137d", "expect": "one-reversal", "edge": "source/errors/ForceRetryError.ts>source/utils/is.ts" }]
+    "acceptance": [
+      {
+        "commit": "7f0137d",
+        "expect": "one-reversal",
+        "edge": "source/errors/ForceRetryError.ts>source/utils/is.ts"
+      }
+    ]
   },
   "express": {
     "url": "https://github.com/expressjs/express.git",
@@ -12,6 +18,37 @@
   "nest": {
     "url": "https://github.com/nestjs/nest.git",
     "sha": "b60a70f089f6b783205f6ffd3a0e6e82c2de1ef3",
-    "acceptance": [{ "commit": "7a81aed", "expect": "extends-existing-only" }]
+    "acceptance": [
+      {
+        "commit": "7a81aed",
+        "expect": "extends-existing-only"
+      }
+    ]
+  },
+  "bulletproof-react": {
+    "url": "https://github.com/alan2207/bulletproof-react.git",
+    "sha": "9506629ed003a561c6627735480cce4994244bb4",
+    "acceptance": []
+  },
+  "trpc": {
+    "url": "https://github.com/trpc/trpc.git",
+    "sha": "a226cdbe8c8bdff2618c27453e0593ed54df3597",
+    "acceptance": []
+  },
+  "commerce": {
+    "url": "https://github.com/vercel/commerce.git",
+    "sha": "f7521d57d29f0eb3d23c1399cf9bb299d61fcd21",
+    "acceptance": []
+  },
+  "axios": {
+    "url": "https://github.com/axios/axios.git",
+    "sha": "26fd9fd43a0c8690341a4254abcd60649c27e9c2",
+    "acceptance": []
+  },
+  "vscode": {
+    "url": "https://github.com/microsoft/vscode.git",
+    "sha": "b282b1ac7d9ade659e4789603d808dba7598f7d8",
+    "slow": true,
+    "acceptance": []
   }
 }
