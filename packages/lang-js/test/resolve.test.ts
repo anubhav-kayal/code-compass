@@ -100,6 +100,62 @@ describe("createJsResolver", () => {
   });
 });
 
+describe("ambient modules, shadowed names and self-reference", () => {
+  const manifest = JSON.stringify({ dependencies: { react: "1" } });
+
+  it("treats modules declared in .d.ts files as external, wildcards included", () => {
+    const resolve = project({
+      "package.json": manifest,
+      "typings/vscode.d.ts": "declare module 'vscode' {}\ndeclare module \"vs/css!*\" {}\n",
+      "src/a.ts": "",
+    });
+    expect(resolve("src/a.ts", "vscode")).toEqual({ kind: "external", name: "vscode" });
+    expect(resolve("src/a.ts", "vs/css!./x")).toEqual({ kind: "external", name: "vs/css!*" });
+    expect(resolve("src/a.ts", "other")).toMatchObject({ kind: "unresolved" });
+  });
+
+  it("treats packages with an @types declaration as known", () => {
+    const resolve = project({
+      "package.json": JSON.stringify({ devDependencies: { "@types/foo": "1", "@types/a__b": "1" } }),
+      "src/a.ts": "",
+    });
+    expect(resolve("src/a.ts", "foo/sub")).toEqual({ kind: "external", name: "foo" });
+    expect(resolve("src/a.ts", "@a/b")).toEqual({ kind: "external", name: "@a/b" });
+  });
+
+  it("falls back to the npm package when a workspace package of the same name has no source entry", () => {
+    const resolve = project({
+      "package.json": JSON.stringify({ workspaces: ["extensions/*"], devDependencies: { gulp: "^4.0.0" } }),
+      "extensions/gulp/package.json": JSON.stringify({ name: "gulp" }),
+      "build/a.ts": "",
+    });
+    expect(resolve("build/a.ts", "gulp")).toEqual({ kind: "external", name: "gulp" });
+  });
+
+  it("resolves a package importing its own name through its exports map", () => {
+    const resolve = project({
+      "package.json": JSON.stringify({ name: "pkg", exports: { ".": "./index.js", "./sub": "./lib/sub.js" } }),
+      "index.js": "",
+      "lib/sub.js": "",
+      "examples/a.js": "",
+    });
+    expect(resolve("examples/a.js", "pkg")).toEqual({ kind: "internal", path: "index.js" });
+    expect(resolve("examples/a.js", "pkg/sub")).toEqual({ kind: "internal", path: "lib/sub.js" });
+  });
+
+  it("maps a self-referenced build output back to sources, and ignores packages without exports", () => {
+    const resolve = project({
+      "package.json": JSON.stringify({ name: "pkg", dependencies: { react: "1" }, exports: "./dist/main.js" }),
+      "src/main.ts": "",
+      "examples/a.ts": "",
+      "tools/package.json": JSON.stringify({ name: "tools" }),
+      "tools/b.ts": "",
+    });
+    expect(resolve("examples/a.ts", "pkg")).toEqual({ kind: "internal", path: "src/main.ts" });
+    expect(resolve("tools/b.ts", "tools")).toMatchObject({ kind: "unresolved" });
+  });
+});
+
 describe("workspace discovery", () => {
   const manifest = (name: string) => JSON.stringify({ name, main: "index.ts" });
 

@@ -83,7 +83,7 @@ export function buildModuleGraph(snapshot: Snapshot, plugins: LanguagePlugin[], 
 
   const cache = new Map<string, Resolution>();
   const resolve = (file: string, specifier: string): Resolution => {
-    const key = `${file}\0${specifier}`;
+    const key = `${file.slice(0, file.lastIndexOf("/") + 1)}\0${specifier}`;
     let r = cache.get(key);
     if (!r) cache.set(key, (r = resolvers.get(owner.get(file)!)!(file, specifier)));
     return r;

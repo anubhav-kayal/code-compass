@@ -53,6 +53,16 @@ describe("gitRefSnapshot", () => {
     expect(two.read("a.ts")).toBe("2");
   });
 
+  it("survives an LFS filter whose binary is not installed", () => {
+    const { dir, first } = makeRepo({ ".gitattributes": "*.bin filter=lfs diff=lfs merge=lfs -text\n", "a.bin": "payload\n", "a.ts": "1" });
+    const second = commit(dir, { "a.ts": "2" });
+    git(dir, "config", "filter.lfs.process", "definitely-not-installed-lfs filter-process");
+    git(dir, "config", "filter.lfs.smudge", "definitely-not-installed-lfs smudge -- %f");
+    git(dir, "config", "filter.lfs.required", "true");
+    expect(gitRefSnapshot(dir, first, "base").files).toContain("a.ts");
+    expect(gitRefSnapshot(dir, second, "base").read("a.ts")).toBe("2");
+  });
+
   it("keeps its checkout out of the repository's status", () => {
     const { dir, first } = makeRepo({ "a.ts": "1" });
     gitRefSnapshot(dir, first, "base");

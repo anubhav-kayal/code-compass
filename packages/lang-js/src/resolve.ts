@@ -148,9 +148,56 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
   const manifests = (ctx.paths ?? []).filter((f) => (f === "package.json" || f.endsWith("/package.json")) && !f.split("/").includes("node_modules"));
   const workspaces = workspacePackages(ctx.root, ctx.paths ? manifests : scanManifests(ctx.root));
   const declared = new Set<string>(workspaces.keys());
-  for (const file of manifests) for (const field of DEP_FIELDS) for (const dep of Object.keys(readJson(path.join(ctx.root, file))?.[field] ?? {})) declared.add(dep);
-  const isKnownPackage = (specifier: string): boolean =>
-    manifests.length === 0 || /^[a-z][a-z0-9+.-]*:/i.test(specifier) || declared.has(externalName(specifier));
+  const npmDeclared = new Set<string>();
+  const manifestJson = new Map<string, any>();
+  for (const file of manifests) {
+    const json = readJson(path.join(ctx.root, file));
+    manifestJson.set(file, json);
+    for (const field of DEP_FIELDS)
+      for (const [dep, spec] of Object.entries<unknown>(json?.[field] ?? {})) {
+        declared.add(dep);
+        if (typeof spec !== "string" || !spec.startsWith("workspace:")) npmDeclared.add(dep);
+      }
+  }
+  const typesName = (name: string) => `@types/${name.startsWith("@") ? name.slice(1).replace("/", "__") : name}`;
+  const isKnownPackage = (specifier: string): boolean => {
+    const name = externalName(specifier);
+    return manifests.length === 0 || /^[a-z][a-z0-9+.-]*:/i.test(specifier) || declared.has(name) || declared.has(typesName(name));
+  };
+
+  const ambientExact = new Set<string>();
+  const ambientWild: Array<{ pattern: string; prefix: string; suffix: string }> = [];
+  for (const f of ctx.paths ?? []) {
+    if (!/\.d\.[mc]?ts$/.test(f) || f.split("/").includes("node_modules")) continue;
+    let text: string;
+    try {
+      text = fs.readFileSync(path.join(ctx.root, f), "utf8");
+    } catch {
+      continue;
+    }
+    if (!text.includes("declare module")) continue;
+    for (const m of text.matchAll(/declare\s+module\s+(['"])(.*?)\1/g)) {
+      const star = m[2]!.indexOf("*");
+      if (star < 0) ambientExact.add(m[2]!);
+      else ambientWild.push({ pattern: m[2]!, prefix: m[2]!.slice(0, star), suffix: m[2]!.slice(star + 1) });
+    }
+  }
+  const ambient = (specifier: string): string | null => {
+    if (ambientExact.has(specifier)) return externalName(specifier);
+    const w = ambientWild.find((x) => specifier.length >= x.pattern.length - 1 && specifier.startsWith(x.prefix) && specifier.endsWith(x.suffix));
+    return w ? w.pattern : null;
+  };
+
+  const selfDir = (fromFile: string, name: string): string | undefined => {
+    for (let d = path.posix.dirname(fromFile); ; d = path.posix.dirname(d)) {
+      const manifest = d === "." ? "package.json" : `${d}/package.json`;
+      if (manifestJson.has(manifest)) {
+        const json = manifestJson.get(manifest);
+        return json?.name === name && json.exports !== undefined ? (d === "." ? "" : d) : undefined;
+      }
+      if (d === ".") return undefined;
+    }
+  };
   const unknown = (specifier: string): Resolution => ({ kind: "unresolved", reason: `unknown package or alias "${externalName(specifier)}"` });
 
   const lowerPaths = new Map<string, string>();
@@ -208,7 +255,8 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
   /** A workspace package import resolves to the package's sources: exports, source/types/module/main, then src/index. */
   const fromWorkspace = (fromFile: string, specifier: string): Resolution | null => {
     const name = externalName(specifier);
-    const dir = workspaces.get(name);
+    const workspaceDir = workspaces.get(name);
+    const dir = workspaceDir ?? selfDir(fromFile, name);
     if (dir === undefined) return null;
     const pkgDir = path.join(ctx.root, dir);
     const sub = specifier.slice(name.length).replace(/^\//, "");
@@ -227,6 +275,8 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
     const general = resolver.resolveFileSync(path.join(ctx.root, fromFile), specifier).path;
     const viaPaths = general ? classify(general, specifier, true) : null;
     if (viaPaths?.kind === "internal") return viaPaths;
+    if (workspaceDir === undefined) return null;
+    if (npmDeclared.has(name)) return { kind: "external", name };
     return { kind: "unresolved", reason: `workspace package ${name} has no source entry for "${specifier}"` };
   };
 
@@ -242,6 +292,8 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
     if (res.path) return classify(res.path, specifier, bare);
     if (!bare) return { kind: "unresolved", reason: res.error ?? "not found" };
     if (specifier.startsWith("#")) return { kind: "unresolved", reason: `no package.json "imports" entry for "${specifier}"` };
+    const amb = ambient(specifier);
+    if (amb) return { kind: "external", name: amb };
     return isKnownPackage(specifier) ? { kind: "external", name: externalName(specifier) } : unknown(specifier);
   };
 }

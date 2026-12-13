@@ -70,7 +70,7 @@ function cacheRoot(): string {
  * The files of a commit, checked out into a reusable detached worktree in the per-user cache (outside the
  * repository, so tools that look for config in parent directories never see the working tree). The user's
  * working tree and `git status` are never touched. `slot` names the worktree (e.g. "base").
- * Git hooks and LFS smudge filters are disabled for the checkout.
+ * Git hooks and LFS filters (even a configured but uninstalled one) are disabled for the checkout.
  */
 export function gitRefSnapshot(cwd: string, ref: string, slot: string): Snapshot {
   const root = repoRoot(cwd);
@@ -80,7 +80,7 @@ export function gitRefSnapshot(cwd: string, ref: string, slot: string): Snapshot
   const dir = path.join(cache, "snapshots", key, slot);
   const noHooks = path.join(cache, "no-hooks");
   fs.mkdirSync(noHooks, { recursive: true });
-  const git = ["-c", `core.hooksPath=${noHooks}`];
+  const git = ["-c", `core.hooksPath=${noHooks}`, "-c", "filter.lfs.smudge=", "-c", "filter.lfs.process=", "-c", "filter.lfs.required=false"];
   const opts = { env: { GIT_LFS_SKIP_SMUDGE: "1" } };
   if (fs.existsSync(path.join(dir, ".git"))) {
     runGit(dir, [...git, "checkout", "-q", "--detach", "--force", commit], opts);

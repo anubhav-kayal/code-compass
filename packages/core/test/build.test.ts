@@ -34,6 +34,14 @@ describe("buildModuleGraph", () => {
     expect(buildModuleGraph(snap({ "a.src": "" }), [fakePlugin]).stats.computed).toBe(0);
   });
 
+  it("resolves a specifier once per directory", () => {
+    let calls = 0;
+    const counting: typeof fakePlugin = { ...fakePlugin, createResolver: (ctx) => { const r = fakePlugin.createResolver(ctx); return (f, s) => (calls++, r(f, s)); } };
+    const g = buildModuleGraph(snap({ "d/a.src": "import ./x", "d/b.src": "import ./x", "e/c.src": "import ./x", "x.src": "" }), [counting]);
+    expect(g.edges.map((e) => `${e.from}>${e.to}`)).toEqual(["d/a.src>x.src", "d/b.src>x.src", "e/c.src>x.src"]);
+    expect(calls).toBe(2);
+  });
+
   it("analyses only files a plugin matches, in sorted order, and records parse errors", () => {
     const g = buildModuleGraph(snap({ "z.src": "!!", "a.src": "import ./z", "README.md": "import ./a" }), [fakePlugin]);
     expect(g.modules).toEqual(["a.src", "z.src"]);
