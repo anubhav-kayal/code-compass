@@ -17,7 +17,8 @@
   `diff` takes 16.9 s. The `diff` peaks at 1.34 GB, above the 1 GB target (§6).
 - **Findings on real commits.** Every finding on the 30 replayed commits was correct. 20 of the 30 were
   quiet. The one source of noise is hub edges from Storybook files (§7).
-- **Tests.** The suite grew from 85 to 142 tests.
+- **Tests.** The suite grew from 85 to 156 tests.
+- **Independent review.** A fresh reviewer found five Major issues, then two more after the first round of fixes. All of them were reproduced and fixed. The final pass found one Major issue left (§9).
 
 ## 2. Defects found and fixed
 
@@ -125,7 +126,24 @@ labelled every finding against the commit's own diff.
 - **Noise to fix next:** Storybook files (`*.stories.*`) should be treated like tests for hub edges and
   layering. This sample is small. The 100-PR labelled set (13 §4) remains the real gate.
 
-## 8. Still open
+## 8. Independent review (two fix cycles)
+
+| Round | Findings | Outcome |
+|---|---|---|
+| 1 | Five Major, reproduced: (1) the per-directory cache ignored per-file tsconfig ownership; (2) pnpm column-0 and flow lists were dropped; (3) `declare module "*"` turned every package into `*`; (4) a slot left stale by a re-clone broke every run; (5) no lock on shared snapshot slots | Fixed in `171d00f` and `7ac8d0e`, together with exports wildcard precedence, glob ReDoS, `#imports` into `node_modules`, legacy worktree cleanup, repeated JSON reads, and test-cache isolation |
+| 2 | Two Major: races in the slot lock (crash on ENOENT, stealing a half-written lock); the ambient check skipped real ambient files (16 false unresolved imports in VS Code) | Fixed in `53e1e75`: link-based atomic lock with token-checked release; module syntax detected by oxc; glob caps; memoised tsconfig lookup, which cut tsconfig lookups on VS Code from 1.7 s to 0.7 s |
+| 3 (final) | One Major left (L1, §9); three Minor | Not fixed: the two-cycle limit was reached |
+
+## 9. Still open
+
+- **L1 (Major): taking over a stale lock is not safe under contention.**
+  - If two processes break the same stale lock, they can both hold it.
+  - Or a lock can be left behind naming a live process that no longer holds it, which blocks waiters for up to 10 minutes.
+  - Stale locks are common, because no SIGINT/SIGTERM handler releases them (every Ctrl-C leaves one).
+  - Fix: a separate `.break` guard taken before breaking a stale lock, and a token re-check under that guard instead of rename-and-put-back. Plus signal handlers, and a stale-injection case in `lock.test.ts`.
+- **L2 (Minor): the lock fails where hard links are unsupported.** This includes exFAT, FAT32 and some network mounts, and matters when the cache is placed there. An unreadable lock never counts as stale. Fix: fall back to `wx` create + `fsync`; treat an empty or unreadable lock as stale after a few seconds.
+- **L3 (Minor): glob patterns spread over several segments can still backtrack for over 100 s.** Patterns skipped by the caps are dropped without a warning. Fix: cap stars across the whole pattern, or match one segment at a time; warn when a pattern is skipped.
+- **L4 (Minor): the legacy-cleanup marker is written before cleanup succeeds.** A race on `readdirSync` can also fail a run.
 
 - **Linux:** a first CI run (needs a draft pull request).
 - **Memory:** `diff` peak RSS on VS Code-sized repos (§6).
