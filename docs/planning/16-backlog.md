@@ -108,6 +108,80 @@ AC: explains every edge kind in the synthetic suite.
 Promote `bench-engine.ts`; record timings as a JSON artefact; >15% regression on nest fails.
 AC: the benchmark job runs on every PR in ≤ 3 min.
 
+## Phase 1b: Engine hardening (added 2026-12-13)
+
+Findings from a full re-read of `packages/core` and `packages/lang-js`. Each ticket starts with a failing test.
+
+**CC-100 · Snapshots outside the repository**: P0 · Ph1b · S · —
+Detached worktrees move from `.git/code-compass/snapshots/` to the user cache directory (keyed by a hash of
+the repo path). Today oxc-resolver's tsconfig discovery walks up from a base snapshot into the working tree,
+so a base commit without `tsconfig.json` is resolved with the head's config.
+AC: commit A without `paths`, commit B adding them → `diff` reports the alias edges as added.
+
+**CC-101 · No hooks or LFS during snapshots**: P0 · Ph1b · S · —
+`worktree add` and `checkout` run with an empty hooks path and `GIT_LFS_SKIP_SMUDGE=1`.
+AC: a `post-checkout` hook that writes a marker file is never run by `diff`.
+
+**CC-102 · Unknown bare specifiers are unresolved, not packages**: P0 · Ph1b · S · —
+A bare specifier is external only when it is a Node builtin or declared in a reachable `package.json`;
+otherwise it is unresolved ("unknown package or alias"). `jsconfig.json` paths are honoured.
+AC: `@/x` aliased only in a bundler config gives no "new package" finding; `jsconfig.json` aliases resolve.
+
+**CC-103 · Robust workspace discovery**: P1 · Ph1b · S · —
+Missing glob folders are skipped, `**` and nested globs work, only the `packages:` key of
+`pnpm-workspace.yaml` is read.
+AC: a pattern naming a missing folder no longer crashes the run (exit 3 today).
+
+**CC-104 · Rename-aware diff**: P0 · Ph1b · M · —
+Renames from `git diff -M` map base paths onto head paths before edges, layering and unresolved imports are
+compared; moves get their own section.
+AC: moving a file with 5 importers yields no added/removed edges, no area edges and one "moved" entry.
+
+**CC-105 · Workspace `exports` maps**: P1 · Ph1b · M · CC-103
+Workspace subpaths resolve through `exports` (with `dist/` mapped back to sources via tsconfig
+`outDir`/`rootDir`); a package without a source entry falls back to the general resolver.
+AC: `@scope/pkg/feature` mapped by `exports` resolves to the source file.
+
+**CC-106 · Runtime file beside a `.d.ts`**: P1 · Ph1b · S · —
+When resolution lands on `foo.d.ts` and an analysed `foo.js` (or `.mjs`/`.cjs`) sits beside it, the edge goes
+to the runtime file.
+AC: a CJS package with hand-written typings keeps its runtime edges.
+
+**CC-107 · Case mismatch and query suffixes**: P1 · Ph1b · S · —
+`./Foo` that only matches `foo.ts` on a case-insensitive disk is reported as unresolved ("case mismatch,
+breaks on Linux"); `?raw`/`?url` suffixes are stripped; a failed `#subpath` import is unresolved, not external.
+AC: tests for each case (the case test runs only on case-insensitive filesystems).
+
+**CC-108 · TS `import x = require()` and unresolvable dynamic imports**: P2 · Ph1b · S · —
+AC: `import fs = require("./fs")` produces an edge; template-literal `import()` calls are counted in stats.
+
+**CC-109 · Adjacency built once per diff**: P2 · Ph1b · S · —
+AC: cycle search no longer rebuilds the adjacency for every added edge; nest diff time unchanged or lower.
+
+**CC-110 · Test-only packages**: P2 · Ph1b · S · —
+AC: a package first imported only from test files is listed as test-only, not as a new production package.
+
+**CC-111 · Per-name type flags**: P2 · Ph1b · S · —
+AC: `import { type A, b } from "./barrel"` gives a type-only edge to A's module and a runtime edge to b's.
+
+**CC-112 · Wider fixture corpus**: P0 · Ph1b · M · CC-012
+Pinned SHAs: a Vite + React app with `@/` aliases, a pnpm monorepo with `exports` maps, a Next.js app, a CJS
+library with sibling `.d.ts` files, and VS Code (scale).
+AC: all are in `scripts/fixtures.json` and the accuracy run.
+
+**CC-113 · Runtime oracle**: P1 · Ph1b · M · CC-112
+A second oracle for runtime resolution beside the TypeScript resolver; disagreements triaged by hand.
+AC: triage table in `evidence/engine-verification-2026-12.md`; P and R ≥ 0.995 after triage.
+
+**CC-114 · Robustness and determinism suites**: P0 · Ph1b · M · —
+BOM, CRLF, syntax errors, oversized and binary files, symlinks, submodules, LFS pointers, Unicode and spaced
+paths, empty repo, detached HEAD, shallow clone; two runs give byte-identical JSON.
+AC: no crash, a clear message for every case.
+
+**CC-115 · Labelled PR slice and performance on VS Code**: P1 · Ph1b · M · CC-112
+20 merged PRs labelled finding by finding; cold and warm `check`/`diff` on VS Code with peak memory.
+AC: finding precision ≥ 0.9; numbers in the verification report against 11 §4.
+
 ## Phase 2: Structural diff MVP
 
 **CC-030 · `lang-python` extractor (tree-sitter WASM)**: P1 · Ph2 · M · CC-013
@@ -141,7 +215,7 @@ AC: diff property tests (13 §5) pass; nest diff warm ≤ 1.5 s.
 **CC-036 · Cycle classification**: P1 · Ph2 · S · CC-035
 Classify cycles closed by added edges as `new` or `extends-existing` (cluster size), deduplicated by node
 set (10 §8).
-AC: nest `7a81aed` gives `extends-existing (59)`; synthetic new-cycle cases give `new`.
+AC: nest `7a81aed` gives `extends-existing (53)` (59 in the spike, before barrel attribution); synthetic new-cycle cases give `new`.
 
 **CC-037 · Inferred layering and reversals**: P1 · Ph2 · M · CC-035
 Folder graph at the merge-base (directory depth *k*, or the package boundary); reversal vs new-area edge;
@@ -210,6 +284,29 @@ AC: CI on Windows passes the synthetic suite; output paths always use `/`.
 **CC-052 · Mixed-repo fixture**: P1 · Ph2 · S · CC-012
 A pinned public repo with a JS/TS frontend and a Python backend, plus a synthetic mixed repo.
 AC: used in the accuracy and diff suites.
+
+**CC-120 · Fact cache and incremental head graph**: P1 · Ph2 · L · CC-011
+A `GraphSession` keeps the base graph per merge-base commit (fact cache keyed by blob OID) and updates the
+head graph from changed files: re-extract them, re-resolve their imports and the importers of changed paths.
+AC: updating 1 file on nest ≤ 300 ms warm; results equal a cold rebuild (property test on random edits).
+
+**CC-121 · LSP server (`packages/server`)**: P1 · Ph2 · M · CC-120
+`vscode-languageserver` over stdio; publishes diagnostics; custom requests `compass/diff`,
+`compass/importers`, `compass/explain`. Editor-neutral, so Neovim, Zed and JetBrains can reuse it.
+AC: protocol tests without VS Code; server memory ≤ 300 MB on nest.
+
+**CC-122 · VS Code client (`packages/vscode`)**: P1 · Ph2 · M · CC-121
+Thin `vscode-languageclient` client bundled with esbuild; runs only in trusted workspaces; no virtual
+workspaces.
+AC: `@vscode/test-cli` integration tests pass on Linux, macOS and Windows.
+
+**CC-123 · Status bar**: P1 · Ph2 · S · CC-122 · *AC:* shows the structural summary against the merge-base with the default branch; clicking opens the tree; "No structural changes" when quiet.
+**CC-124 · Problems diagnostics on import lines**: P1 · Ph2 · M · CC-122 · *AC:* reversals and new cycles are warnings, unresolved imports info; related information links to base evidence; quick fixes "Show why" and "Add to baseline".
+**CC-125 · "Structural changes" tree view**: P1 · Ph2 · S · CC-122 · *AC:* the same sections and order as the PR comment; every entry opens its `file:line`.
+**CC-126 · Import hover, commands and settings**: P1 · Ph2 · M · CC-122 · *AC:* hover shows target, barrel `via` chain and fan-in; commands: compare with ref, check cycles, show importers, copy PR comment; settings: base ref, depth, severities (overridden by `compass.json`).
+**CC-127 · Platform VSIX packaging and publishing**: P1 · Ph3 · M · CC-122 · *AC:* `vsce package --target` for darwin-x64/arm64, linux-x64/arm64, win32-x64/arm64, alpine-x64, each with the matching oxc native binaries; published to the Marketplace and Open VSX from CI.
+**CC-128 · Extension docs and settings reference**: P1 · Ph3 · S · CC-126 · *AC:* README with screenshots in light and dark editor themes; settings reference generated from `package.json` contributions.
+**CC-129 · Viewer in a VS Code webview**: P2 · Ph4 · M · CC-080 · *AC:* the shared viewer bundle runs in a webview with a strict CSP, `--vscode-*` theme variables and Codicons; axe 0 serious issues.
 
 ## Phase 3: Public beta
 
