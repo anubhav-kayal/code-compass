@@ -1,4 +1,4 @@
-import { isTestFile, type ExternalUse, type ModuleEdge, type ModuleGraph, type UnresolvedImport } from "./build.js";
+import { isNonProductionFile, isTestFile, type ExternalUse, type ModuleEdge, type ModuleGraph, type UnresolvedImport } from "./build.js";
 import { folderOf, pathFinder, reverseReach, stronglyConnected } from "./graph.js";
 
 export interface ClosedCycle {
@@ -20,7 +20,7 @@ export interface FolderEdge {
 
 export interface DiffResult {
   depth: number;
-  /** Added and removed edges from production files. Test-file edges are only counted. */
+  /** Added and removed edges from production files. Edges from test and Storybook files are only counted (`addedInTests`). */
   added: ModuleEdge[];
   addedInTests: number;
   removed: ModuleEdge[];
@@ -80,8 +80,8 @@ export function diffGraphs(originalBase: ModuleGraph, head: ModuleGraph, opts: D
   const baseKeys = new Set(base.edges.map(key));
   const headKeys = new Set(head.edges.map(key));
   const addedAll = head.edges.filter((e) => !baseKeys.has(key(e)));
-  const added = addedAll.filter((e) => !isTestFile(e.from));
-  const removed = base.edges.filter((e) => !headKeys.has(key(e)) && !isTestFile(e.from));
+  const added = addedAll.filter((e) => !isNonProductionFile(e.from));
+  const removed = base.edges.filter((e) => !headKeys.has(key(e)) && !isNonProductionFile(e.from));
 
   // Cycles: each added runtime edge that closes a cycle, deduplicated by the cycle's module set.
   const baseModules = new Set(base.modules);
@@ -102,13 +102,13 @@ export function diffGraphs(originalBase: ModuleGraph, head: ModuleGraph, opts: D
     cycles.push({ edge, path: [edge.from, ...back], kind: cluster && old >= 2 ? "extends-existing" : "new", clusterSize: cluster && old >= 2 ? cluster.length : 0 });
   }
 
-  // Inferred layering over the folder graph, test files excluded.
+  // Inferred layering over the folder graph, test and Storybook files excluded.
   const folders = (e: ModuleEdge) => [folderOf(e.from, depth), folderOf(e.to, depth)] as const;
   const pairs = (edges: ModuleEdge[]) => {
     const out = new Map<string, ModuleEdge[]>();
     for (const e of edges) {
       const [a, b] = folders(e);
-      if (a === b || isTestFile(e.from)) continue;
+      if (a === b || isNonProductionFile(e.from)) continue;
       const k = `${a}\0${b}`;
       (out.get(k) ?? out.set(k, []).get(k)!).push(e);
     }
@@ -118,7 +118,7 @@ export function diffGraphs(originalBase: ModuleGraph, head: ModuleGraph, opts: D
   const headPairs = pairs(head.edges);
   const reversals: DiffResult["reversals"] = [];
   const areaEdges: FolderEdge[] = [];
-  const candidates = [...added, ...head.edges.filter((e) => (movedTo.has(e.from) || movedTo.has(e.to)) && !isTestFile(e.from))];
+  const candidates = [...added, ...head.edges.filter((e) => (movedTo.has(e.from) || movedTo.has(e.to)) && !isNonProductionFile(e.from))];
   for (const edge of [...new Map(candidates.map((e) => [key(e), e])).values()]) {
     const [fromFolder, toFolder] = folders(edge);
     if (fromFolder === toFolder || basePairs.has(`${fromFolder}\0${toFolder}`)) continue;
@@ -136,7 +136,7 @@ export function diffGraphs(originalBase: ModuleGraph, head: ModuleGraph, opts: D
   const headUses = new Map<string, ExternalUse[]>();
   for (const x of head.externals) (headUses.get(x.name) ?? headUses.set(x.name, []).get(x.name)!).push(x);
   const externals = {
-    added: [...headUses].filter(([n]) => !baseNames.has(n)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, uses]) => ({ name, uses: uses.length, testOnly: uses.every((u) => isTestFile(u.from)), first: uses[0]! })),
+    added: [...headUses].filter(([n]) => !baseNames.has(n)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, uses]) => ({ name, uses: uses.length, testOnly: uses.every((u) => isNonProductionFile(u.from)), first: uses[0]! })),
     removed: [...baseNames].filter((n) => !headUses.has(n)).sort(),
   };
 

@@ -47,6 +47,11 @@ export function isTestFile(file: string): boolean {
   return TEST.test(file);
 }
 
+/** Tests and Storybook stories: not production structure. */
+export function isNonProductionFile(file: string): boolean {
+  return isTestFile(file) || /\.(stories|story)\.[cm]?[jt]sx?$/.test(file);
+}
+
 /** Extract and resolve every module of a snapshot with the first plugin that matches each file. */
 export interface BuildOptions {
   /** Attribute named imports from barrels to the declaring module (default true). Off = raw resolution. */

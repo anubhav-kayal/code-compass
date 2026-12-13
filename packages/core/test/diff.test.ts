@@ -100,6 +100,17 @@ describe("diffGraphs other sections", () => {
     expect(d.hubEdges.map((h) => [edge(h.edge), h.fanIn])).toEqual([["new.ts>hub.ts", 31]]);
   });
 
+  it("treats Storybook files as non-production: no added or hub edges, and never an affected test", () => {
+    const hub = Array.from({ length: 30 }, (_, i) => `m${i}.ts>hub.ts`);
+    const story = "src/button.stories.tsx";
+    const d = diffGraphs(g(...hub), g(...hub, `${story}>hub.ts`, `${story}!@storybook/react`), { changed: [story] });
+    expect(d.added).toEqual([]);
+    expect(d.addedInTests).toBe(1);
+    expect(d.hubEdges).toEqual([]);
+    expect(d.externals.added.map((x) => [x.name, x.testOnly])).toEqual([["@storybook/react", true]]);
+    expect(d.affectedTests).toEqual([]);
+  });
+
   it("finds tests within two import hops of changed modules, plus changed tests", () => {
     const head = g("test/a.test.ts>src/x.ts", "src/x.ts>src/y.ts", "test/far.test.ts>src/w.ts", "src/w.ts>src/x.ts", "test/b.test.ts>src/q.ts");
     const d = diffGraphs(g(), head, { changed: ["src/y.ts", "test/b.test.ts"] });
