@@ -1,4 +1,6 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { gitCommonDir, repoRoot, resolveCommit, runGit } from "./git.js";
 
@@ -55,21 +57,38 @@ export function workingTreeSnapshot(cwd: string): Snapshot {
   return makeSnapshot("working tree", root, null, lsFiles(root, ["--cached", "--others", "--exclude-standard"]));
 }
 
+/** Per-user cache root: CODE_COMPASS_CACHE, else the platform's conventional cache directory. */
+function cacheRoot(): string {
+  const env = process.env;
+  if (env.CODE_COMPASS_CACHE) return path.resolve(env.CODE_COMPASS_CACHE);
+  if (process.platform === "win32") return path.join(env.LOCALAPPDATA ?? path.join(os.homedir(), "AppData", "Local"), "code-compass");
+  if (process.platform === "darwin") return path.join(os.homedir(), "Library", "Caches", "code-compass");
+  return path.join(env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"), "code-compass");
+}
+
 /**
- * The files of a commit, checked out into a reusable detached worktree under `.git/code-compass/`, so the
- * user's working tree and `git status` are never touched. `slot` names the worktree (e.g. "base").
+ * The files of a commit, checked out into a reusable detached worktree in the per-user cache (outside the
+ * repository, so tools that look for config in parent directories never see the working tree). The user's
+ * working tree and `git status` are never touched. `slot` names the worktree (e.g. "base").
+ * Git hooks and LFS smudge filters are disabled for the checkout.
  */
 export function gitRefSnapshot(cwd: string, ref: string, slot: string): Snapshot {
   const root = repoRoot(cwd);
   const commit = resolveCommit(root, ref);
-  const dir = path.join(gitCommonDir(root), "code-compass", "snapshots", slot);
+  const cache = cacheRoot();
+  const key = crypto.createHash("sha256").update(fs.realpathSync(gitCommonDir(root))).digest("hex").slice(0, 16);
+  const dir = path.join(cache, "snapshots", key, slot);
+  const noHooks = path.join(cache, "no-hooks");
+  fs.mkdirSync(noHooks, { recursive: true });
+  const git = ["-c", `core.hooksPath=${noHooks}`];
+  const opts = { env: { GIT_LFS_SKIP_SMUDGE: "1" } };
   if (fs.existsSync(path.join(dir, ".git"))) {
-    runGit(dir, ["checkout", "-q", "--detach", "--force", commit]);
+    runGit(dir, [...git, "checkout", "-q", "--detach", "--force", commit], opts);
   } else {
     fs.rmSync(dir, { recursive: true, force: true });
     runGit(root, ["worktree", "prune"]);
     fs.mkdirSync(path.dirname(dir), { recursive: true });
-    runGit(root, ["worktree", "add", "-q", "--detach", "--force", dir, commit]);
+    runGit(root, [...git, "worktree", "add", "-q", "--detach", "--force", dir, commit], opts);
   }
   return makeSnapshot(ref, fs.realpathSync(dir), commit, lsFiles(dir, []));
 }

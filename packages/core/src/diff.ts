@@ -1,5 +1,5 @@
 import { isTestFile, type ExternalUse, type ModuleEdge, type ModuleGraph, type UnresolvedImport } from "./build.js";
-import { folderOf, reverseReach, shortestPath, stronglyConnected } from "./graph.js";
+import { folderOf, pathFinder, reverseReach, stronglyConnected } from "./graph.js";
 
 export interface ClosedCycle {
   /** The added edge that closes the cycle. */
@@ -68,8 +68,9 @@ export function diffGraphs(base: ModuleGraph, head: ModuleGraph, opts: DiffOptio
   for (const c of stronglyConnected(base.modules, base.edges)) for (const m of c) clusterOf.set(m, c);
   const seenCycles = new Set<string>();
   const cycles: ClosedCycle[] = [];
+  const headPath = pathFinder(head.edges);
   for (const edge of added.filter((e) => !e.typeOnly)) {
-    const back = shortestPath(head.edges, edge.to, edge.from);
+    const back = headPath(edge.to, edge.from);
     if (!back) continue;
     const id = [...new Set(back)].sort().join("\0");
     if (seenCycles.has(id)) continue;

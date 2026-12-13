@@ -10,13 +10,13 @@ export class UsageError extends Error {
 }
 
 /** Run git without a terminal prompt (never ask for credentials) and return stdout. */
-export function runGit(cwd: string, args: string[]): string {
+export function runGit(cwd: string, args: string[], opts: { env?: Record<string, string> } = {}): string {
   try {
     return execFileSync("git", ["-C", cwd, ...args], {
       encoding: "utf8",
       maxBuffer: 1 << 30,
       stdio: ["ignore", "pipe", "pipe"],
-      env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+      env: { ...process.env, ...opts.env, GIT_TERMINAL_PROMPT: "0" },
     });
   } catch (err) {
     const e = err as { stderr?: string; message: string };

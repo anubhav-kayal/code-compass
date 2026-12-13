@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import os from "node:os";
 import { gitRefSnapshot, workingTreeSnapshot } from "@code-compass/core";
-import { commit, makeRepo, writeFiles } from "./helpers.js";
+import { commit, git, makeRepo, writeFiles } from "./helpers.js";
 
 describe("workingTreeSnapshot", () => {
   it("lists tracked and untracked files but not ignored ones", () => {
@@ -56,6 +57,25 @@ describe("gitRefSnapshot", () => {
     const { dir, first } = makeRepo({ "a.ts": "1" });
     gitRefSnapshot(dir, first, "base");
     expect(workingTreeSnapshot(dir).files).toEqual(["a.ts"]);
+  });
+
+  it("checks out outside the repository, so tools that walk up to find config never see the working tree", () => {
+    const { dir, first } = makeRepo({ "a.ts": "1" });
+    const snap = gitRefSnapshot(dir, first, "base");
+    expect(path.relative(dir, snap.root).startsWith("..")).toBe(true);
+    expect(snap.root.startsWith(fs.realpathSync(process.env.CODE_COMPASS_CACHE!))).toBe(true);
+  });
+
+  it.skipIf(process.platform === "win32")("runs no git hooks when creating or reusing a checkout", () => {
+    const marker = path.join(fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "cc-hook-"))), "ran");
+    const { dir, first } = makeRepo({ "a.ts": "1" });
+    const second = commit(dir, { "a.ts": "2" });
+    git(dir, "config", "core.hooksPath", "hooks");
+    writeFiles(dir, { "hooks/post-checkout": `#!/bin/sh\ntouch "${marker}"\n` });
+    fs.chmodSync(path.join(dir, "hooks/post-checkout"), 0o755);
+    gitRefSnapshot(dir, first, "base");
+    gitRefSnapshot(dir, second, "base");
+    expect(fs.existsSync(marker)).toBe(false);
   });
 
   it("fails clearly for an unknown ref", () => {
