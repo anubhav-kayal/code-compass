@@ -34,12 +34,13 @@ describe("buildModuleGraph", () => {
     expect(buildModuleGraph(snap({ "a.src": "" }), [fakePlugin]).stats.computed).toBe(0);
   });
 
-  it("resolves a specifier once per directory", () => {
-    let calls = 0;
-    const counting: typeof fakePlugin = { ...fakePlugin, createResolver: (ctx) => { const r = fakePlugin.createResolver(ctx); return (f, s) => (calls++, r(f, s)); } };
-    const g = buildModuleGraph(snap({ "d/a.src": "import ./x", "d/b.src": "import ./x", "e/c.src": "import ./x", "x.src": "" }), [counting]);
-    expect(g.edges.map((e) => `${e.from}>${e.to}`)).toEqual(["d/a.src>x.src", "d/b.src>x.src", "e/c.src>x.src"]);
-    expect(calls).toBe(2);
+  it("resolves per file, so files in one directory may resolve the same specifier differently", () => {
+    const perFile: typeof fakePlugin = {
+      ...fakePlugin,
+      createResolver: () => (from) => ({ kind: "internal", path: from === "d/a.src" ? "x.src" : "y.src" }),
+    };
+    const g = buildModuleGraph(snap({ "d/a.src": "import ./q", "d/b.src": "import ./q", "x.src": "", "y.src": "" }), [perFile]);
+    expect(g.edges.map((e) => `${e.from}>${e.to}`)).toEqual(["d/a.src>x.src", "d/b.src>y.src"]);
   });
 
   it("analyses only files a plugin matches, in sorted order, and records parse errors", () => {

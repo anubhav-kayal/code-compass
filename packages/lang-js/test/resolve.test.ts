@@ -2,7 +2,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { createJsResolver, externalName } from "@code-compass/lang-js";
+import { buildModuleGraph } from "@code-compass/core";
+import { createJsResolver, externalName, jsPlugin } from "@code-compass/lang-js";
 
 function project(files: Record<string, string>) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "cc-js-")));
@@ -110,7 +111,7 @@ describe("ambient modules, shadowed names and self-reference", () => {
       "src/a.ts": "",
     });
     expect(resolve("src/a.ts", "vscode")).toEqual({ kind: "external", name: "vscode" });
-    expect(resolve("src/a.ts", "vs/css!./x")).toEqual({ kind: "external", name: "vs/css!*" });
+    expect(resolve("src/a.ts", "vs/css!./x")).toEqual({ kind: "external", name: "vs" });
     expect(resolve("src/a.ts", "other")).toMatchObject({ kind: "unresolved" });
   });
 
@@ -153,6 +154,91 @@ describe("ambient modules, shadowed names and self-reference", () => {
     });
     expect(resolve("examples/a.ts", "pkg")).toEqual({ kind: "internal", path: "src/main.ts" });
     expect(resolve("tools/b.ts", "tools")).toMatchObject({ kind: "unresolved" });
+  });
+});
+
+describe("review fixes", () => {
+  it("resolves each file with its own owning tsconfig", () => {
+    const files: Record<string, string> = {
+      "tsconfig.json": JSON.stringify({ files: [], references: [{ path: "./tsconfig.app.json" }, { path: "./tsconfig.spec.json" }] }),
+      "tsconfig.app.json": JSON.stringify({ compilerOptions: { baseUrl: ".", paths: { "@x": ["src/a.ts"] } }, include: ["src"], exclude: ["src/**/*.spec.ts"] }),
+      "tsconfig.spec.json": JSON.stringify({ compilerOptions: { baseUrl: ".", paths: { "@x": ["src/b.ts"] } }, include: ["src/**/*.spec.ts"] }),
+      "src/a.ts": "",
+      "src/b.ts": "",
+      "src/main.ts": `import "@x";`,
+      "src/main.spec.ts": `import "@x";`,
+    };
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "cc-js-")));
+    for (const [rel, text] of Object.entries(files)) {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.writeFileSync(path.join(root, rel), text);
+    }
+    const g = buildModuleGraph({ label: "t", root, commit: null, files: Object.keys(files).sort(), read: (f) => files[f] ?? null }, [jsPlugin]);
+    expect(g.edges.map((e) => `${e.from}>${e.to}`).sort()).toEqual(["src/main.spec.ts>src/b.ts", "src/main.ts>src/a.ts"]);
+  });
+
+  it("reads pnpm-workspace.yaml lists written at column 0 or inline", () => {
+    const pkgs = { "pkgs/a/package.json": JSON.stringify({ name: "@w/a", main: "index.ts" }), "pkgs/a/index.ts": "", "apps/b/package.json": JSON.stringify({ name: "@w/b", main: "index.ts" }), "apps/b/index.ts": "", "a.ts": "" };
+    const col0 = project({ "package.json": "{}", "pnpm-workspace.yaml": 'packages:\n- "pkgs/*"\n- apps/*\nother:\n- x\n', ...pkgs });
+    expect(col0("a.ts", "@w/a")).toEqual({ kind: "internal", path: "pkgs/a/index.ts" });
+    expect(col0("a.ts", "@w/b")).toEqual({ kind: "internal", path: "apps/b/index.ts" });
+    const flow = project({ "package.json": "{}", "pnpm-workspace.yaml": `packages: ["pkgs/*", 'apps/*'] # all\n`, ...pkgs });
+    expect(flow("a.ts", "@w/a")).toEqual({ kind: "internal", path: "pkgs/a/index.ts" });
+    expect(flow("a.ts", "@w/b")).toEqual({ kind: "internal", path: "apps/b/index.ts" });
+  });
+
+  it("does not let a bare wildcard ambient module hide unknown or new packages", () => {
+    const resolve = project({
+      "package.json": JSON.stringify({ dependencies: { react: "1" } }),
+      "typings/any.d.ts": 'declare module "*";\ndeclare module "*.css" {}\n',
+      "typings/aug.d.ts": 'import "x";\ndeclare module "augmented" {}\n',
+      "node_modules/amb/index.js": "",
+      "typings/amb.d.ts": 'declare module "amb" {}\n',
+      "src/a.ts": "",
+    });
+    expect(resolve("src/a.ts", "react")).toEqual({ kind: "external", name: "react" });
+    expect(resolve("src/a.ts", "@/foo")).toMatchObject({ kind: "unresolved", reason: expect.stringContaining("unknown package") });
+    expect(resolve("src/a.ts", "augmented")).toMatchObject({ kind: "unresolved" });
+    expect(resolve("src/a.ts", "amb")).toEqual({ kind: "external", name: "amb" });
+  });
+
+  it("matches glob syntax without catastrophic backtracking", () => {
+    const deep = Array(30).fill("a").join("/");
+    const resolve = project({
+      "package.json": JSON.stringify({ workspaces: [Array(10).fill("**").join("/") + "/z", "packages/?x", "packages/{a,b}"] }),
+      [`${deep}/package.json`]: JSON.stringify({ name: "@w/deep" }),
+      "packages/ax/package.json": JSON.stringify({ name: "@w/q", main: "i.ts" }),
+      "packages/ax/i.ts": "",
+      "packages/b/package.json": JSON.stringify({ name: "@w/b", main: "i.ts" }),
+      "packages/b/i.ts": "",
+      "a.ts": "",
+    });
+    expect(resolve("a.ts", "@w/q")).toEqual({ kind: "internal", path: "packages/ax/i.ts" });
+    expect(resolve("a.ts", "@w/b")).toEqual({ kind: "internal", path: "packages/b/i.ts" });
+  });
+
+  it("orders exports patterns by specificity and honours null targets", () => {
+    const resolve = project({
+      "package.json": JSON.stringify({ workspaces: ["p"] }),
+      "p/package.json": JSON.stringify({ name: "@w/p", exports: { "./*": "./src/*.ts", "./feat/*": "./src/feature/*.ts", "./private/*": null } }),
+      "p/src/x.ts": "",
+      "p/src/feature/y.ts": "",
+      "p/src/private/z.ts": "",
+      "a.ts": "",
+    });
+    expect(resolve("a.ts", "@w/p/x")).toEqual({ kind: "internal", path: "p/src/x.ts" });
+    expect(resolve("a.ts", "@w/p/feat/y")).toEqual({ kind: "internal", path: "p/src/feature/y.ts" });
+    expect(resolve("a.ts", "@w/p/private/z")).toMatchObject({ kind: "unresolved" });
+  });
+
+  it("names the package an #import resolves to inside node_modules", () => {
+    const resolve = project({
+      "package.json": JSON.stringify({ imports: { "#dep": "dep" }, dependencies: { dep: "1" } }),
+      "node_modules/dep/package.json": "{}",
+      "node_modules/dep/index.js": "",
+      "src/a.ts": "",
+    });
+    expect(resolve("src/a.ts", "#dep")).toEqual({ kind: "external", name: "dep" });
   });
 });
 
@@ -303,7 +389,7 @@ describe("resolver edge cases", () => {
       "src/util.ts": "",
     });
     expect(resolve("src/a.ts", "#util")).toEqual({ kind: "internal", path: "src/util.ts" });
-    expect(resolve("src/a.ts", "#nope")).toEqual({ kind: "unresolved", reason: 'no package.json "imports" entry for "#nope"' });
+    expect(resolve("src/a.ts", "#nope")).toEqual({ kind: "unresolved", reason: 'could not resolve "#nope" through package.json "imports"' });
   });
 });
 

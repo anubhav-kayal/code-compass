@@ -18,33 +18,49 @@ const readJson = (file: string): any => {
   }
 };
 
-const globToRegExp = (glob: string): RegExp => {
+/** Glob source (no anchors): `**` any segments, `*` and `?` within a segment, `{a,b}` alternation. */
+const globSource = (glob: string): string => {
+  const g = glob.replace(/(\*\*\/)+/g, "**/");
   let out = "";
-  for (let i = 0; i < glob.length; i++) {
-    const c = glob[i]!;
-    if (glob.startsWith("**/", i)) (out += "(?:.*/)?"), (i += 2);
-    else if (glob.startsWith("**", i)) (out += ".*"), (i += 1);
+  for (let i = 0; i < g.length; i++) {
+    const c = g[i]!;
+    if (g.startsWith("**/", i)) (out += "(?:.*/)?"), (i += 2);
+    else if (g.startsWith("**", i)) (out += ".*"), (i += 1);
     else if (c === "*") out += "[^/]*";
-    else out += c.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+    else if (c === "?") out += "[^/]";
+    else if (c === "{" && g.indexOf("}", i) > 0) {
+      const end = g.indexOf("}", i);
+      out += `(?:${g.slice(i + 1, end).split(",").map(globSource).join("|")})`;
+      i = end;
+    } else out += c.replace(/[.+^${}()|[\]\\]/g, "\\$&");
   }
-  return new RegExp(`^${out}$`);
+  return out;
 };
+const globToRegExp = (glob: string): RegExp => new RegExp(`^${globSource(glob)}$`);
 
 const normalisePattern = (p: string): string => p.trim().replace(/^\.\//, "").replace(/\/+$/, "");
 
-/** Items of the top-level `packages:` list in pnpm-workspace.yaml. */
+const yamlItem = (raw: string): string => {
+  const t = raw.trim();
+  const quoted = /^(["'])(.*?)\1/.exec(t);
+  return quoted ? quoted[2]! : t.replace(/\s+#.*$/, "").trim();
+};
+
+/** Items of the top-level `packages:` list in pnpm-workspace.yaml, block (indented or not) or inline. */
 function pnpmPatterns(text: string): string[] {
   const out: string[] = [];
   let inPackages = false;
   for (const line of text.split(/\r?\n/)) {
     if (/^\s*(#.*)?$/.test(line)) continue;
-    if (/^\S/.test(line)) {
-      inPackages = /^packages\s*:/.test(line);
+    const key = /^([^\s-][^:]*):\s*(.*)$/.exec(line);
+    if (key) {
+      inPackages = key[1] === "packages";
+      const flow = inPackages && /^\[(.*)\]/.exec(key[2]!.trim());
+      if (flow) for (const item of flow[1]!.split(",")) if (yamlItem(item)) out.push(yamlItem(item));
       continue;
     }
-    const m = inPackages && line.match(/^\s*-\s*(?:"([^"]*)"|'([^']*)'|([^#]*?))\s*(?:#.*)?$/);
-    const item = m && (m[1] ?? m[2] ?? m[3]);
-    if (item) out.push(item);
+    const m = inPackages && /^\s*-\s+(.*)$/.exec(line);
+    if (m && yamlItem(m[1]!)) out.push(yamlItem(m[1]!));
   }
   return out;
 }
@@ -114,24 +130,27 @@ function exportTarget(value: unknown): string | null {
   return null;
 }
 
-/** The target for "." or "./sub" in a package.json exports field, or null. */
-function exportsEntry(exports: unknown, sub: string): string | null {
-  if (exports === undefined || exports === null) return null;
+/** The target for "." or "./sub" in a package.json exports field: a path, null when explicitly blocked, undefined when there is no entry. */
+function exportsEntry(exports: unknown, sub: string): string | null | undefined {
+  if (exports === undefined || exports === null) return undefined;
   const isMap = typeof exports === "object" && !Array.isArray(exports) && Object.keys(exports).some((k) => k.startsWith("."));
   const map: Record<string, unknown> = isMap ? (exports as Record<string, unknown>) : { ".": exports };
   const key = sub ? `./${sub}` : ".";
-  if (key in map) return exportTarget(map[key]);
-  for (const [pattern, value] of Object.entries(map)) {
+  if (key in map) return map[key] === null ? null : (exportTarget(map[key]) ?? undefined);
+  const patterns = Object.keys(map)
+    .filter((k) => k.includes("*"))
+    .sort((a, b) => b.indexOf("*") - a.indexOf("*") || b.length - a.length);
+  for (const pattern of patterns) {
     const star = pattern.indexOf("*");
-    if (star < 0) continue;
     const prefix = pattern.slice(0, star);
     const suffix = pattern.slice(star + 1);
-    if (key.length >= pattern.length - 1 && key.startsWith(prefix) && key.endsWith(suffix)) {
-      const target = exportTarget(value);
-      return target && target.replace(/\*/g, key.slice(prefix.length, key.length - suffix.length));
+    if (key.length >= pattern.length && key.startsWith(prefix) && key.endsWith(suffix)) {
+      if (map[pattern] === null) return null;
+      const target = exportTarget(map[pattern]);
+      return target ? target.replace(/\*/g, key.slice(prefix.length, key.length - suffix.length)) : undefined;
     }
   }
-  return null;
+  return undefined;
 }
 
 const DEP_FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];
@@ -175,18 +194,18 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
     } catch {
       continue;
     }
-    if (!text.includes("declare module")) continue;
+    if (!text.includes("declare module") || /^\s*(import|export)\b/m.test(text)) continue;
     for (const m of text.matchAll(/declare\s+module\s+(['"])(.*?)\1/g)) {
+      if (m[2] === "*") continue;
       const star = m[2]!.indexOf("*");
       if (star < 0) ambientExact.add(m[2]!);
       else ambientWild.push({ pattern: m[2]!, prefix: m[2]!.slice(0, star), suffix: m[2]!.slice(star + 1) });
     }
   }
-  const ambient = (specifier: string): string | null => {
-    if (ambientExact.has(specifier)) return externalName(specifier);
-    const w = ambientWild.find((x) => specifier.length >= x.pattern.length - 1 && specifier.startsWith(x.prefix) && specifier.endsWith(x.suffix));
-    return w ? w.pattern : null;
-  };
+  const isAmbient = (specifier: string): boolean =>
+    ambientExact.has(specifier) ||
+    ambientWild.some((x) => specifier.length >= x.pattern.length - 1 && specifier.startsWith(x.prefix) && specifier.endsWith(x.suffix));
+  const isExternal = (specifier: string): boolean => isKnownPackage(specifier) || isAmbient(specifier);
 
   const selfDir = (fromFile: string, name: string): string | undefined => {
     for (let d = path.posix.dirname(fromFile); ; d = path.posix.dirname(d)) {
@@ -206,14 +225,26 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
   const DECL = /^(.*)\.d\.([mc]?)ts$/;
   const RUNTIME: Record<string, string[]> = { "": [".js", ".jsx", ".mjs", ".cjs"], m: [".mjs", ".js", ".jsx", ".cjs"], c: [".cjs", ".js", ".jsx", ".mjs"] };
 
+  /** The package a path inside node_modules belongs to, when the repository declares it. */
+  const fromNodeModules = (rel: string): Resolution => {
+    const parts = rel.split("/");
+    const tail = parts.slice(parts.lastIndexOf("node_modules") + 1);
+    const name = externalName(tail.join("/"));
+    return rel.startsWith("../") || tail.length === 0 || !isExternal(name)
+      ? { kind: "unresolved", reason: "resolves outside the repository" }
+      : { kind: "external", name };
+  };
+
   const classify = (abs: string, specifier: string, bare: boolean): Resolution => {
     const rel = path.relative(ctx.root, abs).split(path.sep).join("/");
     if (rel.startsWith("../") || path.isAbsolute(rel) || rel.split("/").includes("node_modules"))
       return !bare
         ? { kind: "unresolved", reason: "resolves outside the repository" }
-        : isKnownPackage(specifier)
-          ? { kind: "external", name: externalName(specifier) }
-          : unknown(specifier);
+        : specifier.startsWith("#")
+          ? fromNodeModules(rel)
+          : isExternal(specifier)
+            ? { kind: "external", name: externalName(specifier) }
+            : unknown(specifier);
     if (ctx.files.has(rel)) return { kind: "internal", path: rel };
     const decl = rel.match(DECL);
     if (decl) {
@@ -234,9 +265,12 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
     return r?.kind === "internal" ? r : null;
   };
 
+  const compilerOptionsCache = new Map<string, any>();
+
   /** A build-output target such as ./dist/x.d.ts mapped back to the package's sources through tsconfig outDir/rootDir. */
   const fromBuildOutput = (pkgDir: string, target: string, specifier: string): Resolution | null => {
-    const compilerOptions = readJson(path.join(pkgDir, "tsconfig.json"))?.compilerOptions ?? {};
+    let compilerOptions = compilerOptionsCache.get(pkgDir);
+    if (!compilerOptions) compilerOptionsCache.set(pkgDir, (compilerOptions = readJson(path.join(pkgDir, "tsconfig.json"))?.compilerOptions ?? {}));
     const norm = (p: string) => p.replace(/^\.\//, "").replace(/\/+$/, "");
     const pairs: [string, string][] =
       typeof compilerOptions.outDir === "string"
@@ -260,8 +294,9 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
     if (dir === undefined) return null;
     const pkgDir = path.join(ctx.root, dir);
     const sub = specifier.slice(name.length).replace(/^\//, "");
-    const pkg = readJson(path.join(pkgDir, "package.json")) ?? {};
+    const pkg = manifestJson.get(dir ? `${dir}/package.json` : "package.json") ?? readJson(path.join(pkgDir, "package.json")) ?? {};
     const target = exportsEntry(pkg.exports, sub);
+    if (target === null) return { kind: "unresolved", reason: `package ${name} does not export "${specifier}"` };
     if (target) {
       const r = internalAt(pkgDir, `./${target.replace(/^\.\//, "")}`, specifier) ?? fromBuildOutput(pkgDir, target, specifier);
       if (r) return r;
@@ -280,7 +315,8 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
     return { kind: "unresolved", reason: `workspace package ${name} has no source entry for "${specifier}"` };
   };
 
-  return (fromFile, raw) => {
+  const cache = new Map<string, Resolution>();
+  const resolveUncached = (fromFile: string, raw: string): Resolution => {
     const specifier = raw.includes("?") && !raw.startsWith("?") ? raw.slice(0, raw.indexOf("?")) : raw;
     if (isBuiltin(specifier)) return { kind: "external", name: specifier.startsWith("node:") ? specifier : `node:${specifier}` };
     const bare = !specifier.startsWith(".") && !specifier.startsWith("/");
@@ -291,9 +327,16 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
     const res = resolver.resolveFileSync(path.join(ctx.root, fromFile), specifier);
     if (res.path) return classify(res.path, specifier, bare);
     if (!bare) return { kind: "unresolved", reason: res.error ?? "not found" };
-    if (specifier.startsWith("#")) return { kind: "unresolved", reason: `no package.json "imports" entry for "${specifier}"` };
-    const amb = ambient(specifier);
-    if (amb) return { kind: "external", name: amb };
-    return isKnownPackage(specifier) ? { kind: "external", name: externalName(specifier) } : unknown(specifier);
+    if (specifier.startsWith("#")) return { kind: "unresolved", reason: `could not resolve "${specifier}" through package.json "imports"` };
+    return isExternal(specifier) ? { kind: "external", name: externalName(specifier) } : unknown(specifier);
+  };
+
+  return (fromFile, raw) => {
+    const abs = path.join(ctx.root, fromFile);
+    const owner = resolver.findTsconfigSync(abs)?.tsconfigFilePaths[0] ?? "";
+    const key = `${owner}\0${path.posix.dirname(fromFile)}\0${raw}`;
+    let r = cache.get(key);
+    if (!r) cache.set(key, (r = resolveUncached(fromFile, raw)));
+    return r;
   };
 }
