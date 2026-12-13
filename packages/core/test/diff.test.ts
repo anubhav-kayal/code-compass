@@ -111,3 +111,26 @@ describe("diffGraphs other sections", () => {
     expect(diffGraphs(g("a.ts>b.ts"), g("b.ts>a.ts"), { changed: [] }).structural).toBe(true);
   });
 });
+
+describe("diffGraphs renames", () => {
+  it("compares edges after a move, so a pure move changes nothing but `moved`", () => {
+    const base = g("a/x.ts>a/y.ts", "b/z.ts>a/x.ts", "b/z.ts?./gone");
+    const head = g("a/w.ts>a/y.ts", "b/z.ts>a/w.ts", "b/z.ts?./gone");
+    const d = diffGraphs(base, head, { changed: ["a/w.ts"], renames: new Map([["a/x.ts", "a/w.ts"]]) });
+    expect(d.added).toEqual([]);
+    expect(d.removed).toEqual([]);
+    expect(d.unresolved).toEqual([]);
+    expect([...d.reversals, ...d.areaEdges]).toEqual([]);
+    expect(d.moved).toEqual([{ from: "a/x.ts", to: "a/w.ts" }]);
+    expect(d.structural).toBe(true);
+  });
+
+  it("still reports a layering reversal created by moving a file into another area", () => {
+    const base = g("a/x.ts>a/y.ts", "a/q.ts>c/k.ts");
+    const head = g("c/w.ts>a/y.ts", "a/q.ts>c/k.ts");
+    const d = diffGraphs(base, head, { changed: ["c/w.ts"], renames: new Map([["a/x.ts", "c/w.ts"]]) });
+    expect(d.added).toEqual([]);
+    expect(d.reversals.map((r) => `${edge(r.edge)} ${r.fromFolder}>${r.toFolder}`)).toEqual(["c/w.ts>a/y.ts c>a"]);
+    expect(d.areaEdges).toEqual([]);
+  });
+});

@@ -70,6 +70,22 @@ export function changedFiles(repo: string, base: string, head: string | null): s
   return [...new Set(out)].sort();
 }
 
+/**
+ * Renames (base path → head path) between a commit and another commit, or the working tree when `head` is null.
+ * Against the working tree only staged renames are detected: git sees an untracked new file as an addition.
+ */
+export function renamedFiles(repo: string, base: string, head: string | null): Map<string, string> {
+  const tokens = runGit(repo, ["diff", "-M", "--name-status", "-z", base, ...(head ? [head] : [])]).split("\0");
+  const out = new Map<string, string>();
+  for (let i = 0; i < tokens.length; i++) {
+    const status = tokens[i]!;
+    if (status.startsWith("R")) out.set(tokens[i + 1]!, tokens[i + 2]!), (i += 2);
+    else if (status.startsWith("C")) i += 2;
+    else if (status) i += 1;
+  }
+  return out;
+}
+
 const refExists = (repo: string, ref: string) => {
   try {
     runGit(repo, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);

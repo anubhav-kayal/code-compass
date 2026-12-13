@@ -16,6 +16,11 @@ describe("renderDiffTerminal", () => {
     expect(out).not.toContain("\u001b[");
   });
 
+  it("notes moved files", () => {
+    const out = renderDiffTerminal(report({ structural: true, moved: [{ from: "old/a.ts", to: "new/a.ts" }] }), plain);
+    expect(out).toContain("1 file moved (edges compared after the move): old/a.ts → new/a.ts");
+  });
+
   it("says so when nothing structural changed", () => {
     expect(renderDiffTerminal(report(), plain)).toContain("No structural changes.");
   });

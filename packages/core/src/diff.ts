@@ -34,6 +34,8 @@ export interface DiffResult {
   hubEdges: Array<{ edge: ModuleEdge; fanIn: number }>;
   affectedTests: string[];
   unresolved: UnresolvedImport[];
+  /** Files moved between base and head (edges are compared after the move). */
+  moved: Array<{ from: string; to: string }>;
   /** False when the change has no structural effect: the Action then stays silent. */
   structural: boolean;
 }
@@ -43,6 +45,8 @@ export interface DiffOptions {
   changed: string[];
   /** Path segments that make a folder for inferred layering (default 2: `packages/core`). */
   depth?: number;
+  /** Base path → head path of renamed files; base edges, modules and unresolved imports are mapped through it. */
+  renames?: ReadonlyMap<string, string>;
 }
 
 /** Added edges into modules with at least this many direct importers are "hub edges" (10 §3). */
@@ -53,8 +57,25 @@ function hubThreshold(fanIn: Map<string, number>): number {
 }
 
 /** Compare two module graphs (merge-base and head) and derive every section of the diff report. */
-export function diffGraphs(base: ModuleGraph, head: ModuleGraph, opts: DiffOptions): DiffResult {
+export function diffGraphs(originalBase: ModuleGraph, head: ModuleGraph, opts: DiffOptions): DiffResult {
   const depth = opts.depth ?? 2;
+  const renames = opts.renames ?? new Map<string, string>();
+  const rn = (p: string) => renames.get(p) ?? p;
+  const base: ModuleGraph = renames.size
+    ? {
+        ...originalBase,
+        modules: originalBase.modules.map(rn),
+        edges: originalBase.edges.map((e) => ({ ...e, from: rn(e.from), to: rn(e.to) })),
+        unresolved: originalBase.unresolved.map((u) => ({ ...u, from: rn(u.from) })),
+      }
+    : originalBase;
+  const baseModuleSet = new Set(originalBase.modules);
+  const headModuleSet = new Set(head.modules);
+  const moved = [...renames]
+    .filter(([from, to]) => baseModuleSet.has(from) || headModuleSet.has(to))
+    .map(([from, to]) => ({ from, to }))
+    .sort((a, b) => (a.from < b.from ? -1 : 1));
+  const movedTo = new Set(moved.map((m) => m.to));
   const key = (e: { from: string; to: string }) => `${e.from}\0${e.to}`;
   const baseKeys = new Set(base.edges.map(key));
   const headKeys = new Set(head.edges.map(key));
@@ -93,11 +114,12 @@ export function diffGraphs(base: ModuleGraph, head: ModuleGraph, opts: DiffOptio
     }
     return out;
   };
-  const basePairs = pairs(base.edges);
+  const basePairs = pairs(originalBase.edges);
   const headPairs = pairs(head.edges);
   const reversals: DiffResult["reversals"] = [];
   const areaEdges: FolderEdge[] = [];
-  for (const edge of added) {
+  const candidates = [...added, ...head.edges.filter((e) => (movedTo.has(e.from) || movedTo.has(e.to)) && !isTestFile(e.from))];
+  for (const edge of [...new Map(candidates.map((e) => [key(e), e])).values()]) {
     const [fromFolder, toFolder] = folders(edge);
     if (fromFolder === toFolder || basePairs.has(`${fromFolder}\0${toFolder}`)) continue;
     const reverseEdges = basePairs.get(`${toFolder}\0${fromFolder}`);
@@ -135,7 +157,7 @@ export function diffGraphs(base: ModuleGraph, head: ModuleGraph, opts: DiffOptio
 
   return {
     depth, added, addedInTests: addedAll.length - added.length, removed, cycles, reversals, areaEdges, removedAreas,
-    externals, hubEdges, affectedTests, unresolved,
-    structural: added.length + removed.length + externals.added.length + unresolved.length > 0,
+    externals, hubEdges, affectedTests, unresolved, moved,
+    structural: moved.length + added.length + removed.length + externals.added.length + unresolved.length > 0,
   };
 }

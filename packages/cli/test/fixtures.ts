@@ -10,7 +10,7 @@ const stats = { modules: 99, imports: 318, internal: 254, external: 125, unresol
 export function report(parts: Partial<DiffReport> = {}): DiffReport {
   return {
     depth: 2, added: [], addedInTests: 0, removed: [], cycles: [], reversals: [], areaEdges: [], removedAreas: [],
-    externals: { added: [], removed: [] }, hubEdges: [], affectedTests: [], unresolved: [], structural: false,
+    externals: { added: [], removed: [] }, hubEdges: [], affectedTests: [], unresolved: [], moved: [], structural: false,
     base: { ref: "main", commit: "1111111111111111111111111111111111111111" },
     head: { ref: "feature", commit: "7f0137d000000000000000000000000000000000" },
     changedFiles: [], stats: { base: stats, head: stats }, ms: 215,

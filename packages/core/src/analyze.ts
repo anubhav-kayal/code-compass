@@ -1,6 +1,6 @@
 import { buildModuleGraph, type ModuleGraph, type UnresolvedImport } from "./build.js";
 import { diffGraphs, type DiffResult } from "./diff.js";
-import { changedFiles, defaultBaseRef, mergeBase, repoRoot, resolveCommit } from "./git.js";
+import { changedFiles, defaultBaseRef, mergeBase, renamedFiles, repoRoot, resolveCommit } from "./git.js";
 import { stronglyConnected } from "./graph.js";
 import type { LanguagePlugin } from "./ir.js";
 import { gitRefSnapshot, workingTreeSnapshot } from "./snapshot.js";
@@ -42,7 +42,7 @@ export function runDiff(req: DiffRequest): DiffReport {
   const changed = changedFiles(root, baseCommit, headCommit);
 
   return {
-    ...diffGraphs(base, head, { changed, depth: req.depth }),
+    ...diffGraphs(base, head, { changed, depth: req.depth, renames: renamedFiles(root, baseCommit, headCommit) }),
     base: { ref: baseRef, commit: baseCommit },
     head: { ref: headRef, commit: headCommit },
     changedFiles: changed,

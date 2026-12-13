@@ -21,6 +21,11 @@ export function renderDiffTerminal(r: DiffReport, opts: TerminalOptions): string
 
   if (!r.structural) out.push(c.green("No structural changes."), "");
 
+  if (r.moved.length) {
+    const shown = r.moved.slice(0, 3).map((m) => `${m.from} → ${m.to}`).join(", ");
+    out.push(`${plural(r.moved.length, "file")} moved (edges compared after the move): ${shown}${r.moved.length > 3 ? ", …" : ""}`, "");
+  }
+
   for (const x of r.reversals) {
     out.push(
       `${c.red("⚠ Layering reversal")}  ${c.bold(`${x.fromFolder} → ${x.toFolder}`)}`,

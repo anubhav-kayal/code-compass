@@ -17,6 +17,12 @@ describe("renderDiffMarkdown", () => {
     expect(md).toContain("<details><summary>Likely affected tests (30)</summary>");
   });
 
+  it("notes moved files, listing the first three", () => {
+    const moved = ["a", "b", "c", "d"].map((n) => ({ from: `old/${n}.ts`, to: `new/${n}.ts` }));
+    const md = renderDiffMarkdown(report({ structural: true, moved }));
+    expect(md).toContain("4 files moved (edges compared after the move): `old/a.ts` → `new/a.ts`, `old/b.ts` → `new/b.ts`, `old/c.ts` → `new/c.ts`, …");
+  });
+
   it("links evidence to the head commit when a blob URL is given", () => {
     const md = renderDiffMarkdown(kyReversal, { blobUrl: "https://github.com/o/r/blob" });
     expect(md).toContain("[`ForceRetryError.ts:2`](https://github.com/o/r/blob/7f0137d000000000000000000000000000000000/source/errors/ForceRetryError.ts#L2)");
