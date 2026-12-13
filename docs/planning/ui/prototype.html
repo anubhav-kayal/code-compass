@@ -335,18 +335,21 @@ const ICON = {
   copy: '<rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/>',
 };
 const icon = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 16 16" aria-hidden="true">${ICON[n]}</svg>`;
-for (const a of document.querySelectorAll("nav.rail a")) a.insertAdjacentHTML("afterbegin", icon(a.dataset.view));
+for (const a of document.querySelectorAll("nav.tabs a")) a.insertAdjacentHTML("afterbegin", icon(a.dataset.view));
 const viewLabel = { diff: "Diff", comment: "PR comment", map: "Map", impact: "Impact", dsm: "Matrix", rules: "Rules" };
 
-/* ---------- Theme (dark by default) ---------- */
+/* ---------- Theme (follows the system; the toggle overrides it) ---------- */
 const themeBtn = $("#theme");
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
   themeBtn.setAttribute("aria-pressed", String(t === "dark"));
-  themeBtn.innerHTML = `${icon(t === "dark" ? "moon" : "sun")}<span>Dark theme</span>`;
+  themeBtn.innerHTML = `${icon(t === "dark" ? "moon" : "sun")}<span class="lbl">Dark</span>`;
 }
-setTheme("dark");
-themeBtn.addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+const sysDark = matchMedia("(prefers-color-scheme: dark)");
+let userPicked = false;
+setTheme(sysDark.matches ? "dark" : "light");
+sysDark.addEventListener("change", (e) => { if (!userPicked) setTheme(e.matches ? "dark" : "light"); });
+themeBtn.addEventListener("click", () => { userPicked = true; setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"); });
 
 /* ---------- Toast + copy link ---------- */
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 1600); }
@@ -362,14 +365,16 @@ function parseHash() {
 function render() {
   $("#repo").value = state.repo;
   const d = D.diffs[state.repo], snap = D[state.repo].ref;    // diff views compare two commits; the others show one snapshot
-  const ref = state.view === "diff" || state.view === "comment" ? `${d.base} → ${d.head}` : `at ${snap}`;
+  const ref = state.view === "diff" || state.view === "comment" ? `${d.base}…${d.head}` : `at ${snap}`;
   $("#refnote").innerHTML = `${icon("branch")}${esc(ref)}`;
-  $("#crumb-repo").textContent = state.repo;
-  $("#crumb-view").textContent = viewLabel[state.view];
+  document.title = `${viewLabel[state.view]} · ${state.repo} · Code Compass`;
   const decide = diffItems(state.repo).filter((i) => i.group === "decide").length;
-  const c = $("#count-diff"); c.textContent = decide || ""; c.className = decide ? "count hot" : "count";
-  c.setAttribute("aria-label", decide ? `${plural(decide, "finding")} need a decision` : "");
-  for (const a of document.querySelectorAll("nav.rail a")) {
+  const setCount = (id, n, what) => { const c = $(id); c.innerHTML = n ? `${n}<span class="visually-hidden"> ${what}</span>` : ""; };
+  setCount("#count-diff", decide, decide === 1 ? "finding needs a decision" : "findings need a decision");
+  const ag = areaGraph(state.repo);
+  setCount("#count-map", ag.nodes.length, state.repo === "ky" ? "areas" : "packages");
+  setCount("#count-rules", rulesLayers(state.repo).length, "layers");
+  for (const a of document.querySelectorAll("nav.tabs a")) {
     a.href = `#/${a.dataset.view}/${state.repo}`;
     if (a.dataset.view === state.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
@@ -415,19 +420,19 @@ function verdict(repo) {
 }
 const labelOf = { rev: "Reversal", add: "Added", rem: "Removed", cyc: "Cycle" };
 function evidenceHtml(it) {
-  if (!it) return `<h2 id="ev-title">Evidence</h2><p class="note">Select a finding to see the import statement and how it was resolved.</p>`;
-  if (it.cycle) return `<h2 id="ev-title">${esc(it.title)}</h2>
-    <p class="note" style="margin:0 0 10px">Shortest cycle through the new import. Type-only imports are excluded.</p>
+  if (!it) return `<div class="box-head"><h2 id="ev-title">Evidence</h2></div><div class="box-body"><p class="note" style="margin:0">Select a finding to see the import statement and how it was resolved.</p></div>`;
+  if (it.cycle) return `<div class="box-head"><h2 id="ev-title">${esc(it.title)}</h2></div><div class="box-body">
+    <p class="note" style="margin:0 0 8px">Shortest cycle through the new import. Type-only imports are excluded.</p>
     <ol class="chain">${it.cycle.path.map((p) => `<li class="path">${esc(short(p))}</li>`).join("")}</ol>
-    <p class="note">The cycle existed at the merge-base, so this is reported for information and does not fail the check.</p>`;
+    <p class="note">The cycle existed at the merge-base, so this is reported for information and does not fail the check.</p></div>`;
   const e = it.edge, bare = !/^['"]?\./.test((e.text.match(/from\s+['"]([^'"]+)/) || [])[1] || ".");
-  return `<h2 id="ev-title">${labelOf[it.kind] === "Reversal" ? "Layering reversal" : labelOf[it.kind] + " import"}</h2>
+  return `<div class="box-head"><h2 id="ev-title">${labelOf[it.kind] === "Reversal" ? "Layering reversal" : labelOf[it.kind] + " import"}</h2></div><div class="box-body">
     <dl class="props"><dt>Importer</dt><dd class="path">${esc(e.from)}:${e.line}</dd><dt>Target</dt><dd class="path">${esc(e.to)}</dd>
     <dt>Resolution</dt><dd>${bare ? "Bare specifier resolved to a workspace file" : "Relative specifier, <code>.js</code> mapped to the <code>.ts</code> source"}</dd>
     <dt>Kind</dt><dd>${e.typeOnly ? "Type-only" : "Runtime"} import</dd></dl>
     <div class="code"><div class="code-head">${icon("file")}${esc(e.from.split("/").pop())}</div><pre><span class="ln">${e.line}</span>${esc(e.text)}</pre></div>
     ${it.reverse && it.reverse.length ? `<h3>Existing imports the other way <span class="count">${it.reverse.length}</span></h3>
-      <ul class="chain">${it.reverse.map((r) => `<li class="path">${esc(r.from)}:${r.line} → ${esc(r.to.split("/").pop())}</li>`).join("")}</ul>` : ""}`;
+      <ul class="chain">${it.reverse.map((r) => `<li class="path">${esc(r.from)}:${r.line} → ${esc(r.to.split("/").pop())}</li>`).join("")}</ul>` : ""}</div>`;
 }
 views.diff = (st) => {
   const d = diffOf(st.repo), items = diffItems(st.repo);
@@ -438,9 +443,9 @@ views.diff = (st) => {
     if (!list.length) return "";
     return `<div class="group"><div class="group-head">${icon(ic)}<h2>${title}</h2><span class="count">${list.length}</span></div><ul class="rows">${list.map(([it, i]) =>
       `<li><button class="row" data-item="${i}" aria-pressed="${it === sel}" aria-controls="evidence">
-        <span class="kind k-${it.kind}">${icon(it.kind)}</span>
-        <span class="row-main"><span class="edge"><span class="visually-hidden">${labelOf[it.kind]}: </span>${esc(it.title)}</span><span class="why">${esc(it.why)}</span></span>
-        <span class="pill k-${it.kind}" aria-hidden="true">${labelOf[it.kind]}</span>${icon("chev")}</button></li>`).join("")}</ul></div>`;
+        ${icon(it.kind, "k-" + it.kind)}
+        <span class="row-main"><span class="edge${it.kind === "cyc" ? " plain" : ""}"><span class="visually-hidden">${labelOf[it.kind]}: </span>${esc(it.title)}</span><span class="why">${esc(it.why)}</span></span>
+        <span class="pill k-${it.kind}" aria-hidden="true">${icon(it.kind, "k-" + it.kind)}${labelOf[it.kind]}</span>${icon("chev")}</button></li>`).join("")}</ul></div>`;
   };
   return `<h1 class="verdict" id="diff-title">${esc(verdict(st.repo))}</h1>
     <p class="lede">${esc(d.subject)}</p>
@@ -451,7 +456,7 @@ views.diff = (st) => {
       <div class="group"><div class="group-head">${icon("test")}<h2>Likely affected tests</h2><span class="count">${d.affectedTestsWithin2Hops}</span></div>
         <ul class="files">${d.affectedTestsSample.slice(0, 5).map((t) => `<li>${icon("test")}<span class="path">${esc(t)}</span></li>`).join("")}</ul>
         <p class="note">Tests within two imports of a changed module. ${d.affectedTestsTransitive.toLocaleString()} depend on it transitively; that number is only in the report, because it is too broad to act on.</p></div>
-    </div><aside class="inspector" id="evidence" aria-labelledby="ev-title" aria-live="polite">${evidenceHtml(sel)}</aside></div>`;
+    </div><section class="box inspector" id="evidence" aria-labelledby="ev-title" aria-live="polite">${evidenceHtml(sel)}</section></div>`;
 };
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-item]"); if (!b) return;
@@ -465,21 +470,21 @@ $("#repo").addEventListener("change", () => { state.sel = 0; state.expanded.clea
 views.comment = (st) => {
   const d = diffOf(st.repo), items = diffItems(st.repo);
   const decide = items.filter((i) => i.group === "decide"), know = items.filter((i) => i.group === "know");
-  const row = (i) => `<tr><td>${labelOf[i.kind]}</td><td class="path">${esc(i.title)}</td><td>${i.edge ? `<span class="path">${esc(i.edge.from.split("/").pop())}:${i.edge.line}</span> <code>${esc(i.edge.text)}</code>` : esc(i.why)}</td></tr>`;
+  const row = (i) => `<tr><td>${labelOf[i.kind]}</td><td class="${i.kind === "cyc" ? "" : "path"}">${esc(i.title)}</td><td>${i.edge ? `<span class="path">${esc(i.edge.from.split("/").pop())}:${i.edge.line}</span> <code>${esc(i.edge.text)}</code>` : esc(i.why)}</td></tr>`;
   const q = D.diffs.nestQuiet;
   return `<h1 class="verdict" id="comment-title">What reviewers see on the pull request</h1>
     <p class="lede">One comment per pull request, updated in place on every push. When nothing changes between areas, only a passing check is posted.</p>
+    <div class="ghc-wrap"><span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 14.6 12 12 20.5 9.4 12Z" fill="currentColor"/></svg></span>
     <article class="ghc" aria-label="Pull request comment for ${esc(d.head)}">
-      <header><span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 14.6 12 12 20.5 9.4 12Z" fill="currentColor"/></svg></span>
-        <b>code-compass</b><span class="bot">bot</span><span>commented on commit <span class="path">${esc(d.head)}</span></span></header>
+      <header><b>code-compass</b><span class="bot">bot</span><span>commented on commit <span class="path">${esc(d.head)}</span></span></header>
       <div class="body"><h2 class="title">${esc(verdict(st.repo))}</h2>
-        ${decide.length ? `<table><thead><tr><th scope="col">Finding</th><th scope="col">Edge</th><th scope="col">Evidence</th></tr></thead>
-        <tbody>${decide.map(row).join("")}</tbody></table>` : ""}
+        ${decide.length ? `<div class="tw" role="region" aria-label="Findings that need a decision" tabindex="0"><table><thead><tr><th scope="col">Finding</th><th scope="col">Edge</th><th scope="col">Evidence</th></tr></thead>
+        <tbody>${decide.map(row).join("")}</tbody></table></div>` : ""}
         ${know.length ? `<details${decide.length ? "" : " open"}><summary>${plural(know.length, "other change")}</summary>
-          <table><tbody>${know.map(row).join("")}</tbody></table></details>` : ""}
+          <div class="tw" role="region" aria-label="Other changes" tabindex="0"><table><tbody>${know.map(row).join("")}</tbody></table></div></details>` : ""}
         <details><summary>${d.affectedTestsWithin2Hops} likely affected tests</summary><p class="note">${d.affectedTestsSample.map(esc).join(", ")}</p></details>
         <p class="foot">${d.edges.toLocaleString()} internal imports analysed, ${d.unresolvedNew} new unresolved. To accept, add the finding to <code>.code-compass/baseline.json</code>.</p></div>
-    </article>
+    </article></div>
     <h2>When there is nothing to report</h2>
     <div class="check" role="group" aria-label="Check run">${icon("check", "ok")}
       <div><b>Structure unchanged between areas</b><p class="note" style="margin:2px 0 0">nest <span class="path">${esc(q.head)}</span>: ${plural(q.added.length, "import")} added inside <span class="path">packages/core</span>, no rule or cycle findings. No comment posted.</p></div></div>`;
@@ -560,13 +565,13 @@ function mapSvg(st) {
     const p = L.pos[n.id], open = st.expanded.has(n.id), cyc = L.size[L.comp[n.id]] > 1;
     const chips = open ? n.children.map((c, i) => `<text class="chip" x="${p.x + 14 + (i % 2) * 84}" y="${p.y + 68 + Math.floor(i / 2) * 18}">${esc(c.length > 13 ? c.slice(0, 12) + "…" : c)}</text>`).join("") : "";
     return `<g class="plot${cyc ? " in-cycle" : ""}${(st.selArea ?? defaultArea(st.repo)) === n.id ? " selected" : ""}" data-area="${esc(n.id)}" tabindex="0" role="button" aria-expanded="${open}">
-      <rect class="frame-r" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="9"/>
+      <rect class="frame-r" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="6"/>
       <text class="area" x="${p.x + 14}" y="${p.y + 26}">${esc(short(n.id))}</text>
       <text class="meta" x="${p.x + 14}" y="${p.y + 46}">${plural(n.files, "module")}${cyc ? ", in a cycle" : ""}</text>${n.children.length ? `<text class="toggle" x="${p.x + p.w - 22}" y="${p.y + 27}" aria-hidden="true">${open ? "−" : "+"}</text>` : ""}${chips}</g>`;
   }).join("");
   return `<svg viewBox="0 0 ${Math.max(L.width, 560)} ${L.height}" style="width:${Math.max(L.width, 560)}px" role="group" aria-labelledby="map-title map-desc">
-    <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--text-3)"/></marker>
-    <marker id="arrow-cyc" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--amber)"/></marker></defs>
+    <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--fg-muted)"/></marker>
+    <marker id="arrow-cyc" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="var(--attention)"/></marker></defs>
     ${routes}${plots}</svg>`;
 }
 const defaultArea = (repo) => repo === "ky" ? (D.diffs.ky.layering[0]?.fromFolder ?? "source") : "packages/core";
@@ -574,9 +579,9 @@ function areaPanel(st) {
   const g = areaGraph(st.repo), id = st.selArea && g.nodes.find((n) => n.id === st.selArea) ? st.selArea : defaultArea(st.repo), n = g.nodes.find((x) => x.id === id);
   const out = g.edges.filter((e) => e.from === id).sort((a, b) => b.n - a.n), inn = g.edges.filter((e) => e.to === id).sort((a, b) => b.n - a.n);
   const li = (e, other) => `<li><span class="path">${esc(short(other))}</span><span class="n">${e.n}</span></li>`;
-  return `<h2>${esc(short(id))}</h2><p class="note" style="margin:2px 0 0">${plural(n.files, "module")}</p>
+  return `<div class="box-head"><h2>${esc(short(id))}</h2></div><div class="box-body"><p class="note" style="margin:0">${plural(n.files, "module")}</p>
     <h3>Depends on</h3><ul class="flows">${out.map((e) => li(e, e.to)).join("") || "<li>Nothing inside the repository</li>"}</ul>
-    <h3>Used by</h3><ul class="flows">${inn.map((e) => li(e, e.from)).join("") || "<li>No other area</li>"}</ul>`;
+    <h3>Used by</h3><ul class="flows">${inn.map((e) => li(e, e.from)).join("") || "<li>No other area</li>"}</ul></div>`;
 }
 views.map = (st) => {
   const g = areaGraph(st.repo), L = layoutAreas(g, st.expanded), cycles = g.edges.filter((e) => L.comp[e.from] === L.comp[e.to]);
@@ -584,14 +589,14 @@ views.map = (st) => {
   const unit = st.repo === "ky" ? "areas" : "packages";
   return `<h1 class="verdict" id="map-title">${big > 1 ? `${words[big] || big} of ${st.repo}'s ${g.nodes.length} ${unit} depend on each other in a loop.` : `${st.repo}'s ${unit} form no loops.`}</h1>
     <p class="lede" id="map-desc">Areas are folders${st.repo === "nest" ? " under packages/" : ""}. Importers sit above what they import; the number on each route is how many imports it carries. Type-only imports are not drawn. Select an area to expand it.</p>
-    <div class="split"><div><div class="canvas">${mapSvg(st)}</div>
-    <ul class="legend"><li><span class="swatch" style="border-color:var(--text-3)"></span>Dependency</li><li><span class="swatch" style="border-color:var(--amber)"></span>Part of an area cycle</li>
-      ${g.added.length ? `<li><span class="swatch" style="border-color:var(--amber);border-top-style:dashed"></span>Added by this change</li>` : ""}</ul></div>
-    <aside class="inspector sidepanel" aria-live="polite" id="area-panel">${areaPanel(st)}</aside></div>
+    <div class="split"><div><div class="canvas" role="region" aria-label="Map of areas" tabindex="0">${mapSvg(st)}</div>
+    <ul class="legend"><li><span class="swatch" style="border-color:var(--fg-muted)"></span>Dependency</li><li><span class="swatch" style="border-color:var(--attention)"></span>Part of an area cycle</li>
+      ${g.added.length ? `<li><span class="swatch" style="border-color:var(--attention);border-top-style:dashed"></span>Added by this change</li>` : ""}</ul></div>
+    <section class="box inspector sidepanel" aria-label="Area details" aria-live="polite" id="area-panel">${areaPanel(st)}</section></div>
     <h2>Same map as a table</h2>
-    <div class="tablewrap"><table class="data"><caption class="visually-hidden">Dependencies between areas</caption><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col" class="num">Imports</th><th scope="col">Note</th></tr></thead>
+    <div class="tablewrap" role="region" aria-label="Dependencies between areas, as a table" tabindex="0"><table class="data"><caption class="visually-hidden">Dependencies between areas</caption><thead><tr><th scope="col">From</th><th scope="col">To</th><th scope="col" class="num">Imports</th><th scope="col">Note</th></tr></thead>
     <tbody>${g.edges.slice().sort((a, b) => b.n - a.n).map((e) => `<tr><td class="path">${esc(short(e.from))}</td><td class="path">${esc(short(e.to))}</td><td class="num">${e.n}</td>
-      <td>${g.added.includes(`${e.from}>${e.to}`) ? '<span class="pill k-rev">Added by this change</span>' : cycles.includes(e) ? '<span class="pill k-cyc">Area cycle</span>' : ""}</td></tr>`).join("")}</tbody></table></div>`;
+      <td>${g.added.includes(`${e.from}>${e.to}`) ? `<span class="pill k-rev">${icon("rev")}Added by this change</span>` : cycles.includes(e) ? `<span class="pill k-cyc">${icon("cyc")}Area cycle</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
 };
 function toggleArea(id) {
   state.selArea = id;
@@ -620,10 +625,10 @@ views.impact = (st) => {
   return `<h1 class="verdict" id="impact-title">${plural(total, "module")} ${st.hops === 1 ? "import" : "reach"} <span class="path">${esc(I.target.split("/").pop())}</span> within ${plural(st.hops, "step")}.</h1>
     <p class="lede">Everything that would be affected if <span class="path">${esc(I.target)}</span> changed, grouped by how many imports away it is.${I.testsKnown ? " Test files are counted separately." : " ky's tests import only the public entry point, so they all sit behind source/index.ts."}</p>
     <div class="range"><label for="hops">Steps shown</label><input type="range" id="hops" min="1" max="${I.hops.length}" value="${st.hops}" aria-valuetext="${plural(st.hops, "step")}"><output for="hops">${st.hops} of ${I.hops.length}</output></div>
-    <div class="hops"><section class="hop origin" aria-label="Changed module"><h2>Changed</h2><div class="big">1</div><div class="sub">module</div><ul><li class="path">${esc(short(I.target))}</li></ul></section>
-    ${shown.map((h, i) => `<section class="hop" aria-label="${plural(i + 1, "step")} away"><h2>${plural(i + 1, "step")} away</h2><div class="big">${h.count.toLocaleString()}</div>
+    <div class="hops" role="region" aria-label="Dependents by step" tabindex="0"><section class="hop origin" aria-label="Changed module"><h2>Changed</h2><div class="hop-body"><div class="big">1</div><div class="sub">module</div><ul><li class="path">${esc(short(I.target))}</li></ul></div></section>
+    ${shown.map((h, i) => `<section class="hop" aria-label="${plural(i + 1, "step")} away"><h2>${plural(i + 1, "step")} away</h2><div class="hop-body"><div class="big">${h.count.toLocaleString()}</div>
       <div class="sub">${I.testsKnown ? `modules, ${h.tests} of them tests` : "modules"}</div>
-      <ul>${h.sample.slice(0, 8).map((f) => `<li class="path">${esc(short(f))}</li>`).join("")}${h.count > 8 ? `<li>and ${(h.count - 8).toLocaleString()} more</li>` : ""}</ul></section>`).join("")}</div>
+      <ul>${h.sample.slice(0, 8).map((f) => `<li class="path">${esc(short(f))}</li>`).join("")}${h.count > 8 ? `<li>and ${(h.count - 8).toLocaleString()} more</li>` : ""}</ul></div></section>`).join("")}</div>
     <p class="note">The PR comment lists tests up to two steps away. Beyond that, nearly everything in a hub-heavy codebase is "affected", which is not useful for review.</p>`;
 };
 document.addEventListener("input", (e) => { if (e.target.id === "hops") { state.hops = Number(e.target.value); render(); $("#hops").focus(); } });
@@ -641,18 +646,22 @@ views.dsm = (st) => {
     return `<td class="${j > i ? "up" : "down"}" title="${esc(short(r))} imports ${esc(short(c))}: ${n}">${n}</td>`; }).join("")}</tr>`).join("");
   const cl = st.repo === "nest" ? D.nest.clusters.slice(0, 6) : [];
   return `<h1 class="verdict" id="dsm-title">${ups.length ? `${ups.length} ${ups.length === 1 ? "dependency points" : "dependencies point"} against the layering.` : "Every dependency follows the layering."}</h1>
-    <p class="lede">Read across a row to see what that ${st.repo === "ky" ? "area" : "package"} imports. Areas that others build on come first, so expected imports fall below the diagonal. Amber cells above it go the other way and are what keeps the loop closed.</p>
-    <div style="overflow-x:auto"><table class="dsm"><caption class="visually-hidden">Dependency structure matrix: rows import columns</caption>
+    <p class="lede">Read across a row to see what that ${st.repo === "ky" ? "area" : "package"} imports. Areas that others build on come first, so expected imports fall below the diagonal. Outlined cells above it go the other way and are what keeps the loop closed.</p>
+    <div style="overflow-x:auto" role="region" aria-label="Dependency matrix" tabindex="0"><table class="dsm"><caption class="visually-hidden">Dependency structure matrix: rows import columns</caption>
       <thead><tr><td></td>${order.map((c, j) => `<th scope="col" title="${esc(short(c))}">${j + 1}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
     ${ups.length ? `<div class="group" style="margin-top:24px"><div class="group-head">${icon("rev")}<h2>Against the layering</h2><span class="count">${ups.length}</span></div>
-      <ul class="rows">${ups.map((u) => `<li><div class="row" style="cursor:default"><span class="kind k-rev">${icon("rev")}</span><span class="row-main"><span class="edge">${esc(short(u.r))} → ${esc(short(u.c))}</span></span><span class="pill k-rev">${plural(u.n, "import")}</span><span></span></div></li>`).join("")}</ul></div>` : ""}
+      <ul class="rows">${ups.map((u) => `<li><div class="row" style="cursor:default">${icon("rev", "k-rev")}<span class="row-main"><span class="edge">${esc(short(u.r))} → ${esc(short(u.c))}</span></span><span class="pill k-rev">${plural(u.n, "import")}</span><span></span></div></li>`).join("")}</ul></div>` : ""}
     ${cl.length ? `<div class="group"><div class="group-head">${icon("cyc")}<h2>Largest file-level import cycles</h2><span class="count">${cl.length}</span></div><ul class="clusters">${cl.map((c) => `<li><span class="n">${c.size}</span><span>modules, mostly in <span class="path">${c.folders.slice(0, 3).map((f) => esc(short(f))).join(", ")}</span></span></li>`).join("")}</ul></div>` : ""}`;
 };
 
 /* ---------- Rules view ---------- */
-views.rules = (st) => {
-  const g = areaGraph(st.repo), L = layoutAreas(g, new Set());
+function rulesLayers(repo) {
+  const g = areaGraph(repo), L = layoutAreas(g, new Set());
   const layers = []; g.nodes.forEach((n) => { if (!L.isolated.includes(n)) (layers[L.pos[n.id].layer] ||= []).push(n.id); });
+  return layers.filter(Boolean);
+}
+views.rules = (st) => {
+  const layers = rulesLayers(st.repo);
   const f = st.failOn || (st.failOn = { reversal: true, newCycle: true, newArea: false });
   const cfg = { layers: layers.filter(Boolean), failOn: [f.reversal && "reversal", f.newCycle && "cycle:new", f.newArea && "area:new"].filter(Boolean), baseline: ".code-compass/baseline.json" };
   st.cfgText = JSON.stringify(cfg, null, 2);
@@ -664,7 +673,7 @@ views.rules = (st) => {
         <ol class="layers">${cfg.layers.map((l) => `<li><span class="path">${l.map((x) => esc(short(x))).join(", ")}</span></li>`).join("")}</ol></div>
       <div class="group"><div class="group-head">${icon("check")}<h2>Fail the check when a change</h2></div>
         <div class="toggles">${sw("reversal", "reverses an existing dependency between areas")}${sw("newCycle", "creates a new import cycle")}${sw("newArea", "adds any new dependency between areas")}</div></div>
-    </div><div class="code" style="margin:0"><div class="code-head">${icon("file")}compass.json<button class="ghost" id="copy-cfg">${icon("copy")}<span>Copy</span></button></div><pre aria-live="polite">${esc(st.cfgText)}</pre></div></div>`;
+    </div><div class="box" style="margin:0"><div class="code" style="margin:0;border:0;border-radius:0"><div class="code-head">${icon("file")}compass.json<button class="btn sm" id="copy-cfg">${icon("copy")}<span>Copy</span></button></div><pre aria-live="polite">${esc(st.cfgText)}</pre></div></div></div>`;
 };
 document.addEventListener("change", (e) => { const k = e.target.dataset && e.target.dataset.fail; if (k) { state.failOn[k] = e.target.checked; render(); document.querySelector(`[data-fail="${k}"]`).focus(); } });
 document.addEventListener("click", (e) => { if (e.target.closest("#copy-cfg")) copyText(state.cfgText, "compass.json copied"); });
