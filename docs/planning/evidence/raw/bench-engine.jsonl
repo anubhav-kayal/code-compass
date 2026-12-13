@@ -1,0 +1,4 @@
+{"repo":"ky","files":99,"mbSource":1.1,"parseErrors":0,"specifiers":338,"resolved":213,"listMs":10,"readMs":23,"parseMs":17,"resolveMs":2,"parseFilesPerSec":5951,"peakRssMB":112}
+{"repo":"express","files":142,"mbSource":0.5,"parseErrors":0,"specifiers":0,"resolved":0,"listMs":11,"readMs":17,"parseMs":6,"resolveMs":0,"parseFilesPerSec":24524,"peakRssMB":82}
+{"repo":"nest","files":2389,"mbSource":8.2,"parseErrors":0,"specifiers":8629,"resolved":6990,"listMs":12,"readMs":227,"parseMs":111,"resolveMs":47,"parseFilesPerSec":21464,"peakRssMB":205}
+{"repo":"vscode","files":16787,"mbSource":246.2,"parseErrors":23,"specifiers":194375,"resolved":181786,"listMs":22,"readMs":2257,"parseMs":2935,"resolveMs":434,"parseFilesPerSec":5720,"peakRssMB":1384}

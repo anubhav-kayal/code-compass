@@ -1,0 +1,15 @@
+server tsc exit=0
+client tsc exit=0
+
+# npm run lint
+
+
+Oops! Something went wrong! :(
+
+ESLint: 8.57.1
+# npm run build (client bundle)
+dist/index.html                   0.99 kB │ gzip:   0.53 kB
+dist/assets/index-8OrpEl9c.css   22.83 kB │ gzip:   5.43 kB
+dist/assets/index-DnXeozHR.js   799.41 kB │ gzip: 249.84 kB
+✓ built in 2.43s
+build exit=0

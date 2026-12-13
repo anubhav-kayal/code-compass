@@ -1,0 +1,5 @@
+# redos-check.ts — wall time of parseFiles + extractFunctionCalls per adversarial file (Node 26, M-series Mac)
+N=5000   arrowNoArrow 14ms  methodNoBrace 11ms  namedImport 2ms  callSpam 7ms   pyFrom 5ms   longString 1ms
+N=20000  arrowNoArrow 12ms  methodNoBrace 24ms  namedImport 4ms  callSpam 13ms  pyFrom 8ms   longString 3ms
+N=80000  arrowNoArrow 15ms  methodNoBrace 89ms  namedImport 11ms callSpam 26ms  pyFrom 23ms  longString 6ms
+=> roughly linear growth; no catastrophic backtracking observed.

@@ -1,0 +1,22 @@
+# npm install (Node v26.7.0, npm 11.19.0) — default scripts; trimmed to the failing step
+25:npm error command sh -c node-gyp-build
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8config.h:13:2: error: "C++20 or later required."
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1394:37: error: a non-type template parameter cannot have type 'ExternalPointerTagRange' (aka 'TagRange<ExternalPointerTag>') before C++20
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1545:1: error: unknown type name 'concept'
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1545:30: error: use of undeclared identifier 'requires'
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1548:1: error: unknown type name 'concept'
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1549:5: error: use of undeclared identifier 'requires'
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1557:11: error: unknown type name 'HasIteratorConcept'
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1558:35: error: template argument for template type parameter must be a type
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1563:3: error: a type specifier is required for all declarations
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1563:75: error: expected ';' after top level declarator
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1564:35: error: use of undeclared identifier 'Iterator'; did you mean 'operator'?
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1564:35: error: use of undeclared 'operator>'
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1567:2: error: expected '>'
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1604:5: error: unknown type name 'requires'
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1604:19: error: non-friend class member 'is_convertible_v' cannot have a qualified name
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1604:19: error: non-static data member 'is_convertible_v' cannot be declared as a template
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1604:19: error: 'is_convertible_v' cannot be specialized: Users are not allowed to specialize this standard library entity [-Winvalid-specialization]
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1604:19: error: variable template partial specialization of 'is_convertible_v' not in a namespace enclosing '__1'
+npm error /Users/anubhavkayal/Library/Caches/node-gyp/26.7.0/include/node/v8-internal.h:1604:60: error: expected ';' at end of declaration list
+npm error fatal error: too many errors emitted, stopping now [-ferror-limit=]
