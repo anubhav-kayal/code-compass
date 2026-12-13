@@ -30,7 +30,10 @@ flowchart TB
     ACT[GitHub Action<br/>PR comment + check run]
     SRV[serve<br/>127.0.0.1 viewer]
     MCP[mcp<br/>stdio, read-only]
+    LSP[server<br/>LSP, GraphSession]
+    VSC[VS Code extension<br/>diagnostics · tree · hover]
   end
+  VSC --> LSP
   subgraph Core["@code-compass/core"]
     SRC[Snapshot source<br/>git ls-tree / cat-file --batch<br/>or working tree]
     EXT[Extractor runner<br/>per-file facts, worker pool]
@@ -46,13 +49,13 @@ flowchart TB
     PY["@code-compass/lang-python<br/>tree-sitter (WASM) + package resolver"]
     GO["@code-compass/lang-go (v2)<br/>go list -json"]
   end
-  CLI & ACT & SRV & MCP --> SRC
+  CLI & ACT & SRV & MCP & LSP --> SRC
   SRC --> EXT --> CACHE
   EXT --> JS & PY & GO
   CACHE --> RES
   RES --> JS & PY & GO
   RES --> G --> AN --> RUL --> REP
-  REP --> CLI & ACT & SRV & MCP
+  REP --> CLI & ACT & SRV & MCP & LSP
 ```
 
 | Component | Responsibility | Key design decision |
@@ -65,6 +68,9 @@ flowchart TB
 | Analyses | Pure functions over one or two graphs | Tarjan SCC for cycles, BFS for reach, folder condensation for layering |
 | Rules and baseline | Inferred layering at the merge-base; optional `compass.json` rules; a baseline file of accepted violations | Data-only config. Rules are JSON, not JS |
 | Reporters | Render findings | Every finding carries `evidence: {file, line, text, resolution}` |
+| `GraphSession` (added 2026-12-13) | Long-lived state for editors: the base graph cached per merge-base commit, and a head graph updated from changed files | On save: re-extract the changed files, re-resolve their imports and the importers of paths that appeared or disappeared, then re-run the analyses. Must equal a cold rebuild (property test, CC-120) |
+| Language server | Exposes a `GraphSession` over LSP: diagnostics on import lines, custom requests for the diff, importers and `explain` | Editor-neutral (VS Code first; Neovim, Zed and JetBrains can reuse it). Runs in its own process, so the editor never blocks on parsing |
+| Snapshot worktrees (as built) | Commits are checked out into detached worktrees in the **user cache directory**, never under the repository, with hooks and LFS smudging disabled | Resolution walks up parent directories for `tsconfig.json` and `package.json`; a snapshot inside the repo would pick up the working tree's config (CC-100) |
 
 ## 3. The `diff` flow
 
@@ -105,7 +111,9 @@ code-compass/
 │   ├── lang-python/     # tree-sitter extractor + package-root resolver
 │   ├── cli/             # `code-compass` bin; argument parsing; exit codes
 │   ├── action/          # GitHub Action wrapper (comment upsert, check run, artifact upload)
-│   └── viewer/          # `serve` + `report --html` UI (React; see 19)
+│   ├── server/          # language server: GraphSession over LSP (editor-neutral)
+│   ├── vscode/          # VS Code extension: thin LSP client, tree view, status bar, webview host
+│   └── viewer/          # one UI bundle for `serve`, `report --html` and the VS Code webview (19)
 ├── fixtures/            # pinned real repos (by URL+SHA) and synthetic edge-case repos (13)
 ├── bench/               # benchmark suite (11)
 └── docs/                # user docs + planning/
