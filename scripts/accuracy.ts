@@ -7,8 +7,11 @@
  * Usage: npm run build && npm run accuracy [-- --all | <fixture>...]
  * Fixtures are cloned (blobless) into .fixtures/ on first use. CC_FIXTURES=<dir> uses another folder.
  * Fixtures flagged "slow" run only when named or with --all. Triage lists go to docs/planning/evidence/raw/.
- * Exits 1 when TypeScript-oracle precision or recall drops below 0.995 or an acceptance case fails.
- * The esbuild numbers are reported, not gated.
+ * Each oracle gets raw and "comparable" precision and recall. Comparable excludes only disagreements that are
+ * known oracle limitations (no node_modules, declaration-file preference, TypeScript import erasure, x.js beside x.ts);
+ * every exclusion is counted per category and listed in the JSON.
+ * Exits 1 when comparable TypeScript precision or recall, or comparable esbuild recall, drops below 0.995,
+ * or an acceptance case fails.
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -44,7 +47,7 @@ function checkout(name: string, f: Fixture): string {
 interface Project { options: ts.CompilerOptions; host: ts.CompilerHost; cache: ts.ModuleResolutionCache }
 
 /** Internal module edges (edge key to the specifier) according to the TypeScript compiler, one project per nearest config. */
-function tsOracle(repo: string, modules: string[]): Oracle {
+function tsOracle(repo: string, modules: string[]): { edges: Oracle; declarations: Map<string, string> } {
   const projects = new Map<string, Project>();
   const dirConfig = new Map<string, string | null>();
   const nearest = (start: string, names: string[]): string | null => {
@@ -76,6 +79,7 @@ function tsOracle(repo: string, modules: string[]): Oracle {
   };
   const known = new Set(modules);
   const edges: Oracle = new Map();
+  const declarations = new Map<string, string>();
   for (const rel of modules) {
     const abs = path.join(repo, rel);
     const sf = ts.createSourceFile(abs, fs.readFileSync(abs, "utf8"), ts.ScriptTarget.Latest, true);
@@ -95,11 +99,12 @@ function tsOracle(repo: string, modules: string[]): Oracle {
       const r = ts.resolveModuleName(spec, abs, project.options, project.host, project.cache).resolvedModule;
       if (!r || r.isExternalLibraryImport) continue;
       const target = posix(repo, r.resolvedFileName);
+      if (r.extension === ts.Extension.Dts || r.extension === ts.Extension.Dmts || r.extension === ts.Extension.Dcts) declarations.set(`${rel}\0${spec}`, target);
       const key = `${rel}>${target}`;
       if (known.has(target) && target !== rel && !edges.has(key)) edges.set(key, spec);
     }
   }
-  return edges;
+  return { edges, declarations };
 }
 
 /** Internal module edges (edge key to the specifier) as esbuild resolves them. Nothing beyond the entry files is parsed. */
@@ -165,12 +170,28 @@ function score(engine: Map<string, ModuleEdge>, oracle: Oracle): Score & { fp: s
   return { precision: tp / (engine.size || 1), recall: tp / (oracle.size || 1), engineOnly: fp.length, oracleOnly: fn.length, fp, fn };
 }
 
+const stem = (file: string) => file.replace(/\.d\.[cm]?ts$/, "").replace(/\.[^./]+$/, "");
+const isDeclaration = (file: string) => /\.d\.[cm]?ts$/.test(file);
+const isTypeScript = (file: string) => /\.([cm]?ts|tsx)$/.test(file) && !isDeclaration(file);
+const RUNTIME_JS = /\.([cm]?js|jsx)$/;
+
+interface Excluded { edge: string; specifier: string; reason?: string }
+interface Comparable {
+  precision: number;
+  recall: number;
+  excludedEngineOnly: Record<string, number>;
+  excludedOracleOnly: Record<string, number>;
+  excluded: Record<string, Excluded[]>;
+  unexplainedEngineOnly: number;
+  unexplainedOracleOnly: number;
+}
+
 const all = process.argv.includes("--all");
 const requested = process.argv.slice(2).filter((a) => a !== "--all");
 const names = requested.length ? requested : Object.keys(fixtures).filter((n) => all || !fixtures[n]!.slow);
 let failed = false;
 fs.mkdirSync(out, { recursive: true });
-console.log("fixture            modules  engine  | TS oracle P / R      | esbuild P / R        | time");
+console.log("fixture          modules  engine | TS raw P/R   | TS cmp P/R   | esb raw P/R  | esb cmp P/R  | excluded (ts | esbuild) | time");
 for (const name of names) {
   const f = fixtures[name];
   if (!f) throw new Error(`Unknown fixture ${name}. Known: ${Object.keys(fixtures).join(", ")}`);
@@ -181,9 +202,11 @@ for (const name of names) {
   const engineMs = Math.round(performance.now() - t0);
   const engine = new Map(g.edges.map((e) => [`${e.from}>${e.to}`, e]));
   const resolve = jsPlugin.createResolver({ root: repo, files: new Set(g.modules), paths: snapshot.files });
+  const repoFiles = new Set(snapshot.files);
 
   const t1 = performance.now();
-  const truth = tsOracle(repo, g.modules);
+  const ts_ = tsOracle(repo, g.modules);
+  const truth = ts_.edges;
   const tsMs = Math.round(performance.now() - t1);
   const t2 = performance.now();
   const rt = await esbuildOracle(repo, g.modules);
@@ -191,8 +214,67 @@ for (const name of names) {
 
   const sTs = score(engine, truth);
   const sEs = score(engine, rt.edges);
-  const ok = sTs.precision >= MIN && sTs.recall >= MIN;
-  failed ||= !ok;
+
+  const packageNames = new Map<string, string | null>();
+  const packageName = (dirAbs: string): string | null => {
+    if (!packageNames.has(dirAbs)) {
+      let n: string | null = null;
+      try { n = JSON.parse(fs.readFileSync(path.join(dirAbs, "package.json"), "utf8")).name ?? null; } catch { n = null; }
+      packageNames.set(dirAbs, n);
+    }
+    return packageNames.get(dirAbs)!;
+  };
+  const ownedByPackage = (spec: string, target: string): boolean => {
+    if (/^[./]/.test(spec)) return false;
+    const parts = spec.split("/");
+    const pkg = spec.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
+    for (let d = path.dirname(path.join(repo, target)); d.startsWith(repo); d = path.dirname(d)) {
+      if (packageName(d) === pkg) return true;
+      if (d === repo) break;
+    }
+    return false;
+  };
+  const erasure = new Map<string, string | null>();
+  const erasedByTypeScript = (from: string, spec: string): boolean => {
+    if (!erasure.has(from)) {
+      let code: string | null = null;
+      if (isTypeScript(from)) {
+        try {
+          code = esbuild.transformSync(fs.readFileSync(path.join(repo, from), "utf8"), {
+            loader: from.endsWith("x") ? "tsx" : "ts",
+            tsconfigRaw: { compilerOptions: { experimentalDecorators: true } },
+          }).code;
+        } catch { code = null; }
+      }
+      erasure.set(from, code);
+    }
+    const code = erasure.get(from);
+    return code !== null && !code!.includes(`"${spec}"`) && !code!.includes(`'${spec}'`);
+  };
+  const shadowedByJs = (from: string, spec: string, target: string): boolean => {
+    if (!spec.startsWith(".") || !isTypeScript(target) || !RUNTIME_JS.test(spec)) return false;
+    const literal = path.posix.normalize(path.posix.join(path.posix.dirname(from), spec));
+    return literal !== target && stem(literal) === stem(target) && repoFiles.has(literal);
+  };
+
+  const engineClass = (key: string, o: "ts" | "esbuild"): string | null => {
+    const e = engine.get(key)!;
+    const [from, to] = key.split(">") as [string, string];
+    if (ownedByPackage(e.specifier, to)) return "workspace-or-self-reference";
+    if (o === "ts") {
+      const decl = ts_.declarations.get(`${from}\0${e.specifier}`);
+      return decl && !isDeclaration(to) && stem(decl) === stem(to) ? "declaration-sibling" : null;
+    }
+    if (e.typeOnly || erasedByTypeScript(from, e.specifier)) return e.typeOnly ? "erased-type-only" : "erased-unused-or-type-used";
+    return shadowedByJs(from, e.specifier, to) ? "js-beside-ts" : null;
+  };
+  const oracleClass = (key: string, o: "ts" | "esbuild"): string | null => {
+    if (o !== "esbuild") return null;
+    const [from, to] = key.split(">") as [string, string];
+    const spec = rt.edges.get(key)!;
+    const r = resolve(from, spec);
+    return r.kind === "internal" && r.path !== to && isTypeScript(r.path) && RUNTIME_JS.test(to) && stem(r.path) === stem(to) ? "js-beside-ts" : null;
+  };
 
   const describeEngine = (key: string) => {
     const e = engine.get(key)!;
@@ -204,20 +286,59 @@ for (const name of names) {
     const r = resolve(from, spec);
     return { edge: key, specifier: spec, engineResolution: r.kind === "internal" || r.kind === "asset" ? `${r.kind}:${r.path}` : r.kind === "external" ? `external:${r.name}` : `unresolved:${r.reason}`, target: to };
   };
-  const section = (s: ReturnType<typeof score>, o: Oracle) => ({
-    edges: o.size, precision: s.precision, recall: s.recall, engineOnlyCount: s.engineOnly, oracleOnlyCount: s.oracleOnly,
-    engineOnly: s.fp.slice(0, LIST_CAP).map(describeEngine),
-    oracleOnly: s.fn.slice(0, LIST_CAP).map((k) => describeOracle(k, o)),
-  });
+  const section = (o: "ts" | "esbuild", s: ReturnType<typeof score>, oracle: Oracle) => {
+    const excluded: Record<string, Excluded[]> = {};
+    const exEngine: Record<string, number> = {};
+    const exOracle: Record<string, number> = {};
+    const unexplainedEngine: string[] = [];
+    const unexplainedOracle: string[] = [];
+    for (const k of s.fp) {
+      const c = engineClass(k, o);
+      if (!c) { unexplainedEngine.push(k); continue; }
+      exEngine[c] = (exEngine[c] ?? 0) + 1;
+      (excluded[`engine-only:${c}`] ??= []).push({ edge: k, specifier: engine.get(k)!.specifier });
+    }
+    for (const k of s.fn) {
+      const c = oracleClass(k, o);
+      if (!c) { unexplainedOracle.push(k); continue; }
+      exOracle[c] = (exOracle[c] ?? 0) + 1;
+      (excluded[`oracle-only:${c}`] ??= []).push({ edge: k, specifier: oracle.get(k)! });
+    }
+    for (const k of Object.keys(excluded)) excluded[k] = excluded[k]!.slice(0, LIST_CAP);
+    const sum = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0);
+    const tp = engine.size - s.fp.length;
+    const comparable: Comparable = {
+      precision: tp / ((engine.size - sum(exEngine)) || 1),
+      recall: tp / ((oracle.size - sum(exOracle)) || 1),
+      excludedEngineOnly: exEngine,
+      excludedOracleOnly: exOracle,
+      excluded,
+      unexplainedEngineOnly: unexplainedEngine.length,
+      unexplainedOracleOnly: unexplainedOracle.length,
+    };
+    return {
+      raw: { edges: oracle.size, precision: s.precision, recall: s.recall, engineOnlyCount: s.engineOnly, oracleOnlyCount: s.oracleOnly },
+      comparable,
+      unexplained: {
+        engineOnly: unexplainedEngine.slice(0, LIST_CAP).map(describeEngine),
+        oracleOnly: unexplainedOracle.slice(0, LIST_CAP).map((k) => describeOracle(k, oracle)),
+      },
+    };
+  };
+  const tsSection = section("ts", sTs, truth);
+  const esSection = section("esbuild", sEs, rt.edges);
+  const ok = tsSection.comparable.precision >= MIN && tsSection.comparable.recall >= MIN && esSection.comparable.recall >= MIN;
+  failed ||= !ok;
   fs.writeFileSync(path.join(out, `accuracy-${name}.json`), `${JSON.stringify({
     fixture: name, sha: f.sha, modules: g.modules.length, engineEdges: engine.size, parseErrors: g.parseErrors.length, listCap: LIST_CAP,
     ms: { engine: engineMs, tsOracle: tsMs, esbuildOracle: esMs },
-    ts: section(sTs, truth),
-    esbuild: { ...section(sEs, rt.edges), buildErrors: rt.errors },
+    ts: tsSection,
+    esbuild: { ...esSection, buildErrors: rt.errors },
   }, null, 2)}\n`);
 
-  const pr = (s: Score) => `${s.precision.toFixed(3)} / ${s.recall.toFixed(3)}`;
-  console.log(`${ok ? "ok  " : "FAIL"} ${name.padEnd(14)} ${String(g.modules.length).padStart(7)} ${String(engine.size).padStart(7)}  | ${pr(sTs).padEnd(20)} | ${pr(sEs).padEnd(20)} | engine ${engineMs} ms, ts ${tsMs} ms, esbuild ${esMs} ms (${rt.errors} errors)`);
+  const pr = (p: number, r: number) => `${p.toFixed(3)}/${r.toFixed(3)}`.padEnd(12);
+  const count = (c: Comparable) => Object.values(c.excludedEngineOnly).reduce((a, b) => a + b, 0) + Object.values(c.excludedOracleOnly).reduce((a, b) => a + b, 0);
+  console.log(`${ok ? "ok  " : "FAIL"} ${name.padEnd(14)} ${String(g.modules.length).padStart(6)} ${String(engine.size).padStart(7)} | ${pr(sTs.precision, sTs.recall)} | ${pr(tsSection.comparable.precision, tsSection.comparable.recall)} | ${pr(sEs.precision, sEs.recall)} | ${pr(esSection.comparable.precision, esSection.comparable.recall)} | ${String(count(tsSection.comparable)).padStart(4)} | ${String(count(esSection.comparable)).padStart(5)} (${tsSection.comparable.unexplainedEngineOnly + tsSection.comparable.unexplainedOracleOnly} + ${esSection.comparable.unexplainedEngineOnly + esSection.comparable.unexplainedOracleOnly} unexplained) | engine ${engineMs} ms, ts ${tsMs} ms, esbuild ${esMs} ms (${rt.errors} errors)`);
   for (const c of f.acceptance) {
     const problem = accept(repo, c);
     failed ||= !!problem;
