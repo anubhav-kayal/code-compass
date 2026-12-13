@@ -93,6 +93,47 @@ function workspacePackages(root: string, manifests: readonly string[]): Map<stri
   return out;
 }
 
+const EXPORT_CONDITIONS = ["source", "development", "import", "require", "node", "default", "types"];
+
+/** The first target an exports value yields for the conditions, descending into nested objects and arrays. */
+function exportTarget(value: unknown): string | null {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) {
+    for (const v of value) {
+      const t = exportTarget(v);
+      if (t) return t;
+    }
+    return null;
+  }
+  if (value && typeof value === "object")
+    for (const cond of EXPORT_CONDITIONS)
+      if (cond in value) {
+        const t = exportTarget((value as Record<string, unknown>)[cond]);
+        if (t) return t;
+      }
+  return null;
+}
+
+/** The target for "." or "./sub" in a package.json exports field, or null. */
+function exportsEntry(exports: unknown, sub: string): string | null {
+  if (exports === undefined || exports === null) return null;
+  const isMap = typeof exports === "object" && !Array.isArray(exports) && Object.keys(exports).some((k) => k.startsWith("."));
+  const map: Record<string, unknown> = isMap ? (exports as Record<string, unknown>) : { ".": exports };
+  const key = sub ? `./${sub}` : ".";
+  if (key in map) return exportTarget(map[key]);
+  for (const [pattern, value] of Object.entries(map)) {
+    const star = pattern.indexOf("*");
+    if (star < 0) continue;
+    const prefix = pattern.slice(0, star);
+    const suffix = pattern.slice(star + 1);
+    if (key.length >= pattern.length - 1 && key.startsWith(prefix) && key.endsWith(suffix)) {
+      const target = exportTarget(value);
+      return target && target.replace(/\*/g, key.slice(prefix.length, key.length - suffix.length));
+    }
+  }
+  return null;
+}
+
 const DEP_FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];
 
 /** A resolver for one snapshot. Never follows imports out of the repository; bare imports become externals. */
@@ -112,6 +153,12 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
     manifests.length === 0 || /^[a-z][a-z0-9+.-]*:/i.test(specifier) || declared.has(externalName(specifier));
   const unknown = (specifier: string): Resolution => ({ kind: "unresolved", reason: `unknown package or alias "${externalName(specifier)}"` });
 
+  const lowerPaths = new Map<string, string>();
+  for (const p of ctx.paths ?? []) lowerPaths.set(p.toLowerCase(), p);
+  const pathSet = new Set(ctx.paths ?? []);
+  const DECL = /^(.*)\.d\.([mc]?)ts$/;
+  const RUNTIME: Record<string, string[]> = { "": [".js", ".jsx", ".mjs", ".cjs"], m: [".mjs", ".js", ".jsx", ".cjs"], c: [".cjs", ".js", ".jsx", ".mjs"] };
+
   const classify = (abs: string, specifier: string, bare: boolean): Resolution => {
     const rel = path.relative(ctx.root, abs).split(path.sep).join("/");
     if (rel.startsWith("../") || path.isAbsolute(rel) || rel.split("/").includes("node_modules"))
@@ -121,39 +168,80 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
           ? { kind: "external", name: externalName(specifier) }
           : unknown(specifier);
     if (ctx.files.has(rel)) return { kind: "internal", path: rel };
+    const decl = rel.match(DECL);
+    if (decl) {
+      const sibling = RUNTIME[decl[2]!]!.map((ext) => decl[1] + ext).find((f) => ctx.files.has(f));
+      if (sibling) return { kind: "internal", path: sibling };
+    }
+    if (ctx.paths && !pathSet.has(rel)) {
+      const real = lowerPaths.get(rel.toLowerCase());
+      if (real)
+        return { kind: "unresolved", reason: `case mismatch: imports "${rel}" but the file is "${real}" (breaks on case-sensitive filesystems)` };
+    }
     return { kind: "asset", path: rel }; // JSON, CSS, declaration files, or code excluded from analysis
   };
 
-  /** A workspace package import resolves to the package's sources: source/types/module/main, then src/index. */
-  const fromWorkspace = (specifier: string): Resolution | null => {
+  const internalAt = (pkgDir: string, request: string, specifier: string): Resolution | null => {
+    const hit = resolver.sync(pkgDir, request).path;
+    const r = hit ? classify(hit, specifier, true) : null;
+    return r?.kind === "internal" ? r : null;
+  };
+
+  /** A build-output target such as ./dist/x.d.ts mapped back to the package's sources through tsconfig outDir/rootDir. */
+  const fromBuildOutput = (pkgDir: string, target: string, specifier: string): Resolution | null => {
+    const compilerOptions = readJson(path.join(pkgDir, "tsconfig.json"))?.compilerOptions ?? {};
+    const norm = (p: string) => p.replace(/^\.\//, "").replace(/\/+$/, "");
+    const pairs: [string, string][] =
+      typeof compilerOptions.outDir === "string"
+        ? [[norm(compilerOptions.outDir), norm(compilerOptions.rootDir ?? "src")]]
+        : [["dist", "src"], ["lib", "src"], ["build", "src"]];
+    const rel = norm(target);
+    for (const [out, root] of pairs) {
+      if (!rel.startsWith(`${out}/`)) continue;
+      const stem = `${root}/${rel.slice(out.length + 1)}`.replace(/\.d\.[mc]?ts$/, "").replace(/\.[cm]?[jt]sx?$/, "");
+      const r = internalAt(pkgDir, `./${stem}`, specifier);
+      if (r) return r;
+    }
+    return null;
+  };
+
+  /** A workspace package import resolves to the package's sources: exports, source/types/module/main, then src/index. */
+  const fromWorkspace = (fromFile: string, specifier: string): Resolution | null => {
     const name = externalName(specifier);
     const dir = workspaces.get(name);
     if (dir === undefined) return null;
     const pkgDir = path.join(ctx.root, dir);
     const sub = specifier.slice(name.length).replace(/^\//, "");
     const pkg = readJson(path.join(pkgDir, "package.json")) ?? {};
+    const target = exportsEntry(pkg.exports, sub);
+    if (target) {
+      const r = internalAt(pkgDir, `./${target.replace(/^\.\//, "")}`, specifier) ?? fromBuildOutput(pkgDir, target, specifier);
+      if (r) return r;
+    }
     const candidates = sub ? [sub, `src/${sub}`] : [pkg.source, pkg.types, pkg.typings, pkg.module, pkg.main, "src/index", "index"];
     for (const c of candidates) {
       if (typeof c !== "string") continue;
-      const hit = resolver.sync(pkgDir, `./${c.replace(/^\.\//, "")}`).path;
-      if (hit) {
-        const r = classify(hit, specifier, true);
-        if (r.kind === "internal") return r;
-      }
+      const r = internalAt(pkgDir, `./${c.replace(/^\.\//, "")}`, specifier);
+      if (r) return r;
     }
+    const general = resolver.resolveFileSync(path.join(ctx.root, fromFile), specifier).path;
+    const viaPaths = general ? classify(general, specifier, true) : null;
+    if (viaPaths?.kind === "internal") return viaPaths;
     return { kind: "unresolved", reason: `workspace package ${name} has no source entry for "${specifier}"` };
   };
 
-  return (fromFile, specifier) => {
+  return (fromFile, raw) => {
+    const specifier = raw.includes("?") && !raw.startsWith("?") ? raw.slice(0, raw.indexOf("?")) : raw;
     if (isBuiltin(specifier)) return { kind: "external", name: specifier.startsWith("node:") ? specifier : `node:${specifier}` };
     const bare = !specifier.startsWith(".") && !specifier.startsWith("/");
     if (bare) {
-      const ws = fromWorkspace(specifier);
+      const ws = fromWorkspace(fromFile, specifier);
       if (ws) return ws;
     }
     const res = resolver.resolveFileSync(path.join(ctx.root, fromFile), specifier);
     if (res.path) return classify(res.path, specifier, bare);
     if (!bare) return { kind: "unresolved", reason: res.error ?? "not found" };
+    if (specifier.startsWith("#")) return { kind: "unresolved", reason: `no package.json "imports" entry for "${specifier}"` };
     return isKnownPackage(specifier) ? { kind: "external", name: externalName(specifier) } : unknown(specifier);
   };
 }

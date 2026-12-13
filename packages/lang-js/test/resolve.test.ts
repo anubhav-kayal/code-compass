@@ -157,6 +157,100 @@ describe("workspace discovery", () => {
   });
 });
 
+describe("workspace exports", () => {
+  const ws = (extra: Record<string, string>) =>
+    project({ "package.json": JSON.stringify({ workspaces: ["packages/*"] }), "app/main.ts": "", ...extra });
+
+  it("resolves subpaths and the root through the exports map", () => {
+    const resolve = ws({
+      "packages/lib/package.json": JSON.stringify({
+        name: "@w/lib",
+        exports: { ".": { types: "./x.d.ts", import: "./src/root.ts" }, "./feature": { default: "./src/feature/main.ts" } },
+      }),
+      "packages/lib/src/root.ts": "",
+      "packages/lib/src/feature/main.ts": "",
+    });
+    expect(resolve("app/main.ts", "@w/lib")).toEqual({ kind: "internal", path: "packages/lib/src/root.ts" });
+    expect(resolve("app/main.ts", "@w/lib/feature")).toEqual({ kind: "internal", path: "packages/lib/src/feature/main.ts" });
+  });
+
+  it("supports exports sugar and prefers the source condition", () => {
+    const resolve = ws({
+      "packages/a/package.json": JSON.stringify({ name: "@w/a", exports: "./src/a.ts" }),
+      "packages/a/src/a.ts": "",
+      "packages/b/package.json": JSON.stringify({ name: "@w/b", exports: { import: "./dist/b.js", source: "./src/b.ts" } }),
+      "packages/b/src/b.ts": "",
+    });
+    expect(resolve("app/main.ts", "@w/a")).toEqual({ kind: "internal", path: "packages/a/src/a.ts" });
+    expect(resolve("app/main.ts", "@w/b")).toEqual({ kind: "internal", path: "packages/b/src/b.ts" });
+  });
+
+  it("maps build output back to sources through tsconfig outDir and rootDir", () => {
+    const resolve = ws({
+      "packages/lib/package.json": JSON.stringify({ name: "@w/lib", exports: { ".": "./dist/index.js", "./util": { types: "./dist/util.d.ts" } } }),
+      "packages/lib/tsconfig.json": JSON.stringify({ compilerOptions: { outDir: "dist", rootDir: "src" } }),
+      "packages/lib/src/index.ts": "",
+      "packages/lib/src/util.ts": "",
+    });
+    expect(resolve("app/main.ts", "@w/lib")).toEqual({ kind: "internal", path: "packages/lib/src/index.ts" });
+    expect(resolve("app/main.ts", "@w/lib/util")).toEqual({ kind: "internal", path: "packages/lib/src/util.ts" });
+  });
+
+  it("defaults dist to src without a tsconfig, and supports wildcard patterns", () => {
+    const resolve = ws({
+      "packages/lib/package.json": JSON.stringify({ name: "@w/lib", exports: { ".": "./dist/index.js", "./*": "./src/*.ts" } }),
+      "packages/lib/src/index.ts": "",
+      "packages/lib/src/deep/x.ts": "",
+    });
+    expect(resolve("app/main.ts", "@w/lib")).toEqual({ kind: "internal", path: "packages/lib/src/index.ts" });
+    expect(resolve("app/main.ts", "@w/lib/deep/x")).toEqual({ kind: "internal", path: "packages/lib/src/deep/x.ts" });
+  });
+
+  it("falls back to tsconfig paths when the package has no source entry", () => {
+    const resolve = ws({
+      "tsconfig.json": JSON.stringify({ compilerOptions: { baseUrl: ".", paths: { "@w/lib": ["packages/lib/lib/entry.ts"] } } }),
+      "packages/lib/package.json": JSON.stringify({ name: "@w/lib", exports: "./nothing.js" }),
+      "packages/lib/lib/entry.ts": "",
+    });
+    expect(resolve("app/main.ts", "@w/lib")).toEqual({ kind: "internal", path: "packages/lib/lib/entry.ts" });
+  });
+});
+
+describe("resolver edge cases", () => {
+  it("prefers the runtime file beside a declaration file", () => {
+    const resolve = project({ "lib/a.js": "", "lib/foo.js": "", "lib/foo.d.ts": "", "lib/bar.d.ts": "" });
+    expect(resolve("lib/a.js", "./foo")).toEqual({ kind: "internal", path: "lib/foo.js" });
+    expect(resolve("lib/a.js", "./bar")).toEqual({ kind: "asset", path: "lib/bar.d.ts" });
+  });
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cc-case-"));
+  fs.writeFileSync(path.join(dir, "x.txt"), "");
+  const caseInsensitive = fs.existsSync(path.join(dir, "X.txt"));
+  it.skipIf(!caseInsensitive)("reports a case mismatch instead of silently resolving", () => {
+    const resolve = project({ "src/a.ts": "", "src/foo.ts": "" });
+    expect(resolve("src/a.ts", "./Foo")).toEqual({
+      kind: "unresolved",
+      reason: 'case mismatch: imports "src/Foo.ts" but the file is "src/foo.ts" (breaks on case-sensitive filesystems)',
+    });
+  });
+
+  it("ignores Vite query suffixes", () => {
+    const resolve = project({ "src/a.ts": "", "src/worker.ts": "", "src/i.svg": "" });
+    expect(resolve("src/a.ts", "./worker.ts?worker")).toEqual({ kind: "internal", path: "src/worker.ts" });
+    expect(resolve("src/a.ts", "./i.svg?raw")).toEqual({ kind: "asset", path: "src/i.svg" });
+  });
+
+  it("resolves package.json imports and reports missing entries", () => {
+    const resolve = project({
+      "package.json": JSON.stringify({ imports: { "#util": "./src/util.ts" } }),
+      "src/a.ts": "",
+      "src/util.ts": "",
+    });
+    expect(resolve("src/a.ts", "#util")).toEqual({ kind: "internal", path: "src/util.ts" });
+    expect(resolve("src/a.ts", "#nope")).toEqual({ kind: "unresolved", reason: 'no package.json "imports" entry for "#nope"' });
+  });
+});
+
 describe("externalName", () => {
   it("keeps scope and package, drops subpaths", () => {
     expect(externalName("@scope/pkg/sub/path")).toBe("@scope/pkg");
