@@ -1,0 +1,134 @@
+{
+  "fixture": "commerce",
+  "sha": "f7521d57d29f0eb3d23c1399cf9bb299d61fcd21",
+  "modules": 66,
+  "engineEdges": 120,
+  "parseErrors": 0,
+  "listCap": 200,
+  "ms": {
+    "engine": 17,
+    "tsOracle": 19,
+    "esbuildOracle": 87
+  },
+  "ts": {
+    "raw": {
+      "edges": 120,
+      "precision": 1,
+      "recall": 1,
+      "engineOnlyCount": 0,
+      "oracleOnlyCount": 0
+    },
+    "comparable": {
+      "precision": 1,
+      "recall": 1,
+      "excludedEngineOnly": {},
+      "excludedOracleOnly": {},
+      "excluded": {},
+      "unexplainedEngineOnly": 0,
+      "unexplainedOracleOnly": 0
+    },
+    "unexplained": {
+      "engineOnly": [],
+      "oracleOnly": []
+    }
+  },
+  "esbuild": {
+    "raw": {
+      "edges": 103,
+      "precision": 0.8583333333333333,
+      "recall": 1,
+      "engineOnlyCount": 17,
+      "oracleOnlyCount": 0
+    },
+    "comparable": {
+      "precision": 1,
+      "recall": 1,
+      "excludedEngineOnly": {
+        "erased-type-only": 8,
+        "erased-unused-or-type-used": 9
+      },
+      "excludedOracleOnly": {},
+      "excluded": {
+        "engine-only:erased-type-only": [
+          {
+            "edge": "app/product/[handle]/page.tsx>lib/shopify/types.ts",
+            "specifier": "lib/shopify/types"
+          },
+          {
+            "edge": "components/cart/cart-context.tsx>lib/shopify/types.ts",
+            "specifier": "lib/shopify/types"
+          },
+          {
+            "edge": "components/cart/delete-item-button.tsx>lib/shopify/types.ts",
+            "specifier": "lib/shopify/types"
+          },
+          {
+            "edge": "components/cart/edit-item-quantity-button.tsx>lib/shopify/types.ts",
+            "specifier": "lib/shopify/types"
+          },
+          {
+            "edge": "components/grid/three-items.tsx>lib/shopify/types.ts",
+            "specifier": "lib/shopify/types"
+          },
+          {
+            "edge": "components/layout/search/filter/dropdown.tsx>components/layout/search/filter/index.tsx",
+            "specifier": "."
+          },
+          {
+            "edge": "components/layout/search/filter/item.tsx>components/layout/search/filter/index.tsx",
+            "specifier": "."
+          },
+          {
+            "edge": "components/layout/search/filter/item.tsx>lib/constants.ts",
+            "specifier": "lib/constants"
+          }
+        ],
+        "engine-only:erased-unused-or-type-used": [
+          {
+            "edge": "components/cart/add-to-cart.tsx>lib/shopify/types.ts",
+            "specifier": "lib/shopify/types"
+          },
+          {
+            "edge": "components/layout/footer-menu.tsx>lib/shopify/types.ts",
+            "specifier": "lib/shopify/types"
+          },
+          {
+            "edge": "components/layout/navbar/index.tsx>lib/shopify/types.ts",
+            "specifier": "lib/shopify/types"
+          },
+          {
+            "edge": "components/layout/navbar/mobile-menu.tsx>lib/shopify/types.ts",
+            "specifier": "lib/shopify/types"
+          },
+          {
+            "edge": "components/layout/product-grid-items.tsx>lib/shopify/types.ts",
+            "specifier": "lib/shopify/types"
+          },
+          {
+            "edge": "components/layout/search/filter/index.tsx>lib/constants.ts",
+            "specifier": "lib/constants"
+          },
+          {
+            "edge": "components/product/product-description.tsx>lib/shopify/types.ts",
+            "specifier": "lib/shopify/types"
+          },
+          {
+            "edge": "components/product/variant-selector.tsx>lib/shopify/types.ts",
+            "specifier": "lib/shopify/types"
+          },
+          {
+            "edge": "lib/shopify/index.ts>lib/shopify/types.ts",
+            "specifier": "./types"
+          }
+        ]
+      },
+      "unexplainedEngineOnly": 0,
+      "unexplainedOracleOnly": 0
+    },
+    "unexplained": {
+      "engineOnly": [],
+      "oracleOnly": []
+    },
+    "buildErrors": 0
+  }
+}
