@@ -9,7 +9,7 @@
 ```console
 $ npx code-compass check
 ✔ 2,389 files · 6,866 import edges (6,866 resolved · 0 ambiguous · 0 unresolved) · 1.4 s
-  Structure: 14 top-level areas · 20 cycle clusters (largest: 59 modules in packages/core)
+  Structure: 14 top-level areas · 20 cycle clusters (largest: 55 modules in packages/core)
   Inferred layers (from folder graph):  common → core → {platform-*, microservices, websockets} → testing
   No rules configured. Run `code-compass init` to save these layers as rules.
 
