@@ -32,9 +32,10 @@ question a reviewer has, and it is the "unreadable hairball" that users of every
 | 2 | **Terminal output** | Developers running `diff` / `check` locally | Terminal renderer (12 §1) | v0.1 |
 | 3 | **Single-file HTML report** | Anyone who opens the CI artifact or a shared file; works offline | `viewer` package, built to one file with the JSON inlined | v0.1 / P2 |
 | 4 | **`serve` viewer** | Developers exploring their own repo | Same `viewer` bundle served on `127.0.0.1` with a session token | v0.3 |
+| 5 | **VS Code extension** | Developers in the editor | Problems diagnostics, a "Structural changes" tree view, a status bar item and hovers (native views first); later a webview that hosts the same viewer bundle | v0.1 (native views); webview in Phase 4 |
 
-Surfaces 3 and 4 are **the same app**: one bundle that reads the `--format json` output (07 §5). The
-prototype is a hand-written version of that app.
+Surfaces 3, 4 and the VS Code webview are **the same app**: one bundle that reads the `--format json` output
+(07 §5). The prototype is a hand-written version of that app.
 
 ## 3. Information architecture
 
@@ -59,15 +60,16 @@ flowchart LR
 - **URLs:** `#/<view>/<repo>[?area=…&hops=…]`. Every state worth sharing can be deep-linked; the hash keeps
   the HTML report working from `file://`.
 - **Default view:** *Diff* when the JSON contains a diff, otherwise *Map*.
-- **Chrome:** the sidebar holds the repository switcher, "Find a module ⌘K", the views and the theme; the
-  breadcrumb header shows the refs (a range for Diff and PR comment, a snapshot for the others) and
-  "Copy link".
+- **Chrome:** a header bar holds the product mark, the repository switcher and the refs being shown (a
+  `base…head` range for Diff and PR comment, a snapshot for the others), with the theme toggle, "Copy link"
+  and "Jump to… ⌘K" on the right. Below it, an underline tab bar lists the views, with counters where a
+  count exists (open decisions, areas, layers).
 
 ## 4. Screens
 
 ### 4.1 Diff: the main screen
 
-![Diff view, ky 7f0137d](ui/screenshots/proto-01-diff-ky.png)
+![Diff view, ky 7f0137d](ui/screenshots/gh-diff-light.png)
 
 | Element | Specification |
 |---|---|
@@ -80,7 +82,7 @@ flowchart LR
 
 ### 4.2 PR comment preview
 
-![PR comment preview](ui/screenshots/proto-02-comment-ky.png)
+![PR comment preview](ui/screenshots/gh-comment-light.png)
 
 - Shows exactly what will be posted, including the **quiet case**: a passing check and no comment (nest
   `910b0c7`: three imports added inside `packages/core`).
@@ -89,7 +91,7 @@ flowchart LR
 
 ### 4.3 Map: areas and routes
 
-![Map view, ky](ui/screenshots/proto-03-map-ky.png)
+![Map view, ky](ui/screenshots/gh-map-light.png)
 
 - **Nodes are areas** (folders at the configured depth, or packages in monorepos), never files at first.
   Expanding an area shows its children in place. At most **300 visible nodes**; beyond that the UI asks the
@@ -110,7 +112,7 @@ flowchart LR
 
 ### 4.4 Matrix (DSM)
 
-![Matrix view, nest](ui/screenshots/proto-04-matrix-nest.png)
+![Matrix view, nest](ui/screenshots/gh-matrix-light.png)
 
 - Rows import columns. Areas that others build on come first, so expected imports fall **below** the
   diagonal. **Cells above it are highlighted**: they are the imports that keep a loop closed.
@@ -123,7 +125,7 @@ flowchart LR
 
 ### 4.5 Impact
 
-![Impact view, nest, light theme](ui/screenshots/proto-05-impact-nest-light.png)
+![Impact view, nest, dark theme](ui/screenshots/gh-impact-dark.png)
 
 - **Columns are steps away** from the selected module (nest `is-thenable.ts`: 3, 15, 59, 294), with test
   counts separated.
@@ -140,7 +142,7 @@ flowchart LR
 
 ### 4.7 ⌘K command menu
 
-![Command menu](ui/screenshots/proto-07-command-menu.png)
+![Command menu](ui/screenshots/gh-palette-light.png)
 
 - Search over modules and areas; arrow keys and Enter; it opens the Map with that area selected. A footer
   shows the keys.
@@ -149,35 +151,61 @@ flowchart LR
 
 ## 5. Visual system
 
-**Direction (your choice, 2026-12-10): the dense, dark-first style of today's best-known developer tools
-(Linear-like).** Only the design language is borrowed: no logos, names or exact brand colours. An earlier
-"survey plan" draft (vellum paper, serif headings) read as a printed report rather than a tool, and was
-replaced; it remains in git history.
+**Direction (decision D-14, 2026-12-13, replacing the Linear-style choice of 2026-12-10): simple, classic and
+GitHub-native.** The PR comment is the surface most people see, and it renders on GitHub, so the viewer
+looks like it belongs next to it. Only the design language is borrowed (Primer's colour primitives are
+MIT-licensed); the prototype uses no GitHub logo, mascot or name. The earlier dense dark style and the
+"survey plan" draft (vellum paper, serif headings) remain in git history.
 
-| Token | Dark (default) | Light | Use |
+| Token | Light | Dark | Use |
 |---|---|---|---|
-| app / panel | `#08090a` / `#111214` | `#f3f3f5` / `#ffffff` | Window frame / the inset content panel |
-| raised / hover / selected | `#17181b` / `#1d1e22` / `#222434` | `#fafafb` / `#f1f1f4` / `#e6e6f9` | Cards, group headers / row hover / selected row |
-| text | `#ececef` (14.1:1) | `#18191c` (15.6:1) | Primary text |
-| text-2 / text-3 | `#a3a5ad` (6.8:1) / `#8a8d96` (5.0:1) | `#5c5e66` (5.7:1) / `#6c6e77` (4.5:1) | Secondary text / quiet labels, normal routes |
-| accent | `#8b8ff8` (5.9:1), solid `#5e62e6` | `#4c50d6` (5.4:1), solid `#5459e0` | Selection, focus, links, switches. The only brand colour |
-| amber | `#f0b44c` (9.0:1) | `#985a00` (4.9:1) | Reversals and cycles: the only "alarm" colour |
-| green / red | `#4ec88f` (7.9:1) / `#f47f86` (6.5:1) | `#177a4b` (4.8:1) / `#c22f45` (4.9:1) | Added / removed marks (always with an icon and a label) |
+| canvas / subtle | `#ffffff` / `#f6f8fa` | `#0d1117` / `#151b23` | Page and Box background / header bars, Box headers, hover |
+| border / muted border | `#d0d7de` / `#d8dee4` | `#3d444d` / `#2f353d` | Box and control outlines / row separators |
+| selected | `#ddf4ff` | `#121d2f` | Selected row (plus a 2 px accent bar on its left edge) |
+| text | `#1f2328` (14.8:1) | `#f0f6fc` (15.9:1) | Primary text |
+| muted text | `#59636e` (5.7:1) | `#9198a1` (5.9:1) | Secondary text, captions, route labels |
+| accent / link | `#0969da` (4.9:1) | `#4493f8` (5.6:1) | Links, focus ring, selected tab underline, switches |
+| success | `#1a7f37` (4.8:1) | `#3fb950` (6.8:1) | Added (icon and pill border) |
+| danger | `#d1242f` (4.9:1) | `#f85149` (5.2:1) | Removed (icon and pill border) |
+| attention | `#9a6700` (4.6:1) | `#d29922` (6.9:1) | Reversals and cycles: the only "alarm" colour |
+| counter / button hover | `#eaeef2` / `#eef1f4` | `#262c36` / `#1e2530` | Grey counters / default-button hover |
 
-Contrast ratios are the minimum against app, panel, raised and hover backgrounds, computed with the WCAG
-formula. All pass AA for body text; the old client's `text-fade` token was 3.5:1.
+Ratios are the lowest of those measured against `canvas` and `subtle` with the WCAG formula; every pair
+used for text passes 4.5:1. Measured against the other backgrounds: text and muted text pass on all of
+them (lowest 4.8:1, muted on the dark counter); accent passes on selected (4.6:1 light, 5.5:1 dark).
+Success and attention fail as text on the light `selected` row (4.5 and 4.3:1) and on the light counter
+background, and danger on the dark counter (4.2:1), so those colours are never used as text on them:
+labels keep neutral text and carry the semantic colour in their border and glyph. No token value from the brief needed changing. The two
+neutral additions (`counter`, `btn-hover`) are mine.
 
-- **Type:** Inter where installed, otherwise the platform UI font (SF Pro, Segoe UI), at a 13–14 px base with
-  tight semibold titles. Monospace **only** for paths and import statements. No web fonts are downloaded,
-  so the HTML report works offline.
-- **Layout:** a sidebar (repository switcher, "Find a module ⌘K", views grouped into *This change* and
-  *Codebase*, with a count of open decisions) next to an inset panel with a breadcrumb header and the ref
-  being shown. Content uses grouped lists with header rows, property pills, and a right-hand inspector.
-- **Labels:** findings carry a coloured icon plus a neutral pill with a coloured dot, so meaning never
-  depends on colour or on coloured text.
-- **Shape and motion:** 10–12 px radius for panels, 6–7 px for rows and controls; hairline borders instead
-  of shadows (shadows only on the command menu and the toast). Motion only answers a user action (menu
-  open, switch, toast) and respects `prefers-reduced-motion`.
+- **Theme:** follows `prefers-color-scheme`; the toggle overrides it for the session (`aria-pressed`,
+  constant label).
+- **Type:** the system stack `-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial,
+  sans-serif` at 14 px / 1.5, headings semibold (600). Monospace (`ui-monospace, SFMono-Regular, "SF Mono",
+  Menlo, Consolas`) at 12 px for paths, import statements and the `compass.json` preview only. No web
+  fonts, so the HTML report works offline.
+- **Layout:** a subtle header bar (product mark, repository switcher, compared refs; theme toggle, "Copy
+  link", quiet "Jump to… ⌘K" button) above an underline tab bar (Diff, PR comment, Map, Impact, Matrix,
+  Rules) in the style of repository navigation. The selected tab is semibold with a 2 px accent underline.
+  Content is centred, at most 1280 px wide, with 24 px gutters.
+- **Boxes and tables:** a Box is a 1 px border, 6 px radius, a subtle header row with title, grey counter
+  and right-aligned actions, and rows separated by muted 1 px borders with a subtle hover. Tables are
+  plain: left-aligned text, right-aligned tabular numbers. The inspector is a Box in a 360 px right column
+  and stacks below the list under 1012 px; under 544 px the tab bar scrolls horizontally and the header
+  buttons become icon-only (they keep their names).
+- **Labels:** GitHub-style pills: 1 px border in the semantic colour, transparent background, 12 px,
+  weight 500, always with a glyph and a text label (never colour alone).
+- **Buttons:** default buttons are 32 px high with a subtle background, 1 px border and 6 px radius.
+  There is no primary button yet because no screen needs one.
+- **PR comment preview:** drawn as a GitHub comment: avatar circle, header row "code-compass bot commented
+  on commit …", markdown-like body with a bordered table and collapsible `<details>` sections.
+- **Shape and motion:** no gradients, glow or large shadows; one small shadow on the ⌘K overlay, the
+  popover-like toast. Motion only answers a user action (toast, switches) and respects
+  `prefers-reduced-motion`.
+- **Inside VS Code:** the same views use the `--vscode-*` theme variables in place of the tokens above and
+  Codicons in place of the line icons, and native views come first: diagnostics in the Problems panel, a
+  tree view for structural changes, hovers on import lines, and a status bar item. The webview (Phase 4)
+  only adds the Map, Matrix and Impact views.
 
 ## 6. Rendering technology and budgets
 
@@ -195,19 +223,20 @@ nodes, which is why the visible-node cap exists.
 
 ## 7. Accessibility checklist (release gate)
 
-- [x] axe-core: **0 violations** across 6 views × 2 repos × 2 themes plus the command menu in each theme
-      (26 runs) on the redesigned prototype. The issues found during the redesign (map node names not
-      matching visible text; icon-only buttons on mobile without names) are fixed.
-- [x] Contrast: every text token ≥ 4.5:1 (§5).
+- [x] axe-core 4.10.2: **0 violations** across 6 views × 2 repos × 2 themes plus the command menu in each
+      theme (26 runs) at 1280 px, and the same 26 runs at 390 px, on the GitHub-native prototype (52 runs).
+      Issues found during the restyle (nested `complementary` landmarks; scrollable regions without
+      keyboard focus on narrow screens) are fixed.
+- [x] Contrast: every text/background pair in use ≥ 4.5:1 (§5).
 - [x] Every graph has a table equivalent. Areas are focusable buttons with `aria-expanded`. The DSM is a
       real table with row and column headers.
 - [x] Colour is never the only signal: glyphs (⇄ + − ↻), dashed routes, and text labels.
-- [x] Keyboard: rail links, areas (Enter or Space), findings, palette (⌘K or Ctrl+K, arrows, Enter, Esc). A
+- [x] Keyboard: tab links, areas (Enter or Space), findings, palette (⌘K or Ctrl+K, arrows, Enter, Esc). A
       visible focus ring on everything focusable.
-- [x] Dark by default with a light theme toggle (`aria-pressed`, constant label). The product adds a
-      "match system" setting that follows `prefers-color-scheme`. `prefers-reduced-motion` respected.
-- [x] Responsive to 390 px: the sidebar becomes a top bar with view tabs, icon-only buttons keep their
-      names, and the inspector stacks under the list.
+- [x] Follows `prefers-color-scheme`; the toggle overrides it (`aria-pressed`, constant label).
+      `prefers-reduced-motion` respected.
+- [x] Responsive to 390 px: the tab bar scrolls horizontally, icon-only buttons keep their names, and the
+      inspector stacks under the list below 1012 px.
 - [ ] Screen-reader pass with VoiceOver and NVDA (manual, before v0.1).
 - [ ] Automated axe in CI with Playwright (13 §6).
 
