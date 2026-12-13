@@ -31,6 +31,9 @@ few commits from the pinned fixtures above.
 
 ## Scripts
 
+> `parser-accuracy.ts`, `spike-oxc-edges.ts` and `redos-check.ts` import the v0 server code, which was
+> removed from the main line. Run them from a checkout of the tag `v0-rag` (`git worktree add ../cc-v0 v0-rag`).
+
 | Script | What it measures | Run |
 |---|---|---|
 | `scripts/parser-accuracy.ts` | Symbols, imports, internal module edges, chunk coverage and call ambiguity of the **current** parser vs. compiler ground truth | `npx tsx docs/planning/evidence/scripts/parser-accuracy.ts <fixture-dir>...` |

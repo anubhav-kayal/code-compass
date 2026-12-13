@@ -1,0 +1,65 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { gitRefSnapshot, workingTreeSnapshot } from "@code-compass/core";
+import { commit, makeRepo, writeFiles } from "./helpers.js";
+
+describe("workingTreeSnapshot", () => {
+  it("lists tracked and untracked files but not ignored ones", () => {
+    const { dir } = makeRepo({ ".gitignore": "dist/\n", "src/a.ts": "export const a = 1;\n" });
+    writeFiles(dir, { "src/new.ts": "export {};\n", "dist/out.js": "x" });
+    const snap = workingTreeSnapshot(dir);
+    expect(snap.files).toEqual([".gitignore", "src/a.ts", "src/new.ts"]);
+    expect(snap.read("src/new.ts")).toBe("export {};\n");
+  });
+
+  it("drops deleted files, AppleDouble files, node_modules and oversized files", () => {
+    const { dir } = makeRepo({ "a.ts": "1", "b.ts": "2", "._a.ts": "junk", "node_modules/x/index.js": "x", "big.ts": "x".repeat(2_000_001) });
+    fs.rmSync(path.join(dir, "b.ts"));
+    expect(workingTreeSnapshot(dir).files).toEqual(["a.ts"]);
+  });
+
+  it("never follows symlinks, so no file outside the repository is read", () => {
+    const { dir } = makeRepo({ "a.ts": "1" });
+    fs.symlinkSync("/etc/hosts", path.join(dir, "hosts.ts"));
+    const snap = workingTreeSnapshot(dir);
+    expect(snap.files).toEqual(["a.ts"]);
+    expect(snap.read("hosts.ts")).toBeNull();
+  });
+
+  it("returns null for binary content", () => {
+    const { dir } = makeRepo({ "a.ts": "1", "bin.js": "ab\u0000cd" });
+    expect(workingTreeSnapshot(dir).read("bin.js")).toBeNull();
+  });
+});
+
+describe("gitRefSnapshot", () => {
+  it("shows the files as they were at a commit, without touching the working tree", () => {
+    const { dir, first } = makeRepo({ "src/a.ts": "old\n" });
+    commit(dir, { "src/a.ts": "new\n", "src/b.ts": "b\n" });
+    const snap = gitRefSnapshot(dir, first, "base");
+    expect(snap.files).toEqual(["src/a.ts"]);
+    expect(snap.read("src/a.ts")).toBe("old\n");
+    expect(fs.readFileSync(path.join(dir, "src/a.ts"), "utf8")).toBe("new\n");
+  });
+
+  it("reuses its checkout when asked for another commit", () => {
+    const { dir, first } = makeRepo({ "a.ts": "1" });
+    const second = commit(dir, { "a.ts": "2" });
+    const one = gitRefSnapshot(dir, first, "base");
+    const two = gitRefSnapshot(dir, second, "base");
+    expect(two.root).toBe(one.root);
+    expect(two.read("a.ts")).toBe("2");
+  });
+
+  it("keeps its checkout out of the repository's status", () => {
+    const { dir, first } = makeRepo({ "a.ts": "1" });
+    gitRefSnapshot(dir, first, "base");
+    expect(workingTreeSnapshot(dir).files).toEqual(["a.ts"]);
+  });
+
+  it("fails clearly for an unknown ref", () => {
+    const { dir } = makeRepo({ "a.ts": "1" });
+    expect(() => gitRefSnapshot(dir, "no-such-ref", "base")).toThrow(/Unknown git ref "no-such-ref"/);
+  });
+});

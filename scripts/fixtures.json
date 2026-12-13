@@ -1,0 +1,17 @@
+{
+  "ky": {
+    "url": "https://github.com/sindresorhus/ky.git",
+    "sha": "1feef4d0774c3704a5bf1e36f3c9f4e10367b72a",
+    "acceptance": [{ "commit": "7f0137d", "expect": "one-reversal", "edge": "source/errors/ForceRetryError.ts>source/utils/is.ts" }]
+  },
+  "express": {
+    "url": "https://github.com/expressjs/express.git",
+    "sha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+    "acceptance": []
+  },
+  "nest": {
+    "url": "https://github.com/nestjs/nest.git",
+    "sha": "b60a70f089f6b783205f6ffd3a0e6e82c2de1ef3",
+    "acceptance": [{ "commit": "7a81aed", "expect": "extends-existing-only" }]
+  }
+}

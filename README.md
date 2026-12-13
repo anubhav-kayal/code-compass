@@ -1,199 +1,93 @@
 # Code Compass
 
-Chat with GitHub repositories using Code RAG + GraphRAG. Index any public repo, explore its code via natural language, search functions/classes/dependencies, and visualize the call graph.
+**Code Compass shows how a pull request changes your codebase's structure:** the new dependencies, import
+cycles and layer crossings it introduces, and which modules and tests sit downstream. It runs locally and
+in CI, sends no code anywhere, and uses no AI in the analysis: every finding comes with the file and line
+of the import that caused it.
 
-## Architecture
+> **Status: pre-alpha.** The engine and the `diff` and `check` commands work for JavaScript and
+> TypeScript. Nothing is published to npm yet, so run it from a clone (below). Python, the GitHub Action
+> and a cache come next. The plan and the measurements behind it are in
+> [`docs/planning/`](docs/planning/00-index.md).
 
-```
-User Input (GitHub URL / Chat)
-        │
-        ▼
-┌──────────────────────┐
-│   Express API Layer  │
-└──────┬──────┬────────┘
-       │      │
-       ▼      ▼
-┌─────────┐ ┌───────────────┐
-│ MongoDB  │ │    Neo4j      │
-│(Chunks,  │ │ (Call Graph,  │
-│ Embed-   │ │  Dependencies)│
-│ ings,    │ │               │
-│ Convos)  │ │               │
-└─────────┘ └───────────────┘
-       │            │
-       ▼            ▼
-┌────────────────────────────┐
-│     Core Pipelines         │
-│                            │
-│  Clone → AST Parse →       │
-│  Chunk → Embed → Store     │
-│                            │
-│  Dep. Extraction →         │
-│  Graph Build → Store       │
-│                            │
-│  Query → Retrieve →        │
-│  Graph Context → LLM →     │
-│  Answer                    │
-└────────────────────────────┘
+## What it does
+
+```console
+$ code-compass diff --base 7f0137d^ --head 7f0137d
+Code Compass  7f0137d^ (merge-base 13c8da5) → 7f0137d (7f0137d)
+
+⚠ Layering reversal  source/errors → source/utils
+  source/utils already depends on source/errors (8 edges), so the folders now form a cycle
+  source/errors/ForceRetryError.ts:2 → source/utils/is.ts
+  import {isError} from '../utils/is.js';
+
+1 new dependency · 0 removed
+30 likely affected tests (--format json lists them)
+214 resolved · 0 unresolved · 90 files · 183 ms
 ```
 
-## Features
+That is the real output for [ky `7f0137d`](https://github.com/sindresorhus/ky/commit/7f0137d). Day to day you run
+`code-compass diff` with no arguments: your working tree against the default branch.
 
-- **AST-Based Code Chunking** — Semantic chunking of functions, classes, and modules with per-language visitors (JS/TS/Python/Go)
-- **Neo4j Call Graph** — Dependency graph with CALLS, IMPORTS, CONTAINS, EXTENDS, IMPLEMENTS relationships
-- **Hybrid RAG** — Vector search + BM25 keyword search + graph context, merged and reranked
-- **Natural Language Chat** — Ask questions about any indexed repo, get answers with source citations
-- **Graph-Aware Search** — Find functions, classes, callers, callees, and impact chains
-- **Architecture Analysis** — "What layers exist?", "Where is the entry point?", "What depends on this function?"
-- **Interactive Graph Visualization** — vis-network powered dependency graph with zoom, pan, and search
+- **`code-compass diff`** compares the merge-base of `--base` (default: the default branch) with `--head`
+  (default: your working tree, uncommitted changes included). It reports:
+  - **layering reversals**: a new dependency between two folders where the reverse already existed;
+  - **new import cycles**, labelled new or as growing an existing cycle cluster;
+  - new dependencies between areas, removed dependencies and new external packages;
+  - new edges into widely imported modules;
+  - likely affected tests (within two imports of a changed file) and new unresolved imports.
+- **`code-compass check`** reports import cycle clusters, unresolved imports and parse errors in one snapshot.
+- **`--format terminal|json|md`**: JSON is a versioned contract (`schemaVersion: 1`). Markdown is written for
+  pull request comments, and inside GitHub Actions it links every finding to the line that caused it.
+- **`--fail-on`** turns findings into exit code 1, for example `--fail-on reversal,new-cycle`.
+  - Exit code 2 means a usage or git problem, such as an unknown ref or a shallow clone.
+  - Exit code 3 means a bug in Code Compass.
 
-## Tech Stack
+Named imports from barrel files (`index.ts` re-exports) are traced to the module that declares them. That
+way a change to one file does not look like a change to everything the barrel re-exports. tsconfig `paths`
+(per file, nested configs included), npm, yarn and pnpm workspaces, NodeNext `.js` specifiers, `require`
+and dynamic `import()` with a literal are all resolved. Nothing resolves into `node_modules`.
 
-| Component   | Technology                                    |
-|-------------|-----------------------------------------------|
-| Frontend    | React 18, Vite, TypeScript, Tailwind CSS      |
-| State       | Zustand                                       |
-| Backend     | Express, TypeScript                           |
-| AST Parser  | Regex-based (extensible to Tree-sitter)       |
-| Vector DB   | MongoDB Atlas Vector Search (via aggregation) |
-| Graph DB    | Neo4j 5 (with APOC)                           |
-| LLM         | OpenAI-compatible API (GPT-4o, Claude, etc.)  |
-| Job Queue   | Bull + Redis                                  |
-| Containers  | Docker Compose (MongoDB + Neo4j + Redis)      |
+## Accuracy
 
-## Project Structure
+The engine's module edges are checked against the TypeScript compiler (`ts.resolveModuleName`) on pinned
+open-source repositories, with `npm run accuracy`:
 
-```
-code-compass/
-├── client/                     # React frontend
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── Chat/           # ChatPanel, ChatInput, ChatMessage, SourceCitation
-│   │   │   ├── CodeExplorer/   # FileTree, CodeViewer, SymbolList
-│   │   │   ├── GraphView/      # DependencyGraph, GraphNode, GraphControls
-│   │   │   ├── Layout/         # Sidebar, Header, AppLayout
-│   │   │   ├── RepoManager/    # RepoInput, RepoStatus, IndexProgress
-│   │   │   └── Search/         # SearchBar, SearchResults, SearchFilters
-│   │   ├── hooks/              # useChat, useRepo, useGraph, useSearch
-│   │   ├── store/              # chatStore, repoStore, graphStore (Zustand)
-│   │   ├── services/           # api.ts (Axios), ws.ts (SSE streaming)
-│   │   ├── types/              # TypeScript interfaces
-│   │   └── utils/              # formatting, highlight
-│   ├── tailwind.config.js
-│   └── vite.config.ts
-│
-├── server/                     # Express backend
-│   ├── src/
-│   │   ├── pipelines/
-│   │   │   ├── ingestion/      # cloneRepo, detectLanguages, pipeline orchestrator
-│   │   │   ├── ast-parser/     # parser.ts, languageConfigs, visitors/
-│   │   │   ├── chunker/        # chunkCode, chunkStrategies, overlapStrategy
-│   │   │   ├── embedder/       # embedChunks (batch embedding)
-│   │   │   └── graph-builder/  # buildCallGraph, relationshipExtractor, resolveImports
-│   │   ├── api/
-│   │   │   ├── routes/         # repo, chat, search, graph routes
-│   │   │   ├── controllers/    # request handlers
-│   │   │   └── middleware/     # errorHandler, validateRequest, asyncHandler
-│   │   ├── services/
-│   │   │   ├── mongo/          # Repo, Chunk, Conversation, IndexJob models
-│   │   │   ├── neo4j/          # client, queries (Cypher), schema
-│   │   │   ├── llm/            # provider (OpenAI), prompts (chat/cypher/summarize)
-│   │   │   ├── rag/            # retriever (hybrid), graphContext, reranker
-│   │   │   └── github/         # api.ts, webhook.ts
-│   │   ├── jobs/               # Bull queue + indexRepoJob processor
-│   │   ├── config/             # index, database, neo4j, llm config
-│   │   ├── types/              # TypeScript interfaces
-│   │   └── utils/              # logger, fileUtils, languageDetect
-│   └── tsconfig.json
-│
-├── docker-compose.yml          # MongoDB 7 + Neo4j 5 + Redis 7
-├── .env.example
-├── package.json                # Monorepo workspaces
-└── .gitignore
+| Repository | Files | Edges | Precision | Recall | Graph build |
+|---|---|---|---|---|---|
+| ky | 99 | 185 | 1.000 | 1.000 | 49 ms |
+| express | 142 | 154 | 1.000 | 1.000 | 62 ms |
+| nest | 2,389 | 6,866 | 1.000 | 1.000 | 338 ms |
+
+These repositories are small to medium and conventional. Accuracy on monorepos with unusual build setups
+is not measured yet.
+
+## Try it
+
+Requires Node.js 22 or later and git.
+
+```sh
+git clone https://github.com/anubhav-kayal/code-compass && cd code-compass
+npm install && npm run build
+cd /path/to/your/repo
+node /path/to/code-compass/packages/cli/dist/bin.js diff --base main
 ```
 
-## Getting Started
+## Develop
 
-### Prerequisites
-
-- Node.js 18+
-- Docker (for MongoDB, Neo4j, Redis)
-- An OpenAI-compatible API key
-
-### Setup
-
-```bash
-# 1. Start infrastructure
-docker compose up -d
-
-# 2. Configure environment
-cp .env.example .env
-# Edit .env with your LLM_API_KEY
-
-# 3. Install dependencies
-npm install
-
-# 4. Run both server and client
-npm run dev
+```sh
+npm test               # unit and integration tests (Vitest)
+npm run build          # TypeScript project build
+npm run accuracy       # clones pinned fixtures into .fixtures/ and measures accuracy
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+## The previous version
 
-## API Endpoints
+Code Compass started as a "chat with your repository" web app (Express, React, MongoDB, Neo4j, an LLM).
+An audit found that its parser recovered almost none of the real module structure, so it was retired.
+It is preserved, unmaintained, at the git tag [`v0-rag`](../../tree/v0-rag). The reasons are in
+[`docs/planning/01-current-state-audit.md`](docs/planning/01-current-state-audit.md).
 
-### Repository
-```
-POST   /api/repos                    # Index a GitHub repo
-GET    /api/repos                    # List all repos
-GET    /api/repos/:id                # Get repo details
-DELETE /api/repos/:id                # Delete repo and all data
-POST   /api/repos/:id/reindex        # Re-index a repo
-GET    /api/repos/:id/stats          # Index statistics
-```
+## Licence
 
-### Chat
-```
-POST   /api/chat                     # Ask a question (RAG-based)
-GET    /api/chat/conversations       # List conversations
-GET    /api/chat/conversations/:id   # Get conversation history
-DELETE /api/chat/conversations/:id   # Delete conversation
-```
-
-### Search
-```
-GET    /api/search?q=&repoId=&type=  # Hybrid search (code/file/symbol)
-GET    /api/search/symbols           # Graph-based symbol lookup
-```
-
-### Graph
-```
-GET    /api/graph/callers            # Who calls a function
-GET    /api/graph/callees            # Whom a function calls
-GET    /api/graph/dependencies       # Module dependency chain
-GET    /api/graph/architecture       # High-level file/func/class map
-GET    /api/graph/impact             # Impact analysis (multi-hop)
-```
-
-## Database Schema
-
-### MongoDB Collections
-
-- **Repos** — `githubUrl`, `owner`, `name`, `languages`, `status`, `totalChunks`
-- **Chunks** — `filePath`, `language`, `chunkType`, `symbolName`, `content`, `embedding[]`, `metadata`
-- **Conversations** — `repoId`, `messages[]` with `sources[]` citations
-- **IndexJobs** — `repoId`, `status`, `progress`, `stages` (clone/parse/chunk/embed/graph)
-
-### Neo4j Graph
-
-**Node labels:** `File`, `Function`, `Class`, `Variable`, `Import`
-
-**Relationships:** `CALLS`, `EXTENDS`, `IMPLEMENTS`, `CONTAINS`, `IMPORTS`, `DEFINES`, `DEPENDS_ON`, `RESOLVES_TO`
-
-## How It Works
-
-1. **Submit a GitHub URL** → Repo is cloned, files are detected by language
-2. **AST Parsing** → Symbols (functions, classes) and imports are extracted per file
-3. **Chunking** → Code is split into semantic units with overlap for context
-4. **Embedding** → Each chunk is vectorized via LLM embedding API
-5. **Graph Building** → Neo4j nodes and relationships are constructed
-6. **Query** → Natural language → hybrid retrieval (vectors + keywords) + graph context → LLM generates answer with citations
+[MIT](LICENSE)

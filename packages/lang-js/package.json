@@ -1,0 +1,13 @@
+{
+  "name": "@code-compass/lang-js",
+  "version": "0.0.0",
+  "description": "JavaScript and TypeScript plugin for Code Compass (oxc parser and resolver)",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "engines": { "node": ">=22" },
+  "dependencies": { "@code-compass/core": "0.0.0", "oxc-parser": "0.162.0", "oxc-resolver": "11.25.0" }
+}
