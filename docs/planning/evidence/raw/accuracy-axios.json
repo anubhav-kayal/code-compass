@@ -7,8 +7,8 @@
   "listCap": 200,
   "ms": {
     "engine": 66,
-    "tsOracle": 156,
-    "esbuildOracle": 316
+    "tsOracle": 148,
+    "esbuildOracle": 308
   },
   "ts": {
     "raw": {

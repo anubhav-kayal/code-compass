@@ -6,9 +6,9 @@
   "parseErrors": 0,
   "listCap": 200,
   "ms": {
-    "engine": 291,
-    "tsOracle": 781,
-    "esbuildOracle": 2154
+    "engine": 292,
+    "tsOracle": 728,
+    "esbuildOracle": 2060
   },
   "ts": {
     "raw": {
@@ -2492,11 +2492,7 @@
         ],
         "oracle-only:js-beside-ts": [
           {
-            "edge": "packages/tanstack-react-query/tsdown.config.ts>scripts/entrypoints.js",
-            "specifier": "../../scripts/entrypoints.js"
-          },
-          {
-            "edge": "packages/next/tsdown.config.ts>scripts/entrypoints.js",
+            "edge": "packages/react-query/tsdown.config.ts>scripts/entrypoints.js",
             "specifier": "../../scripts/entrypoints.js"
           },
           {
@@ -2504,11 +2500,15 @@
             "specifier": "../../scripts/entrypoints.js"
           },
           {
-            "edge": "packages/react-query/tsdown.config.ts>scripts/entrypoints.js",
+            "edge": "packages/client/tsdown.config.ts>scripts/entrypoints.js",
             "specifier": "../../scripts/entrypoints.js"
           },
           {
-            "edge": "packages/client/tsdown.config.ts>scripts/entrypoints.js",
+            "edge": "packages/tanstack-react-query/tsdown.config.ts>scripts/entrypoints.js",
+            "specifier": "../../scripts/entrypoints.js"
+          },
+          {
+            "edge": "packages/next/tsdown.config.ts>scripts/entrypoints.js",
             "specifier": "../../scripts/entrypoints.js"
           }
         ]
