@@ -84,7 +84,7 @@ describe("gitRefSnapshot", () => {
       held.dispose!();
       const again = gitRefSnapshot(dir, first, "base");
       again.dispose!();
-      fs.writeFileSync(`${again.root}.lock`, "999999");
+      fs.writeFileSync(`${again.root}.lock`, JSON.stringify({ pid: 999999, host: os.hostname(), started: Date.now(), token: "dead" }));
       gitRefSnapshot(dir, first, "base").dispose!();
       expect(fs.existsSync(`${again.root}.lock`)).toBe(false);
     } finally {
@@ -100,6 +100,9 @@ describe("gitRefSnapshot", () => {
     gitRefSnapshot(dir, first, "base").dispose?.();
     expect(fs.existsSync(path.join(gitCommonDir(dir), "code-compass", "snapshots"))).toBe(false);
     expect(git(dir, "worktree", "list")).not.toContain("code-compass/snapshots");
+    fs.mkdirSync(legacy, { recursive: true });
+    gitRefSnapshot(dir, first, "base").dispose?.();
+    expect(fs.existsSync(legacy)).toBe(true); // cleaned once per repository
   });
 
   it("keeps its checkout out of the repository's status", () => {

@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { acquireLock } from "./lock.js";
 import { gitCommonDir, repoRoot, resolveCommit, runGit, UsageError } from "./git.js";
 
 /** Files above this size are skipped: they are almost always generated or vendored. */
@@ -68,52 +69,11 @@ function cacheRoot(): string {
   return path.join(env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"), "code-compass");
 }
 
-const sleep = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-
-const alive = (pid: number): boolean => {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (err) {
-    return (err as NodeJS.ErrnoException).code === "EPERM";
-  }
-};
-
-/** An exclusive lock on a snapshot slot: a file holding the owner's PID, taken over when that process is gone. */
-function lockSlot(file: string): () => void {
-  const timeout = Number(process.env.CODE_COMPASS_LOCK_TIMEOUT_MS ?? 30_000);
-  const deadline = Date.now() + timeout;
-  for (;;) {
-    try {
-      const fd = fs.openSync(file, "wx");
-      fs.writeSync(fd, String(process.pid));
-      fs.closeSync(fd);
-      break;
-    } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err;
-      const pid = Number(fs.readFileSync(file, "utf8"));
-      if (!Number.isInteger(pid) || pid <= 0 || !alive(pid)) {
-        fs.rmSync(file, { force: true });
-        continue;
-      }
-      if (Date.now() >= deadline) throw new UsageError("Another code-compass run is using this repository's snapshot.", "Retry when it finishes.");
-      sleep(50);
-    }
-  }
-  let held = true;
-  const release = () => {
-    if (!held) return;
-    held = false;
-    process.off("exit", release);
-    fs.rmSync(file, { force: true });
-  };
-  process.on("exit", release);
-  return release;
-}
-
 /** Worktrees earlier versions kept inside the git directory: removed once. */
-function removeLegacySnapshots(repo: string): void {
-  const legacy = path.join(gitCommonDir(repo), "code-compass", "snapshots");
+function removeLegacySnapshots(repo: string, commonDir: string, marker: string): void {
+  if (fs.existsSync(marker)) return;
+  fs.writeFileSync(marker, "");
+  const legacy = path.join(commonDir, "code-compass", "snapshots");
   if (!fs.existsSync(legacy)) return;
   for (const slot of fs.readdirSync(legacy)) {
     try {
@@ -127,7 +87,7 @@ function removeLegacySnapshots(repo: string): void {
   } catch {
     // best effort
   }
-  fs.rmSync(path.join(gitCommonDir(repo), "code-compass"), { recursive: true, force: true });
+  fs.rmSync(path.join(commonDir, "code-compass"), { recursive: true, force: true });
 }
 
 /**
@@ -140,14 +100,19 @@ export function gitRefSnapshot(cwd: string, ref: string, slot: string): Snapshot
   const root = repoRoot(cwd);
   const commit = resolveCommit(root, ref);
   const cache = cacheRoot();
-  const key = crypto.createHash("sha256").update(fs.realpathSync(gitCommonDir(root))).digest("hex").slice(0, 16);
+  const commonDir = gitCommonDir(root);
+  const key = crypto.createHash("sha256").update(fs.realpathSync(commonDir)).digest("hex").slice(0, 16);
   const dir = path.join(cache, "snapshots", key, slot);
   const noHooks = path.join(cache, "no-hooks");
   fs.mkdirSync(noHooks, { recursive: true });
   fs.mkdirSync(path.dirname(dir), { recursive: true });
-  const release = lockSlot(`${dir}.lock`);
+  const timeoutMs = process.env.CODE_COMPASS_LOCK_TIMEOUT_MS ? Number(process.env.CODE_COMPASS_LOCK_TIMEOUT_MS) : undefined;
+  const release = acquireLock(`${dir}.lock`, {
+    timeoutMs,
+    onTimeout: () => new UsageError("Another code-compass run is using this repository's snapshot.", "Retry when it finishes."),
+  });
   try {
-    removeLegacySnapshots(root);
+    removeLegacySnapshots(root, commonDir, path.join(cache, `legacy-cleaned-${key}`));
     return checkoutSlot(root, dir, noHooks, commit, ref, release);
   } catch (err) {
     release();

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { isBuiltin } from "node:module";
 import path from "node:path";
+import { parseSync } from "oxc-parser";
 import { ResolverFactory } from "oxc-resolver";
 import type { Resolution, ResolveContext } from "@code-compass/core";
 
@@ -93,8 +94,9 @@ function workspacePackages(root: string, manifests: readonly string[]): Map<stri
   } catch {}
   const include: RegExp[] = [];
   const exclude: RegExp[] = [];
+  const tooComplex = (glob: string) => glob.split("/").some((seg) => seg !== "**" && (seg.match(/\*/g)?.length ?? 0) > 4) || (glob.match(/(^|\/)\*\*(?=\/|$)/g)?.length ?? 0) > 4;
   for (const raw of patterns) {
-    if (typeof raw !== "string") continue;
+    if (typeof raw !== "string" || tooComplex(raw)) continue;
     const negated = raw.startsWith("!");
     const glob = normalisePattern(negated ? raw.slice(1) : raw);
     if (glob) (negated ? exclude : include).push(globToRegExp(glob));
@@ -194,7 +196,7 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
     } catch {
       continue;
     }
-    if (!text.includes("declare module") || /^\s*(import|export)\b/m.test(text)) continue;
+    if (!text.includes("declare module") || parseSync(f, text).module.hasModuleSyntax) continue; // a module's declare blocks augment, they do not declare
     for (const m of text.matchAll(/declare\s+module\s+(['"])(.*?)\1/g)) {
       if (m[2] === "*") continue;
       const star = m[2]!.indexOf("*");
@@ -316,6 +318,7 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
   };
 
   const cache = new Map<string, Resolution>();
+  const ownerCache = new Map<string, string>();
   const resolveUncached = (fromFile: string, raw: string): Resolution => {
     const specifier = raw.includes("?") && !raw.startsWith("?") ? raw.slice(0, raw.indexOf("?")) : raw;
     if (isBuiltin(specifier)) return { kind: "external", name: specifier.startsWith("node:") ? specifier : `node:${specifier}` };
@@ -333,7 +336,8 @@ export function createJsResolver(ctx: ResolveContext): (fromFile: string, specif
 
   return (fromFile, raw) => {
     const abs = path.join(ctx.root, fromFile);
-    const owner = resolver.findTsconfigSync(abs)?.tsconfigFilePaths[0] ?? "";
+    let owner = ownerCache.get(fromFile);
+    if (owner === undefined) ownerCache.set(fromFile, (owner = resolver.findTsconfigSync(abs)?.tsconfigFilePaths[0] ?? ""));
     const key = `${owner}\0${path.posix.dirname(fromFile)}\0${raw}`;
     let r = cache.get(key);
     if (!r) cache.set(key, (r = resolveUncached(fromFile, raw)));

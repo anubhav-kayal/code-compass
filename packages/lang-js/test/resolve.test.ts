@@ -202,6 +202,31 @@ describe("review fixes", () => {
     expect(resolve("src/a.ts", "amb")).toEqual({ kind: "external", name: "amb" });
   });
 
+  it("reads ambient declarations written with export inside declare module, but not module augmentations", () => {
+    const resolve = project({
+      "package.json": JSON.stringify({ dependencies: { react: "1" } }),
+      "typings/untyped.d.ts": 'declare module "untyped-lib" {\n  export function f(): void;\n}\n',
+      "typings/aug.d.ts": 'import x from "y";\ndeclare module "augmented" {\n  export const z: x;\n}\n',
+      "src/a.ts": "",
+    });
+    expect(resolve("src/a.ts", "untyped-lib")).toEqual({ kind: "external", name: "untyped-lib" });
+    expect(resolve("src/a.ts", "augmented")).toMatchObject({ kind: "unresolved" });
+  });
+
+  it("skips workspace patterns that would backtrack catastrophically", () => {
+    const deep = Array(30).fill("a").join("");
+    const t0 = performance.now();
+    const resolve = project({
+      "package.json": JSON.stringify({ workspaces: [`${"*a".repeat(12)}*b`, "ok"] }),
+      [`${deep}/package.json`]: JSON.stringify({ name: "@w/deep" }),
+      "ok/package.json": JSON.stringify({ name: "@w/ok", main: "i.ts" }),
+      "ok/i.ts": "",
+      "a.ts": "",
+    });
+    expect(performance.now() - t0).toBeLessThan(500);
+    expect(resolve("a.ts", "@w/ok")).toEqual({ kind: "internal", path: "ok/i.ts" });
+  });
+
   it("matches glob syntax without catastrophic backtracking", () => {
     const deep = Array(30).fill("a").join("/");
     const resolve = project({
