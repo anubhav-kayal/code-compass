@@ -212,9 +212,13 @@ describe("robustness", () => {
 
     it("12b. a reused snapshot slot gives the same graph as a fresh one", () => {
       const { dir, first } = repo();
-      const fresh = buildModuleGraph(gitRefSnapshot(dir, first, "base"), plugins);
-      gitRefSnapshot(dir, "HEAD", "base");
-      const reused = buildModuleGraph(gitRefSnapshot(dir, first, "base"), plugins);
+      const one = gitRefSnapshot(dir, first, "base");
+      const fresh = buildModuleGraph(one, plugins);
+      one.dispose?.();
+      gitRefSnapshot(dir, "HEAD", "base").dispose?.();
+      const two = gitRefSnapshot(dir, first, "base");
+      const reused = buildModuleGraph(two, plugins);
+      two.dispose?.();
       expect(stripTiming({ ...fresh, facts: undefined })).toBe(stripTiming({ ...reused, facts: undefined }));
     });
 

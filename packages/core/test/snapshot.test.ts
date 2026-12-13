@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import os from "node:os";
-import { gitRefSnapshot, workingTreeSnapshot } from "@code-compass/core";
+import { gitCommonDir, gitRefSnapshot, UsageError, workingTreeSnapshot } from "@code-compass/core";
 import { commit, git, makeRepo, writeFiles } from "./helpers.js";
 
 describe("workingTreeSnapshot", () => {
@@ -48,6 +48,7 @@ describe("gitRefSnapshot", () => {
     const { dir, first } = makeRepo({ "a.ts": "1" });
     const second = commit(dir, { "a.ts": "2" });
     const one = gitRefSnapshot(dir, first, "base");
+    one.dispose?.();
     const two = gitRefSnapshot(dir, second, "base");
     expect(two.root).toBe(one.root);
     expect(two.read("a.ts")).toBe("2");
@@ -59,8 +60,46 @@ describe("gitRefSnapshot", () => {
     git(dir, "config", "filter.lfs.process", "definitely-not-installed-lfs filter-process");
     git(dir, "config", "filter.lfs.smudge", "definitely-not-installed-lfs smudge -- %f");
     git(dir, "config", "filter.lfs.required", "true");
-    expect(gitRefSnapshot(dir, first, "base").files).toContain("a.ts");
+    const one = gitRefSnapshot(dir, first, "base");
+    expect(one.files).toContain("a.ts");
+    one.dispose?.();
     expect(gitRefSnapshot(dir, second, "base").read("a.ts")).toBe("2");
+  });
+
+  it("recovers when the repository was re-created at the same path", () => {
+    const { dir, first } = makeRepo({ "a.ts": "1" });
+    gitRefSnapshot(dir, first, "base").dispose?.();
+    for (const e of fs.readdirSync(dir)) fs.rmSync(path.join(dir, e), { recursive: true, force: true });
+    git(dir, "init", "-q", "-b", "main");
+    const again = commit(dir, { "b.ts": "2" });
+    expect(gitRefSnapshot(dir, again, "base").files).toEqual(["b.ts"]);
+  });
+
+  it("serialises runs on one slot with a lock, and takes over locks of dead processes", () => {
+    const { dir, first } = makeRepo({ "a.ts": "1" });
+    process.env.CODE_COMPASS_LOCK_TIMEOUT_MS = "200";
+    try {
+      const held = gitRefSnapshot(dir, first, "base");
+      expect(() => gitRefSnapshot(dir, first, "base")).toThrow(UsageError);
+      held.dispose!();
+      const again = gitRefSnapshot(dir, first, "base");
+      again.dispose!();
+      fs.writeFileSync(`${again.root}.lock`, "999999");
+      gitRefSnapshot(dir, first, "base").dispose!();
+      expect(fs.existsSync(`${again.root}.lock`)).toBe(false);
+    } finally {
+      delete process.env.CODE_COMPASS_LOCK_TIMEOUT_MS;
+    }
+  });
+
+  it("removes worktrees left by earlier versions inside the git directory", () => {
+    const { dir, first } = makeRepo({ "a.ts": "1" });
+    const legacy = path.join(gitCommonDir(dir), "code-compass", "snapshots", "base");
+    fs.mkdirSync(path.dirname(legacy), { recursive: true });
+    git(dir, "worktree", "add", "-q", "--detach", legacy, first);
+    gitRefSnapshot(dir, first, "base").dispose?.();
+    expect(fs.existsSync(path.join(gitCommonDir(dir), "code-compass", "snapshots"))).toBe(false);
+    expect(git(dir, "worktree", "list")).not.toContain("code-compass/snapshots");
   });
 
   it("keeps its checkout out of the repository's status", () => {
@@ -83,7 +122,7 @@ describe("gitRefSnapshot", () => {
     git(dir, "config", "core.hooksPath", "hooks");
     writeFiles(dir, { "hooks/post-checkout": `#!/bin/sh\ntouch "${marker}"\n` });
     fs.chmodSync(path.join(dir, "hooks/post-checkout"), 0o755);
-    gitRefSnapshot(dir, first, "base");
+    gitRefSnapshot(dir, first, "base").dispose?.();
     gitRefSnapshot(dir, second, "base");
     expect(fs.existsSync(marker)).toBe(false);
   });
