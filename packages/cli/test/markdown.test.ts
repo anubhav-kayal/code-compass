@@ -23,6 +23,12 @@ describe("renderDiffMarkdown", () => {
     expect(md).toContain("4 files moved (edges compared after the move): `old/a.ts` → `new/a.ts`, `old/b.ts` → `new/b.ts`, `old/c.ts` → `new/c.ts`, …");
   });
 
+  it("marks packages used only by tests", () => {
+    const first = { from: "test/a.test.ts", name: "vitest", span: { line: 1, column: 1, text: "" } };
+    const md = renderDiffMarkdown(report({ structural: true, externals: { added: [{ name: "vitest", uses: 1, testOnly: true, first }], removed: [] } }));
+    expect(md).toContain("`vitest` (1 import, first in `a.test.ts:1`) (tests only)");
+  });
+
   it("links evidence to the head commit when a blob URL is given", () => {
     const md = renderDiffMarkdown(kyReversal, { blobUrl: "https://github.com/o/r/blob" });
     expect(md).toContain("[`ForceRetryError.ts:2`](https://github.com/o/r/blob/7f0137d000000000000000000000000000000000/source/errors/ForceRetryError.ts#L2)");

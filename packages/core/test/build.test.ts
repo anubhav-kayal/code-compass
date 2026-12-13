@@ -28,6 +28,12 @@ describe("buildModuleGraph", () => {
     expect(g.unresolved).toEqual([{ from: "a.src", specifier: "./missing", reason: "no such file", span: { line: 2, column: 1, text: "import ./missing" } }]);
   });
 
+  it("sums computed dynamic imports into the stats", () => {
+    const withComputed: typeof fakePlugin = { ...fakePlugin, extract: (f, s) => ({ ...fakePlugin.extract(f, s), computedImports: 2 }) };
+    expect(buildModuleGraph(snap({ "a.src": "", "b.src": "" }), [withComputed]).stats.computed).toBe(4);
+    expect(buildModuleGraph(snap({ "a.src": "" }), [fakePlugin]).stats.computed).toBe(0);
+  });
+
   it("analyses only files a plugin matches, in sorted order, and records parse errors", () => {
     const g = buildModuleGraph(snap({ "z.src": "!!", "a.src": "import ./z", "README.md": "import ./a" }), [fakePlugin]);
     expect(g.modules).toEqual(["a.src", "z.src"]);

@@ -6,7 +6,7 @@ function g(...facts: string[]): ModuleGraph {
   const modules = new Set<string>();
   const graph: ModuleGraph = {
     snapshot: { label: "t", commit: null }, modules: [], edges: [], externals: [], unresolved: [], parseErrors: [],
-    stats: { modules: 0, imports: 0, internal: 0, external: 0, unresolved: 0, ms: 0 }, facts: new Map(),
+    stats: { modules: 0, imports: 0, internal: 0, external: 0, unresolved: 0, computed: 0, ms: 0 }, facts: new Map(),
   };
   const span = (text: string) => ({ line: 1, column: 1, text });
   for (const f of facts) {
@@ -85,8 +85,13 @@ describe("diffGraphs inferred layering", () => {
 describe("diffGraphs other sections", () => {
   it("lists packages imported only at the head, with their first use, and packages no longer used", () => {
     const d = diffGraphs(g("a.ts!react", "a.ts!lodash"), g("a.ts!react", "b.ts!zod", "c.ts!zod"), { changed: [] });
-    expect(d.externals.added).toEqual([{ name: "zod", uses: 2, first: expect.objectContaining({ from: "b.ts" }) }]);
+    expect(d.externals.added).toEqual([{ name: "zod", uses: 2, testOnly: false, first: expect.objectContaining({ from: "b.ts" }) }]);
     expect(d.externals.removed).toEqual(["lodash"]);
+  });
+
+  it("marks packages used only from test files", () => {
+    const d = diffGraphs(g(), g("test/a.test.ts!vitest", "src/b.ts!zod", "test/b.test.ts!zod", "test/c.test.ts!msw"), { changed: [] });
+    expect(d.externals.added.map((x) => [x.name, x.testOnly])).toEqual([["msw", true], ["vitest", true], ["zod", false]]);
   });
 
   it("reports added edges into modules with high fan-in", () => {

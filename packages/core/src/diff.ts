@@ -30,7 +30,7 @@ export interface DiffResult {
   /** New folder edges with no reverse at the base. */
   areaEdges: FolderEdge[];
   removedAreas: Array<{ fromFolder: string; toFolder: string }>;
-  externals: { added: Array<{ name: string; uses: number; first: ExternalUse }>; removed: string[] };
+  externals: { added: Array<{ name: string; uses: number; testOnly: boolean; first: ExternalUse }>; removed: string[] };
   hubEdges: Array<{ edge: ModuleEdge; fanIn: number }>;
   affectedTests: string[];
   unresolved: UnresolvedImport[];
@@ -136,7 +136,7 @@ export function diffGraphs(originalBase: ModuleGraph, head: ModuleGraph, opts: D
   const headUses = new Map<string, ExternalUse[]>();
   for (const x of head.externals) (headUses.get(x.name) ?? headUses.set(x.name, []).get(x.name)!).push(x);
   const externals = {
-    added: [...headUses].filter(([n]) => !baseNames.has(n)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, uses]) => ({ name, uses: uses.length, first: uses[0]! })),
+    added: [...headUses].filter(([n]) => !baseNames.has(n)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, uses]) => ({ name, uses: uses.length, testOnly: uses.every((u) => isTestFile(u.from)), first: uses[0]! })),
     removed: [...baseNames].filter((n) => !headUses.has(n)).sort(),
   };
 

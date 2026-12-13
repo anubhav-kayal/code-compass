@@ -66,6 +66,21 @@ describe("barrel attribution", () => {
     expect(g.edges.find((e) => e.from === "a.ts")).toMatchObject({ to: "lib/t.ts", typeOnly: true });
   });
 
+  it("attributes inline type names as type-only edges and the rest as runtime", () => {
+    const g = graphOf({
+      "a.ts": `import { type A, b } from "./lib";`,
+      "lib/index.ts": `export { A } from "./a";\nexport { b } from "./b";`,
+      "lib/a.ts": `export type A = 1;`,
+      "lib/b.ts": `export const b = 1;`,
+    });
+    expect(g.edges.filter((e) => e.from === "a.ts").map((e) => [e.to, e.typeOnly])).toEqual([["lib/a.ts", true], ["lib/b.ts", false]]);
+  });
+
+  it("keeps one runtime edge for a mixed import from a non-barrel", () => {
+    const g = graphOf({ "a.ts": `import { type A, b } from "./x";`, "x.ts": `export type A = 1;\nexport const b = 1;` });
+    expect(g.edges.filter((e) => e.from === "a.ts").map((e) => [e.to, e.typeOnly])).toEqual([["x.ts", false]]);
+  });
+
   it("can be turned off, to measure raw resolution against a compiler oracle", () => {
     const g = graphOf({ "a.ts": `import { useAuth } from "./lib";`, "lib/index.ts": `export { useAuth } from "./auth";`, "lib/auth.ts": `export function useAuth() {}` }, { attributeBarrels: false });
     expect(from(g, "a.ts")).toEqual(["lib/index.ts"]);

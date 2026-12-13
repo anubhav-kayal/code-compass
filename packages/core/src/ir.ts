@@ -20,6 +20,8 @@ export interface ImportFact {
   names: string[] | "*" | null;
   /** True when every imported binding is type-only: the import disappears at runtime. */
   typeOnly: boolean;
+  /** Names imported with an inline `type` modifier when the statement as a whole is not type-only. */
+  typeNames?: string[];
   span: Span;
 }
 
@@ -37,6 +39,8 @@ export interface FileFacts {
   /** Names this file exports from its own declarations ("default" included). */
   exports: string[];
   parseErrors: string[];
+  /** Dynamic imports whose argument is not a static string; only set when > 0. */
+  computedImports?: number;
 }
 
 /** What an import specifier points at, in one snapshot. */

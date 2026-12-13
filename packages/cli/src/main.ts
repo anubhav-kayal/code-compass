@@ -23,7 +23,7 @@ const DIFF_FAIL: Record<string, (r: DiffReport) => boolean> = {
   reversal: (r) => r.reversals.length > 0,
   "new-cycle": (r) => r.cycles.some((c) => c.kind === "new"),
   cycle: (r) => r.cycles.length > 0,
-  "new-package": (r) => r.externals.added.length > 0,
+  "new-package": (r) => r.externals.added.some((x) => !x.testOnly),
   unresolved: (r) => r.unresolved.length > 0,
   any: (r) => r.structural,
 };

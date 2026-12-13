@@ -4,7 +4,7 @@ export const edge = (from: string, to: string, line = 1, text = `import x from '
   from, to, kind: "static", specifier: to, typeOnly: false, span: { line, column: 1, text },
 });
 
-const stats = { modules: 99, imports: 318, internal: 254, external: 125, unresolved: 0, ms: 40 };
+const stats = { modules: 99, imports: 318, internal: 254, external: 125, unresolved: 0, computed: 0, ms: 40 };
 
 /** An empty diff report; pass the sections a test needs. */
 export function report(parts: Partial<DiffReport> = {}): DiffReport {
