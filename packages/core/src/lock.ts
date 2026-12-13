@@ -117,17 +117,19 @@ export function breakLock(file: string, token: string | null, link: LockOptions[
   if (!publisher(link)(guard, JSON.stringify(mine))) {
     const g = readInfo(guard);
     if (g === "missing") return true;
-    let stale = g === "broken";
-    if (g !== "unreadable" && g !== "broken") {
-      let age = 0;
-      try {
-        age = Date.now() - fs.statSync(guard).mtimeMs;
-      } catch {
-        return true;
-      }
-      stale = (g.host === os.hostname() && !alive(g.pid)) || age > GUARD_STALE_MS;
+    if (g === "unreadable") return false;
+    if (g === "broken") {
+      fs.rmSync(guard, { force: true });
+      return true;
     }
-    if (stale) fs.rmSync(guard, { force: true });
+    let age: number;
+    try {
+      age = Date.now() - fs.statSync(guard).mtimeMs;
+    } catch {
+      return true;
+    }
+    const stale = (g.host === os.hostname() && !alive(g.pid)) || age > GUARD_STALE_MS;
+    if (stale) removeIfToken(guard, g.token);
     return stale;
   }
   try {
@@ -141,33 +143,11 @@ export function breakLock(file: string, token: string | null, link: LockOptions[
   return true;
 }
 
-const held = new Set<() => void>();
-const onSignal = (sig: NodeJS.Signals) => {
-  for (const release of [...held]) release();
-  process.kill(process.pid, sig);
-};
-const onSigint = () => onSignal("SIGINT");
-const onSigterm = () => onSignal("SIGTERM");
-const track = (release: () => void) => {
-  if (held.size === 0) {
-    process.on("SIGINT", onSigint);
-    process.on("SIGTERM", onSigterm);
-  }
-  held.add(release);
-};
-const untrack = (release: () => void) => {
-  held.delete(release);
-  if (held.size === 0) {
-    process.off("SIGINT", onSigint);
-    process.off("SIGTERM", onSigterm);
-  }
-};
-
 /**
  * An exclusive lock file. The content is published atomically (hard-linked into place; on filesystems without
  * hard links created with `wx`, where a half-written file reads as "being written" until 5 s old). A lock is
  * stale when its process is gone (same host) or it is older than `maxAgeMs`; stale locks are removed under the
- * `.break` guard (see `breakLock`). Held locks are released on exit, SIGINT and SIGTERM.
+ * `.break` guard (see `breakLock`). Held locks are released on exit; one left by a killed process is recovered as stale (no signal handlers: they would swallow signals during synchronous work).
  * Returns the release function, which removes the lock only while it still carries this holder's token.
  */
 export function acquireLock(file: string, opts: LockOptions = {}): () => void {
@@ -194,10 +174,8 @@ export function acquireLock(file: string, opts: LockOptions = {}): () => void {
     if (!open) return;
     open = false;
     process.off("exit", release);
-    untrack(release);
     removeIfToken(file, mine.token);
   };
   process.on("exit", release);
-  track(release);
   return release;
 }

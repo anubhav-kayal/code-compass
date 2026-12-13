@@ -42,7 +42,7 @@ export function renderDiffTerminal(r: DiffReport, opts: TerminalOptions): string
   }
 
   const lines: string[] = [];
-  for (const x of r.externals.added) lines.push(`${c.cyan("+ New package")}  ${x.name} ${c.dim(`(${plural(x.uses, "import")}, first in ${at(x.first.from, x.first.span)})`)}${x.testOnly ? " (tests only)" : ""}`);
+  for (const x of r.externals.added) lines.push(`${c.cyan("+ New package")}  ${x.name} ${c.dim(`(${plural(x.uses, "import")}, first in ${at(x.first.from, x.first.span)})`)}${x.testOnly ? " (tests/stories only)" : ""}`);
   if (r.externals.removed.length) lines.push(`${c.dim("- No longer imported")}  ${r.externals.removed.join(", ")}`);
   for (const h of r.hubEdges) lines.push(`${c.cyan("◆ Into a widely used module")}  ${h.edge.from} → ${h.edge.to} ${c.dim(`(${h.fanIn} importers)`)}`);
   for (const u of r.unresolved) lines.push(`${c.yellow("? Unresolved")}  ${u.specifier} in ${at(u.from, u.span)} (${u.reason})`);

@@ -19,26 +19,53 @@ const readJson = (file: string): any => {
   }
 };
 
-/** Regex source for one path segment: `*` and `?` stay within it, `{a,b}` is alternation. */
-const segmentSource = (seg: string): string => {
-  let out = "";
-  for (let i = 0; i < seg.length; i++) {
-    const c = seg[i]!;
-    if (c === "*") out += "[^/]*";
-    else if (c === "?") out += "[^/]";
-    else if (c === "{" && seg.indexOf("}", i) > 0) {
-      const end = seg.indexOf("}", i);
-      out += `(?:${seg.slice(i + 1, end).split(",").map(segmentSource).join("|")})`;
-      i = end;
-    } else out += c.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+const MAX_ALTERNATIVES = 64;
+
+/** Expands `{a,b}` alternations of a segment into plain wildcard patterns; null when there would be too many. */
+function expandBraces(seg: string): string[] | null {
+  const open = seg.indexOf("{");
+  const close = open < 0 ? -1 : seg.indexOf("}", open);
+  if (close < 0) return [seg];
+  const out: string[] = [];
+  for (const alt of seg.slice(open + 1, close).split(",")) {
+    const rest = expandBraces(seg.slice(0, open) + alt + seg.slice(close + 1));
+    if (!rest) return null;
+    out.push(...rest);
+    if (out.length > MAX_ALTERNATIVES) return null;
   }
   return out;
-};
+}
 
-/** A glob as segments: `null` is `**` (zero or more whole segments). Backtracking can never cross a `/`. */
-type Glob = (RegExp | null)[];
-const compileGlob = (glob: string): Glob =>
-  glob.split(/\/(?![^{]*})/).map((seg) => (seg === "**" ? null : new RegExp(`^${segmentSource(seg)}$`)));
+/** Linear-time wildcard match: `*` any run, `?` any one character (segments contain no `/`). */
+function wildcard(pattern: string, text: string): boolean {
+  let p = 0;
+  let t = 0;
+  let star = -1;
+  let mark = 0;
+  while (t < text.length) {
+    if (p < pattern.length && (pattern[p] === "?" || pattern[p] === text[t])) (p++, t++);
+    else if (p < pattern.length && pattern[p] === "*") (star = p++, (mark = t));
+    else if (star >= 0) (p = star + 1, (t = ++mark));
+    else return false;
+  }
+  while (pattern[p] === "*") p++;
+  return p === pattern.length;
+}
+
+/** A glob as segments: `null` is `**` (zero or more whole segments), otherwise the alternatives of one segment. */
+type Glob = (string[] | null)[];
+function compileGlob(glob: string): Glob | null {
+  const out: Glob = [];
+  for (const seg of glob.split(/\/(?![^{]*})/)) {
+    if (seg === "**") out.push(null);
+    else {
+      const alts = expandBraces(seg);
+      if (!alts) return null;
+      out.push(alts);
+    }
+  }
+  return out;
+}
 
 function matchGlob(glob: Glob, file: string): boolean {
   const m = glob.length;
@@ -51,9 +78,9 @@ function matchGlob(glob: Glob, file: string): boolean {
     const next = Array<boolean>(m + 1).fill(false);
     for (let k = 0; k < m; k++) {
       if (!cur[k]) continue;
-      const re = glob[k];
-      if (re === null) next[k] = true;
-      else if (re!.test(part)) next[k + 1] = true;
+      const alts = glob[k];
+      if (alts === null) next[k] = true;
+      else if (alts!.some((a) => wildcard(a, part))) next[k + 1] = true;
     }
     cur = close(next);
   }
@@ -124,14 +151,15 @@ function workspacePackages(root: string, manifests: readonly string[]): Map<stri
     const glob = normalisePattern(negated ? raw.slice(1) : raw);
     if (!glob) continue;
     const stars = glob.split("/").reduce((n, seg) => n + (seg === "**" ? 0 : (seg.match(/\*/g)?.length ?? 0)), 0);
-    if (stars > MAX_STARS) {
+    const compiled = stars > MAX_STARS ? null : compileGlob(glob);
+    if (!compiled) {
       if (!warned.has(raw)) {
         warned.add(raw);
-        console.warn(`code-compass: skipping workspace pattern "${raw}" (more than ${MAX_STARS} wildcards)`);
+        console.warn(`code-compass: skipping workspace pattern "${raw}" (too complex: more than ${MAX_STARS} wildcards or ${MAX_ALTERNATIVES} alternatives)`);
       }
       continue;
     }
-    (negated ? exclude : include).push(compileGlob(glob));
+    (negated ? exclude : include).push(compiled);
   }
   const out = new Map<string, string>();
   for (const file of manifests) {

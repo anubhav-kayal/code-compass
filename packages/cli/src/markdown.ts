@@ -71,7 +71,7 @@ export function renderDiffMarkdown(r: DiffReport, opts: MarkdownOptions = {}): s
   if (r.externals.added.length || r.externals.removed.length) {
     out.push("");
     if (r.externals.added.length)
-      out.push(`**New packages:** ${r.externals.added.map((x) => `${code(x.name)} (${plural(x.uses, "import")}, first in ${where(x.first.from, x.first.span)})${x.testOnly ? " (tests only)" : ""}`).join(", ")}`);
+      out.push(`**New packages:** ${r.externals.added.map((x) => `${code(x.name)} (${plural(x.uses, "import")}, first in ${where(x.first.from, x.first.span)})${x.testOnly ? " (tests/stories only)" : ""}`).join(", ")}`);
     if (r.externals.removed.length) out.push(`No longer imported: ${r.externals.removed.map(code).join(", ")}`);
   }
 

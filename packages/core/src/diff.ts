@@ -30,6 +30,7 @@ export interface DiffResult {
   /** New folder edges with no reverse at the base. */
   areaEdges: FolderEdge[];
   removedAreas: Array<{ fromFolder: string; toFolder: string }>;
+  /** `testOnly`: every use is from a test or Storybook file (the name is kept for schemaVersion 1). */
   externals: { added: Array<{ name: string; uses: number; testOnly: boolean; first: ExternalUse }>; removed: string[] };
   hubEdges: Array<{ edge: ModuleEdge; fanIn: number }>;
   affectedTests: string[];

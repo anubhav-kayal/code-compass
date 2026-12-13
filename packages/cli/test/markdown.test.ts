@@ -26,7 +26,7 @@ describe("renderDiffMarkdown", () => {
   it("marks packages used only by tests", () => {
     const first = { from: "test/a.test.ts", name: "vitest", span: { line: 1, column: 1, text: "" } };
     const md = renderDiffMarkdown(report({ structural: true, externals: { added: [{ name: "vitest", uses: 1, testOnly: true, first }], removed: [] } }));
-    expect(md).toContain("`vitest` (1 import, first in `a.test.ts:1`) (tests only)");
+    expect(md).toContain("`vitest` (1 import, first in `a.test.ts:1`) (tests/stories only)");
   });
 
   it("links evidence to the head commit when a blob URL is given", () => {

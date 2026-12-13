@@ -24,7 +24,7 @@ describe("renderDiffTerminal", () => {
   it("marks packages used only by tests", () => {
     const first = { from: "test/a.test.ts", name: "vitest", span: { line: 1, column: 1, text: "" } };
     const out = renderDiffTerminal(report({ structural: true, externals: { added: [{ name: "vitest", uses: 1, testOnly: true, first }], removed: [] } }), plain);
-    expect(out).toContain("vitest (1 import, first in test/a.test.ts:1) (tests only)");
+    expect(out).toContain("vitest (1 import, first in test/a.test.ts:1) (tests/stories only)");
   });
 
   it("says so when nothing structural changed", () => {

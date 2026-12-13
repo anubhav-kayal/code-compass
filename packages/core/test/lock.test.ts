@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { acquireLock, breakLock } from "../src/lock.js";
 
 const tmp = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "cc-lock-")));
@@ -155,7 +155,7 @@ describe("acquireLock", () => {
     expect(results.map((r) => r.code)).toEqual(Array(12).fill(0));
   }, 30_000);
 
-  it("releases held locks on SIGTERM and still dies from the signal", async () => {
+  it("never swallows SIGINT during synchronous work, and the abandoned lock is taken over", async () => {
     const dir = tmp();
     const lock = path.join(dir, "slot.lock");
     const child = path.join(dir, "child.mjs");
@@ -163,15 +163,44 @@ describe("acquireLock", () => {
       const { acquireLock } = await import(process.argv[2]);
       acquireLock(process.argv[3]);
       console.log("ready");
-      setInterval(() => {}, 1000);
+      const end = Date.now() + 3000;
+      while (Date.now() < end);
     `);
     const mod = new URL("../src/lock.ts", import.meta.url).href;
     const p = spawn(process.execPath, ["--experimental-strip-types", "--no-warnings", child, mod, lock], { stdio: ["ignore", "pipe", "ignore"] });
     await new Promise((resolve) => p.stdout.once("data", resolve));
-    expect(fs.existsSync(lock)).toBe(true);
-    const closed = new Promise<string | null>((resolve) => p.on("close", (_c, sig) => resolve(sig)));
-    p.kill("SIGTERM");
-    expect(await closed).toBe("SIGTERM");
-    expect(fs.existsSync(lock)).toBe(false);
+    const closed = new Promise<{ code: number | null; sig: string | null }>((resolve) => p.on("close", (code, sig) => resolve({ code, sig })));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const t0 = Date.now();
+    p.kill("SIGINT");
+    const { code, sig } = await closed;
+    expect(sig === "SIGINT" || code === 130).toBe(true);
+    expect(Date.now() - t0).toBeLessThan(1000);
+    acquireLock(lock, timeout(2000))();
+  });
+
+  it("removes only the stale break guard it judged, not a fresh one that replaced it", () => {
+    const file = path.join(tmp(), "slot.lock");
+    const dead = spawnSync(process.execPath, ["-e", ""]).pid!;
+    const base = { host: os.hostname(), started: Date.now() };
+    fs.writeFileSync(file, JSON.stringify({ ...base, pid: dead, token: "t" }));
+    const guard = `${file}.break`;
+    fs.writeFileSync(guard, JSON.stringify({ ...base, pid: dead, token: "A" }));
+    const realRead = fs.readFileSync;
+    let swapped = false;
+    const spy = vi.spyOn(fs, "readFileSync").mockImplementation(((p: fs.PathOrFileDescriptor, o?: any) => {
+      const text = realRead(p, o);
+      if (!swapped && p === guard) {
+        swapped = true;
+        fs.writeFileSync(guard, JSON.stringify({ ...base, pid: process.pid, token: "B" }));
+      }
+      return text;
+    }) as typeof fs.readFileSync);
+    try {
+      breakLock(file, "t");
+    } finally {
+      spy.mockRestore();
+    }
+    expect(JSON.parse(fs.readFileSync(guard, "utf8")).token).toBe("B");
   });
 });

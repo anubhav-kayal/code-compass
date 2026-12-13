@@ -254,6 +254,18 @@ describe("review fixes", () => {
     expect(performance.now() - t0).toBeLessThan(100);
   });
 
+  it("matches 8 stars within one segment in linear time", () => {
+    const name = "a".repeat(200);
+    const t0 = performance.now();
+    const resolve = project({
+      "package.json": JSON.stringify({ workspaces: ["*a*a*a*a*a*a*a*z"] }),
+      [`${name}/package.json`]: JSON.stringify({ name: "@w/long" }),
+      "a.ts": "",
+    });
+    expect(resolve("a.ts", "@w/long")).toMatchObject({ kind: "unresolved" });
+    expect(performance.now() - t0).toBeLessThan(50);
+  });
+
   it("skips patterns with more than 8 stars and warns once per pattern", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const files = {
